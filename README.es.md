@@ -45,7 +45,7 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 | `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí |
 | `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí |
 | `picoToaplan1` | Toaplan 1985-1991 | 8 | sí |
-| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | no |
+| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos |
 | `picoCPC` | Amstrad CPC 6128 | | sí |
 | `picoMSX` | MSX y MSX2 | | sí |
 | `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no |
