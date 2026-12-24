@@ -1,0 +1,17 @@
+pico-salamander https://github.com/PicoPlus-devel/pico-salamander.git 4d832b314a89c81a322da11f87d165ec11f2d62b
+pico-bublbobl https://github.com/PicoPlus-devel/pico-bublbobl.git a861422ec831085d4b9d557605efc832b3cb40db
+pico-contra https://github.com/PicoPlus-devel/pico-contra.git 1d882c8b659ef4a8fff988d93e90e06bd1bb1ebd
+pico-cps1 https://github.com/PicoPlus-devel/pico-cps1.git 4fde62d90f887732e54bc86965cf41debed595d5
+pico-ddragon https://github.com/PicoPlus-devel/pico-ddragon.git 4480c560696123ee7b2b7cdbf2c0201c33fac9b7
+pico-namcos1 https://github.com/PicoPlus-devel/pico-namcos1.git a1162d89fcbc72f70d98846c7d76d95bec3e3393
+pico-neogeo https://github.com/PicoPlus-devel/pico-neogeo.git de11801b4da7177c813eca42ac6a9505ca004af8
+pico-outrun https://github.com/PicoPlus-devel/pico-outrun.git a2ab6b9ac05ab83775053a2d25f503027e891182
+pico-rastan https://github.com/PicoPlus-devel/pico-rastan.git bcda1fdb13c257837a1b699a77b7c6dcc412c945
+pico-robocop https://github.com/PicoPlus-devel/pico-robocop.git 270651dc783d6a304226043bad66cc6ce9c7ab61
+pico-robocop2 https://github.com/PicoPlus-devel/pico-robocop2.git b57aecca64e18ccdca95409b2fca29d345481c5c
+pico-snesPlus https://github.com/PicoPlus-devel/pico-snesPlus.git 359b4d1ba12aaa0519aec9fe3ce1be48c1cbd179
+pico-system16 https://github.com/PicoPlus-devel/pico-system16.git 1c304c166e304c262e147f4b22ecd775e0a26565
+pico-tmnt https://github.com/PicoPlus-devel/pico-tmnt.git 49d896a155e1595a5e7dd8c89029180fe6453562
+pico-toaplan https://github.com/PicoPlus-devel/pico-toaplan.git 1f81d16aba68335d827267d258b23872a4790875
+pico-genesisPlus https://github.com/PicoPlus-devel/pico-genesisPlus.git a37d525bf24aae1cff51fc34ef4b220bbf98a182
+Adafruit_ColecoJam https://github.com/cogliano/Adafruit_ColecoJam.git 08a510e5b9a47ca7c98dbc2d4e0204a27a7aee59

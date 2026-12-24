@@ -1,0 +1,127 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f893ad8..7036124 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -325,8 +325,17 @@ endif()
+ #
+ # Leaving it unset costs 4 KB of .bss (the driver's private core1 stack) and
+ # puts distance between the two stacks. Core0 gets the whole SCRATCH_Y bank.
++if(HW_CONFIG EQUAL 7) # PicoDVI encodes from an IRQ, core1 runs the sound task
++    add_definitions(-DFRENS_PICODVI_CORE1_TASK=1)
++endif()
++
++if(HW_CONFIG EQUAL 7) # PicoDVI keeps its TMDS table in SCRATCH_X
++    set(C7_CORE1_STACK 3584)
++else()
++    set(C7_CORE1_STACK 4096)
++endif()
+ target_compile_definitions(${projectname} PUBLIC
+-    PICO_CORE1_STACK_SIZE=4096
++    PICO_CORE1_STACK_SIZE=${C7_CORE1_STACK}
+ )
+ 
+ target_compile_definitions(${projectname} PRIVATE
+diff --git a/main.cpp b/main.cpp
+index aeb562e..cbd5925 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -55,7 +55,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/ORUN");
+ // and render headroom has to come out of the core clock. These are the pairings
+ // pico_shared/FlashParams.cpp knows about.
+ // ---------------------------------------------------------------------------
+-#if !HSTX
++#if !HSTX && HW_CONFIG == 7
++/* Waveshare RP2350-PiZero on its own: PicoDVI on GPIO 32-39. At 504 MHz
++ * pico_lib/dvi clocks the TMDS link at clk_sys / 2 (standard 640x480p60), so
++ * the engine gets more than the 384 MHz of the HSTX boards. */
++#define OUTRUN_CLOCKFREQ_KHZ 504000
++#define OUTRUN_MAX_CLOCKFREQ_KHZ 504000
++#define OUTRUN_VOLTAGE VREG_VOLTAGE_1_70
++#define OUTRUN_MAX_VOLTAGE VREG_VOLTAGE_1_70
++#elif !HSTX
+ #define OUTRUN_CLOCKFREQ_KHZ 324000
+ #define OUTRUN_MAX_CLOCKFREQ_KHZ 324000
+ #define OUTRUN_VOLTAGE VREG_VOLTAGE_1_30
+diff --git a/port/audio.cpp b/port/audio.cpp
+index 6deec68..465db38 100644
+--- a/port/audio.cpp
++++ b/port/audio.cpp
+@@ -28,6 +28,15 @@
+ 
+ #if HSTX
+ #include "drivers/pico_hdmi/video_output.h"
++#elif FRENS_PICODVI_CORE1_TASK
++/* PicoDVI encoding from an interrupt (pico_shared): core1's thread mode runs
++ * the sound task, as with pico_hdmi's background task on HSTX. */
++#include "FrensHelpers.h"
++static inline uint32_t hstx_getframecounter() { return Frens::Video::frameCount(); }
++static inline void video_output_set_background_task(void (*t)(void)) { Frens::setCore1BackgroundTask(t); }
++#endif
++#ifndef OUTRUN_CORE1_AUDIO
++#define OUTRUN_CORE1_AUDIO (HSTX || FRENS_PICODVI_CORE1_TASK)
+ #endif
+ 
+ /* What the HDMI data island / I2S sink actually runs at. hstx_init() fixes it
+@@ -86,6 +95,7 @@ static inline uint32_t ring_avail(void)
+  * effect, never a crash.
+  * ------------------------------------------------------------------------- */
+ 
++#if OUTRUN_CORE1_AUDIO // HSTX, or PicoDVI encoding from an IRQ
+ static volatile bool core1_audio_enabled;
+ static uint32_t core1_last_frame;
+ 
+@@ -141,6 +151,7 @@ void outrun_audio_start_core1(void)
+      * core1's supervisor loop. No pico_shared change is needed. */
+     video_output_set_background_task(core1_audio_task);
+ }
++#endif // OUTRUN_CORE1_AUDIO
+ 
+ void outrun_audio_reset(void)
+ {
+diff --git a/port/glue.cpp b/port/glue.cpp
+index 5042962..1ab97e1 100644
+--- a/port/glue.cpp
++++ b/port/glue.cpp
+@@ -29,6 +29,15 @@
+ 
+ #if HSTX
+ #include "drivers/pico_hdmi/video_output.h"
++#elif FRENS_PICODVI_CORE1_TASK
++/* PicoDVI encoding from an interrupt (pico_shared): core1's thread mode runs
++ * the sound task, as with pico_hdmi's background task on HSTX. */
++#include "FrensHelpers.h"
++static inline uint32_t hstx_getframecounter() { return Frens::Video::frameCount(); }
++static inline void video_output_set_background_task(void (*t)(void)) { Frens::setCore1BackgroundTask(t); }
++#endif
++#ifndef OUTRUN_CORE1_AUDIO
++#define OUTRUN_CORE1_AUDIO (HSTX || FRENS_PICODVI_CORE1_TASK)
+ #endif
+ 
+ namespace cannonball
+@@ -117,7 +126,7 @@ bool outrun_engine_init(void)
+ 
+     outrun.init();
+ 
+-#if HSTX
++#if OUTRUN_CORE1_AUDIO
+     /* Sound runs on core1 from here on - core0 must not touch osoundint, the
+      * YM2151 or the SegaPCM again, only queue_sound(). See port/audio.cpp. */
+     outrun_audio_start_core1();
+@@ -245,7 +254,7 @@ void outrun_engine_tick(void)
+             input.frame_done();
+         }
+ 
+-#if !HSTX
++#if !OUTRUN_CORE1_AUDIO
+         /* PicoDVI: no core1 background-task hook, so the sound chain stays on
+          * core0 and is therefore only as steady as the frame rate. */
+         osoundint.tick();
+@@ -262,7 +271,7 @@ void outrun_engine_tick(void)
+         }
+     }
+ 
+-#if !HSTX
++#if !OUTRUN_CORE1_AUDIO
+     outrun_audio_pump();
+ #endif
+ 

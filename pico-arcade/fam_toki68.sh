@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh toki68 mame/games_toki68.cpp mame/{snowbros,snowbros_v,kan_pand,toki,cabal,seibusound,bloodbro,seibu_crtc,sei021x_sei0220_spr,terracre,armedf,armedf_v,nb1412m2,nb1414m4,upd4701}.cpp 2>&1 | cut -c1-230

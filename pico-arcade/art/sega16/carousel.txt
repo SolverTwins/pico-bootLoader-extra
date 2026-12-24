@@ -1,0 +1,25 @@
+shinobi shinobi.ppm 0 0 320 224
+fantzone fantzone.ppm 0 0 320 224
+fantzn2x fantzn2x.ppm 0 0 320 224
+fantzta fantzta.ppm 0 0 320 224
+alexkidd alexkidd.ppm 0 0 320 224
+aliensyn aliensyn.ppm 0 0 320 224
+quartet quartet.ppm 0 0 320 224
+eswat eswat.ppm 0 0 320 224
+cotton cotton.ppm 0 0 320 224
+bayroute bayroute.ppm 0 0 320 224
+wrestwar wrestwar.ppm 0 0 224 320 vertical
+tturf tturf.ppm 0 0 320 224
+riotcity riotcity.ppm 0 0 320 224
+sonicbom sonicbom.ppm 0 0 224 320 vertical
+afighter afighter.ppm 0 0 224 320 vertical
+bullet bullet.ppm 0 0 320 224
+fpoint fpoint.ppm 0 0 320 224
+segatet segatet.ppm 0 0 320 224
+passsht passsht.ppm 0 0 224 320 vertical
+mvp mvp.ppm 0 0 320 224
+bodyslam bodyslam.ppm 0 0 320 224
+timescan timescan.ppm 0 0 224 320 vertical
+ryukyu ryukyu.ppm 0 0 320 224
+toryumon toryumon.ppm 0 0 320 224
+ultracin ultracin.ppm 0 0 320 224

@@ -1,0 +1,12 @@
+arkanoid arkanoid.ppm 0 0 224 256 vertical
+arknoid2 arknoid2.ppm 0 0 224 256 vertical
+tnzs tnzs.ppm 0 0 256 224
+rbisland rbisland.ppm 0 0 320 224
+rbislnde rbislnde.ppm 0 0 320 224
+kikikai kikikai.ppm 0 0 224 256 vertical
+kicknrun kicknrun.ppm 0 0 256 224
+volfied volfied.ppm 0 0 240 320 vertical
+insectx insectx.ppm 0 0 256 224
+extrmatn extrmatn.ppm 0 0 224 256 vertical
+drtoppel drtoppel.ppm 0 0 224 256 vertical
+plumppop plumppop.ppm 0 0 256 224

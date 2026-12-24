@@ -1,0 +1,15 @@
+ikari ikari.ppm 0 0 216 288 vertical
+victroad victroad.ppm 0 0 216 288 vertical
+ikari3 ikari3.ppm 0 0 256 224
+athena athena.ppm 0 0 288 216
+psychos psychos.ppm 0 0 400 224
+pow pow.ppm 0 0 256 224
+streetsm streetsm.ppm 0 0 256 224
+searchar searchar.ppm 0 0 224 256 vertical
+prehisle prehisle.ppm 0 0 256 224
+gwar gwar.ppm 0 0 224 384 vertical
+bermudat bermudat.ppm 0 0 224 384 vertical
+chopper chopper.ppm 0 0 224 400 vertical
+aso aso.ppm 0 0 216 288 vertical
+tnk3 tnk3.ppm 0 0 216 288 vertical
+fsoccer fsoccer.ppm 0 0 384 224

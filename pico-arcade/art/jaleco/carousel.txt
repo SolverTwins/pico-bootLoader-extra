@@ -1,0 +1,17 @@
+ninjakd2 ninjakd2.ppm 0 0 256 192
+mnight mnight.ppm 0 0 256 192
+arkarea arkarea.ppm 0 0 256 192
+robokid robokid.ppm 0 0 256 192
+omegaf omegaf.ppm 0 0 192 256 vertical
+citycon citycon.ppm 0 0 240 224
+psychic5 psychic5.ppm 0 0 224 256 vertical
+bombsa bombsa.ppm 0 0 224 256 vertical
+momoko momoko.ppm 0 0 240 216
+argus argus.ppm 0 0 224 256 vertical
+valtric valtric.ppm 0 0 224 256 vertical
+butasan butasan.ppm 0 0 256 240
+cop01 cop01.ppm 0 0 256 224
+mightguy mightguy.ppm 0 0 224 256 vertical
+galivan galivan.ppm 0 0 224 256 vertical
+dangar dangar.ppm 0 0 224 256 vertical
+ninjemak ninjemak.ppm 0 0 224 256 vertical

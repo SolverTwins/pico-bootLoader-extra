@@ -1,0 +1,142 @@
+# pico-bootLoader-extra
+
+[English](README.md) · **Español**
+
+Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum para [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), en placas con RP2350.
+
+**Gracias, Frank.** Todo esto se apoya en el trabajo de Frank Hoedemakers: el cargador, pico_shared, pico_lib, los menús, el sonido y los emuladores de los que han nacido estos programas. Él hizo primero lo difícil y lo compartió con todos. El mérito es suyo. Son programas aparte, con su nombre y sus ajustes, así que ninguno sustituye a uno suyo. Si te gustan, visita antes [sus proyectos](https://github.com/PicoPlus-devel).
+
+**No se incluyen ROMs, BIOS ni laserdiscs, y tampoco se ofrecen.** Necesitas los tuyos, y tener derecho a usarlos es responsabilidad tuya.
+
+> **Overclock.** En la RP2350-PiZero (HW_CONFIG 7), casi todos los programas de arcade, el CPC y el MSX ponen el chip a 504 MHz y 1,70 V; en las demás placas, a 384 MHz y 1,35 V. Es mucho más de lo que indica el fabricante. No todas las placas tienen por qué aguantarlo, y lo haces por tu cuenta y riesgo. picoKonami y picoLaserdisc no lo hacen.
+
+## Los programas
+
+298 juegos de arcade y laserdisc en 26 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
+
+| Programa | Juegos de | Cuántos | PSRAM |
+|---|---|---|---|
+| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no |
+| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no |
+| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | sí |
+| `picoCapcom` | Capcom 1984-1987 | 12 | sí |
+| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | sí |
+| `picoKonami2` | Konami 1983-1986 | 7 | sí |
+| `picoKonami87` | Konami 1986-1988 | 7 | sí |
+| `picoKonami88` | Konami 1987-1991 | 16 | sí |
+| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | sí |
+| `picoDataEast` | Data East 1987-1990 | 6 | sí |
+| `picoDataEast2` | Data East 1984-1988 | 20 | sí |
+| `picoNamco86` | Namco 1984-1987 | 11 | sí |
+| `picoSegaSys1` | Sega System 1/2 | 14 | sí |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí |
+| `picoIremM62` | Irem M62 | 9 | sí |
+| `picoIremM72` | Irem M72 | 13 | sí |
+| `picoTecmo` | Tecmo 1986-1988 | 3 | sí |
+| `picoTechnos` | Tecmo, Technos | 12 | sí |
+| `picoSNK` | SNK 1985-1990 | 15 | sí |
+| `picoTaito` | Taito 1986-1990 | 12 | sí |
+| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí |
+| `picoMidway` | Williams, Midway | 16 | sí |
+| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí |
+| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí |
+| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | no |
+| `picoCPC` | Amstrad CPC 6128 | | sí |
+| `picoMSX` | MSX y MSX2 | | sí |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no |
+
+## Placas
+
+| HW_CONFIG | Placa | Programas |
+|---|---|---|
+| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | 28 |
+| 5 | Adafruit Metro RP2350 | 28 |
+| 7 | Waveshare RP2350-PiZero | 28 + 2 ZX Spectrum |
+| 8 | Adafruit Fruit Jam | 28 |
+| 13 | Murmulator M2, PicoSNES PCB | 28 |
+| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | 28 |
+| 15 | Olimex RP2040-PICO-PC + Pico 2 | 28 |
+| 17 | Pico Computer 3 | 28 |
+| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | 28 |
+| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | 28 |
+| 1, 6, 9 | Pimoroni Pico DV, RP2350-Zero, RP2350-USB-A | 2: picoKonami, picoLaserdisc |
+
+**Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada.
+
+## Instalación
+
+1. Prepara antes la tarjeta con [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader).
+2. En la página Releases de este proyecto descarga `pico-extra_common.zip` y `pico-extra_board_<N>.zip`, donde `<N>` es el HW_CONFIG de tu placa. Descomprime los dos en la raíz de la tarjeta.
+3. En Windows, ejecuta `extra\Poner_en_el_menu.bat` en la tarjeta: añade los programas al menú. A mano: añade a los índices las líneas de `LEEME_extra.txt`.
+4. Copia tus juegos. `extra\Copiar_mis_juegos.bat` te pide una carpeta con tus propios zip de MAME, mira qué lleva dentro cada uno y copia a su sitio los que valen. A mano: el zip de cada juego va en su carpeta de `/roms/arcade`, como dice [GAMES.txt](GAMES.txt). Los zip "merged" de MAME valen tal cual.
+
+Lo que necesitan los demás:
+
+- **Laserdisc:** el zip de MAME del juego y un `.pld`, que se hace en el PC a partir del disco con `extra\laserdisc\ld2pico.exe`. Mira [pico-laserdisc](pico-laserdisc).
+- **Amstrad CPC:** `cpc6128.rom` y `cpcados.rom` en `/bios/CPC`, y los discos en `/roms/CPC`.
+- **MSX:** sus ROM en `/bios/MSX`, y los juegos en `/roms/MSX`.
+
+### Limpiar la tarjeta
+
+`extra\Limpiar_SD.bat` enseña lo que no necesita tu placa, sea cual sea de las de pico-bootLoader: los programas de otras placas, las imágenes del menú y las carátulas en el otro formato (`.444` o `.555`) y las carpetas de juegos que ningún programa de tu placa nombra. Pregunta antes de borrar cada grupo. `Solo_mirar_SD.bat` solo mira: empieza por ese. Se ha probado con tarjetas de prueba para HW_CONFIG 7 y 8, todavía no con una real.
+
+## Las fuentes
+
+| Carpeta | Qué es |
+|---|---|
+| `pico-arcade` | 22 programas, 269 juegos de arcade, a partir de los drivers de MAME |
+| `pico-laserdisc` | Ocho juegos de laserdisc sobre el reproductor de pico-dragonslair, y el conversor para PC |
+| `pico-computers` | Amstrad CPC y MSX/MSX2 |
+| `pico-gradius2` | Gradius II, Vulcan Venture, Devil World, Gradius III |
+| `patches` | Los cambios en pico_shared y pico_lib, y tres programas que van como parche: `pico-konami` (de pico-galagino), `pico-gradius` (de pico-salamander) y `pico-zxspectrum` (el de fruit-bat) |
+| `pizero-ports` | 17 parches para que emuladores que ya existían funcionen en la RP2350-PiZero |
+| `sd-extra` | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
+
+### Compilar
+
+```sh
+./prepare.sh
+cd pico-arcade && GAMES=tecmo ./buildAll.sh 8    # un programa para una placa
+```
+
+`prepare.sh` descarga pico_shared, pico_lib y tusb_xinput en las versiones usadas aquí (las últimas a 24 de diciembre de 2026), aplica los cambios, y descarga y parchea los tres últimos programas. Después, cada carpeta se compila con su `bld.sh`, como los de Frank. Hay que definir `PICO_SDK_PATH` y `PICO_PIO_USB_PATH`. Aquí se ha usado Pico SDK 2.3.1, Pico-PIO-USB `506fd82` y arm-none-eabi-gcc 13.2.1.
+
+### Emuladores que ya existían, en la RP2350-PiZero
+
+Estos emuladores no tienen versión oficial para HW_CONFIG 7, porque se escribieron para HSTX. Los parches los hacen funcionar con PicoDVI: Mega Drive, Super Nintendo, Neo Geo, ColecoVision, CPS1, System 16, Namco System 1, Toaplan, OutRun, Salamander, Contra, Double Dragon, Rastan, RoboCop, RoboCop 2, Tortugas Ninja y Bubble Bobble. Los programas son de Frank y de sus autores originales; aquí solo están los cambios.
+
+```sh
+pizero-ports/apply.sh pico-neogeo work    # lo descarga en su versión y aplica los parches
+cd work/pico-neogeo && ./bld.sh -2 -b -c 7
+```
+
+Casi todos llevan el mismo overclock.
+
+### Los cambios en pico_shared y pico_lib
+
+Están pensados para no cambiar nada en un programa o una placa que no los pida:
+
+- PicoDVI puede ir a 504 MHz con el reloj TMDS dividido entre dos, y puede dejar el core1 a un programa (`FRENS_PICODVI_CORE1_TASK`): la imagen se codifica desde una interrupción. Así queda sitio para una placa de sonido, como con HSTX.
+- El framebuffer de PicoDVI puede guardar RGB555, y las filas de más de 320 píxeles se estrechan, de modo que los programas escritos para HSTX funcionan ahí.
+- flashstore funciona con PicoDVI.
+- Las scanlines no pierden filas cuando la imagen tiene más de 240. Este cambio también se nota en placas que no cambian nada más.
+- El programa puede activar `FF_USE_FASTSEEK`. Lo usa el reproductor de laserdisc: sin él, un salto hacia atrás recorre la FAT desde el principio.
+- Tipos de ajustes `CPC` y `MSX`. `bld.sh` respeta un `PROJECT` ya definido.
+
+## Qué se ha probado
+
+- **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre. Los más nuevos aún no se han visto en una placa real: Sega System 16, Konami 1989-1992, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan, y Space Ace después de su último arreglo.
+- **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
+- **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.
+- **Sin medir la velocidad:** Quartet, Wrestle War, Flying Shark y los juegos de Data East con un 8751.
+
+## Agradecimientos
+
+A **Frank Hoedemakers**, por todo lo que sostiene esto. También a MAME y sus autores, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum y GalaginoPlus, Matt Ownby y el equipo de Hypseus, y los autores que se nombran en la licencia de cada carpeta.
+
+Por Jose ([SolverTwins](https://github.com/SolverTwins)). Los programas se han escrito con Claude, de Anthropic.
+
+## Licencia
+
+GPL v3, mira [LICENSE](LICENSE). Algunas partes conservan la licencia de sus autores, indicada en los archivos y carpetas, y cada parche sigue la licencia del proyecto al que se aplica. Los juegos, sus nombres y sus imágenes son de sus dueños.

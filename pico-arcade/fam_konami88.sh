@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh konami88 mame/games_konami88.cpp mame/{aliens,crimfght,thunderx,blockhl,spy,surpratk,parodius,vendetta,simpsons,rollerg,ajax,bottom9,88games,k052109,k051960,k053244_k053245,k053246_k053247_k055673,k053251,k054000,k051316,k053252,k051733,konami_helper}.cpp 2>&1 | cut -c1-230

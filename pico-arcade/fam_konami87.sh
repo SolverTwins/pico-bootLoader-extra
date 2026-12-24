@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh konami87 mame/games_konami87.cpp mame/{hcastle,combatsc,combatsc_v,flkatck,fastlane,rockrage,battlnts,labyrunr,k007121,k007342,k007420,k007452,k051733,konami_helper}.cpp 2>&1 | cut -c1-230

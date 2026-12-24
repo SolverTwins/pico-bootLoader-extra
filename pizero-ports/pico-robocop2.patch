@@ -1,0 +1,171 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a0abf6c..3a91b5d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -27,6 +27,12 @@ if(NOT USE_HSTX)
+ endif()
+ 
+ include("pico_shared/BoardConfigs.cmake")
++# Waveshare RP2350-PiZero (PicoDVI): the framebuffer stays RGB555 as on HSTX,
++# pico_shared draws in RGB555 too, and core1 converts rows to RGB444.
++if(HW_CONFIG EQUAL 7)
++    add_definitions(-DFRENS_FB_RGB555=1)
++    add_definitions(-DFRENS_PICODVI_CORE1_TASK=1)
++endif()
+ 
+ if(NOT PICO_BOARD)
+     set(PICO_BOARD pico2 CACHE STRING "Board type")
+@@ -40,7 +46,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
+         "picoRoboCop2 is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
+ endif()
+ # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+-if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
++if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
+     message(FATAL_ERROR
+         "picoRoboCop2 needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+ endif()
+@@ -279,8 +285,13 @@ target_compile_definitions(${projectname} PRIVATE
+ # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
+ # core1's stack is not placed directly below core0's, and core0 gets the whole
+ # SCRATCH_Y bank.
++if(HW_CONFIG EQUAL 7)
++    set(C7_CORE1_STACK 3584) # PicoDVI's TMDS table is in SCRATCH_X too
++else()
++    set(C7_CORE1_STACK 4096)
++endif()
+ target_compile_definitions(${projectname} PUBLIC
+-    PICO_CORE1_STACK_SIZE=4096
++    PICO_CORE1_STACK_SIZE=${C7_CORE1_STACK}
+ )
+ target_compile_definitions(${projectname} PRIVATE
+     PICO_STACK_SIZE=4096
+diff --git a/main.cpp b/main.cpp
+index 46da39d..db85637 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -38,6 +38,7 @@
+ #include "tusb.h"
+ 
+ #include "FrensHelpers.h"
++#include "picodvi_shim.h"
+ // pico-bootLoader attract mode may start this application (bootloader builds only, see
+ // pico_shared/attract.h), also on a board without PSRAM, where the games run from flash (see
+ // "The flash store"); a set too large for the board's flash is never picked, and with none
+@@ -56,15 +57,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/ROBOCOP2");
+ #include "r2.h"
+ #include "r2_input.h"
+ 
+-#if !HSTX
++#if !HSTX && !(HW_CONFIG == 7)
+ #error "picoRoboCop2 needs a board with HSTX video output"
+ #endif
+ 
+ // 384 MHz at 1.35 V on every board: 8 x 48 MHz, so USB runs from PLL_SYS and
+ // PLL_USB is the 126 MHz HSTX clock (pico_shared's setClocksAndStartStdio).
+ // Fixed: the Overclock entry of the settings menu is not offered.
++#if !HSTX && !FRENS_LCD // PicoDVI (HW_CONFIG 7): TMDS at clk_sys / 2
++#define R2_CLOCKFREQ_KHZ 504000
++#else
+ #define R2_CLOCKFREQ_KHZ 384000
++#endif
++#if !HSTX && !FRENS_LCD
++#define R2_VOLTAGE VREG_VOLTAGE_1_70
++#else
+ #define R2_VOLTAGE VREG_VOLTAGE_1_35
++#endif
+ 
+ // Must be a power of two (util::RingBuffer asserts it). It holds the audio
+ // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
+@@ -2324,6 +2333,9 @@ int main()
+     dummyRom[0] = 0;
+     clearRestartMark();
+     sdOk = Frens::initAll(dummyRom, R2_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++    hstx_picodvi_init();
++#endif
+ 
+     if (sdOk)
+     {
+diff --git a/picodvi_shim.h b/picodvi_shim.h
+new file mode 100644
+index 0000000..b94d826
+--- /dev/null
++++ b/picodvi_shim.h
+@@ -0,0 +1,77 @@
++// picodvi_shim.h - HSTX video API on top of PicoDVI, for the Waveshare
++// RP2350-PiZero on its own (HW_CONFIG 7), whose mini HDMI is on GPIO 32-39
++// where the RP2350 has no HSTX.
++//
++// The arcade emulators of PicoPlus-devel were written for pico_shared's HSTX
++// driver. pico_shared already has a PicoDVI framebuffer with the same 320x240
++// layout, custom frame sizes (Frens::setFrameSize), a frame counter and HDMI
++// audio. This header maps the hstx_* calls the emulators make onto those, so
++// their main.cpp only needs to include it. Include it in main.cpp only, after
++// FrensHelpers.h.
++//
++//  - Pixels stay RGB555: core1 converts each row to the encoder's RGB444
++//    (Frens::setFramebufferRGB555, called from hstx_picodvi_init()).
++//  - On HSTX core1 is idle and the emulators run their sound chip there as a
++//    background task. With FRENS_PICODVI_CORE1_TASK, PicoDVI encodes from an
++//    interrupt and runs that task in core1's free time, as HSTX does. Without
++//    it the task is never called; the emulators then notice that core1 does
++//    not answer and move their sound to core0 (a 100 ms wait at the first
++//    frame), which the heaviest (OutRun, Namco System 1) cannot keep up with.
++#pragma once
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++
++#include "FrensHelpers.h"
++
++// HDMI audio queue limit in packets of 4 samples (HSTX: 200).
++#ifndef HSTX_AUDIO_DI_HIGH_WATERMARK
++#define HSTX_AUDIO_DI_HIGH_WATERMARK ((int)(dvi_->getAudioRingBuffer().getBufferSize() / 4) - 1)
++#endif
++#ifndef HSTX_FRAMEBUFFER_BYTES
++#define HSTX_FRAMEBUFFER_BYTES (SCREENWIDTH * SCREENHEIGHT * sizeof(uint16_t))
++#endif
++
++extern "C"
++{
++    inline uint16_t *__not_in_flash_func(hstx_getlineFromFramebuffer)(int row)
++    {
++#if HSTX_CUSTOM_FRAME_SIZE
++        return Frens::getFrameBufferLine(row);
++#else
++        return (uint16_t *)&Frens::framebuffer[row * SCREENWIDTH];
++#endif
++    }
++    inline void *hstx_getframebuffer() { return (void *)Frens::framebuffer; }
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSize(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSize(int w, int h) { return w == SCREENWIDTH && h == SCREENHEIGHT; }
++#endif
++    // HSTX stretches such a canvas (pico-cps1's upright 224x384) to fill the
++    // screen; pico_shared scales it to the 480 output lines and centres it.
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSizeStretched(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSizeStretched(int, int) { return false; }
++#endif
++    inline uint32_t hstx_getframecounter() { return Frens::Video::frameCount(); }
++    // Queue level in HDMI audio packets of 4 samples, as on HSTX.
++    inline uint32_t hstx_di_queue_get_level()
++    {
++        return dvi_->getAudioRingBuffer().getFullReadableSize() / 4;
++    }
++    inline uint32_t hstx_di_queue_get_underrun_count() { return 0; }
++    inline void __not_in_flash_func(hstx_push_audio_sample)(int l, int r) { Frens::Video::audioPush(l, r); }
++    inline int get_video_output_resync_count() { return 0; }
++#if FRENS_PICODVI_CORE1_TASK
++    // core1 shares its time between the encoder (from an interrupt) and this
++    // task, as on HSTX: the emulator's sound stays on core1.
++    inline void video_output_set_background_task(void (*task)(void)) { Frens::setCore1BackgroundTask(task); }
++#else
++    inline void video_output_set_background_task(void (*)(void)) {}
++#endif
++}
++
++// Call once after Frens::initAll().
++static inline void hstx_picodvi_init() { Frens::setFramebufferRGB555(true); }
++
++#endif

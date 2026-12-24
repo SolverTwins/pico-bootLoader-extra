@@ -1,0 +1,16 @@
+aliens aliens.ppm 0 0 288 224
+scontra scontra.ppm 0 0 224 288 vertical
+thunderx thunderx.ppm 0 0 288 224
+gbusters gbusters.ppm 0 0 224 288 vertical
+crimfght crimfght.ppm 0 0 320 224
+blockhl blockhl.ppm 0 0 288 224
+spy spy.ppm 0 0 304 224
+suratk suratk.ppm 0 0 288 224
+parodius parodius.ppm 0 0 288 224
+vendetta vendetta.ppm 0 0 304 224
+simpsons simpsons.ppm 0 0 288 224
+rollerg rollerg.ppm 0 0 288 224
+ajax ajax.ppm 0 0 224 288 vertical
+bottom9 bottom9.ppm 0 0 288 224
+88games 88games.ppm 0 0 320 224
+esckids esckids.ppm 0 0 288 224

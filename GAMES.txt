@@ -1,0 +1,351 @@
+GAMES: program, game, folder below /roms/arcade, MAME sets it takes
+
+picoKonami
+  Green Beret                            GREENBERET       gberet
+  Hyper Sports                           HYPERSPORTS      hyperspt
+  Jail Break                             JAILBREAK        jailbrek
+  Konami's Ping-Pong                     PINGPONG         pingpong
+  Mikie                                  MIKIE            mikie
+  Mr. Goemon                             MRGOEMON         mrgoemon
+  Road Fighter                           ROADFIGHTER      roadf
+  Shao-lin's Road                        SHAOLINSROAD     kicker, shaolins
+  Super Basketball                       SUPERBASKETBALL  sbasketb
+  Time Pilot '84                         TIMEPILOT84      tp84
+  Track & Field                          TRACKANDFIELD    trackfld
+  Yie Ar Kung-Fu                         YIEARKUNGFU      yiear
+
+picoGradius
+  Nemesis                                NEMESIS          nemesis
+  Gradius                                GRADIUS          nemesis, gradius
+  TwinBee                                TWINBEE          twinbee
+  Galactic Warriors                      GWARRIOR         gwarrior
+  Black Panther                          BLKPNTHR         blkpnthr
+
+picoGradius2
+  Gradius II - GOFER no Yabou            GRADIUS2         vulcan, gradius2
+  Vulcan Venture                         VULCAN           vulcan
+  Gradius III                            GRADIUS3         gradius3
+  Devil World                            DEVILW           devilw
+
+picoCapcom
+  Ghosts'n Goblins                       GNG              gng, gngt, gnga, gngc, makaimur, makaimurc, makaimurg, gngbl
+  Commando                               COMMANDO         commando, commandou, commandoj, sinvasn
+  Gun.Smoke                              GUNSMOKE         gunsmoke, gunsmokeu, gunsmokeua, gunsmokeub, gunsmokej
+  Black Tiger                            BLKTIGER         blktiger, blktigera, blkdrgon, blktigerb1, blktigerb2, blkdrgonb
+  Trojan                                 TROJAN           trojan, trojana, trojanr, trojanj
+  Legendary Wings                        LWINGS           lwings, lwings2, lwingsj
+  Section Z                              SECTIONZ         sectionz, sectionza
+  Side Arms                              SIDEARMS         sidearms, sidearmsu, sidearmsj
+  The Speed Rumbler                      SRUMBLER         srumbler, srumbler2, srumbler3, rushcrsh
+  Son Son                                SONSON           sonson, sonsonj
+  Vulgus                                 VULGUS           vulgus, vulgusa, vulgusj
+  Exed Exes                              EXEDEXES         exedexes, savgbees
+
+picoKonami2
+  Jackal                                 JACKAL           jackal, jackalr, topgunr, jackalj
+  Iron Horse                             IRONHORS         ironhors, ironhorsh, dairesya
+  Finalizer                              FINALIZR         finalizr, finalizra, finalizro, finalizrb
+  Double Dribble                         DDRIBBLE         ddribble, ddribblep
+  Juno First                             JUNOFRST         junofrst, junofrstg
+  Mega Zone                              MEGAZONE         megazone, megazonea, megazoneb, megazonej, megazoneh, megazonei
+  Scooter Shooter                        SCOTRSHT         scotrsht
+
+picoDataEast
+  Bad Dudes vs. DragonNinja              BADDUDES         baddudes, drgninja
+  Hippodrome                             HIPPODRM         hippodrm, ffantasy, ffantasyj, ffantasya, ffantasyb
+  Sly Spy                                SLYSPY           slyspy, secretag, slyspy3, slyspy2, secretagj
+  Midnight Resistance                    MIDRES           midres, midresu, midres2, midresj
+  Heavy Barrel                           HBARREL          hbarrel, hbarrelu
+  Boulder Dash                           BOULDASH         bouldash, bouldashj
+
+picoNamco86
+  Rolling Thunder                        RTHUNDER         rthunder, rthunder2, rthunder1, rthunder0, rthundera
+  Genpei ToumaDen                        GENPEI           genpeitd
+  Hopping Mappy                          HOPMAPPY         hopmappy
+  Pac-Land                               PACLAND          pacland, paclandm, paclandm2, paclandj, paclandjo, paclandjo2
+  Sky Kid                                SKYKID           skykid, skykido, skykidd, skykids
+  Sky Kid Deluxe                         SKYKIDDX         skykiddx, skykiddxo
+  Baraduke                               BARADUKE         baraduke, aliensec
+  Metro-Cross                            METROCRS         metrocrs, metrocrsa
+  Dragon Buster                          DRGNBSTR         drgnbstr
+  The Return of Ishtar                   ISHTAR           roishtar
+  Wonder Momo                            WNDRMOMO         wndrmomo
+
+picoSegaSys1
+  Wonder Boy                             WBOY             wboy, wboyo, wboy3, wboy4, wboyu, wboy5, wboyub, wboyblt, wboy2, wboy2u, wboy6, wbdeluxe, wboysys2, wboysys2a
+  Wonder Boy in Monster Land             WBML             wbmlb, wbmlbg, wbmlbge, wbml, wbmljo, wbmljb, wbmlvc, wbmlvcd, wbmld, wbmljod, wbmlh
+  Flicky                                 FLICKY           flicky, flickya, flickyb, flickys2, flickyo, flickys1, flickyup, flickyupa
+  Pitfall II                             PITFALL2         pitfall2, pitfall2a, pitfall2u
+  Sega Ninja                             SEGANINJ         seganinj, seganinju, seganinja, ninja, nprinceso, nprincesb, nprinces, nprincesu
+  My Hero                                MYHERO           myhero, sscandal, myherobl, myherok
+  Teddy Boy Blues                        TEDDYBB          teddybb, teddybbo, teddybboa, teddybbobl
+  Up'n Down                              UPNDOWN          upndown, upndownu
+  Choplifter                             CHOPLIFT         choplift, chopliftu, chopliftbl
+  Mister Viking                          MRVIKING         mrviking, mrvikingj
+  Regulus                                REGULUS          regulus, reguluso, regulusu
+  Spatter                                SPATTER          spatter, spattera, ssanchan
+  4-D Warriors                           4DWARRIO         4dwarrio
+  Heavy Metal                            HVYMETAL         hvymetal
+
+picoIremM62
+  Kung-Fu Master                         KUNGFUM          kungfum, kungfumd, spartanx, kungfub, kungfub2
+  Lode Runner                            LDRUN            ldrun, ldruna
+  Lode Runner II                         LDRUN2           ldrun2
+  Lode Runner III                        LDRUN3           ldrun3
+  Lode Runner IV                         LDRUN4           ldrun4
+  Spelunker                              SPELUNKR         spelunkr, spelunkrj
+  Spelunker II                           SPELUNK2         spelunk2
+  Kid Niki                               KIDNIKI          kidniki, kidnikiu, yanchamr
+  Lot Lot                                LOTLOT           lotlot
+
+picoTecmo
+  Rygar                                  RYGAR            rygar, rygar2, rygar3, rygarj
+  Silk Worm                              SILKWORM         silkworm, silkwormj, silkwormp
+  Gemini Wing                            GEMINI           gemini, geminij, geminib
+
+picoKonami88
+  Aliens                                 ALIENS           aliens, aliens2, aliens3, aliens4, aliensu, aliensj, aliensj2, aliensa
+  Super Contra                           SCONTRA          scontra, scontraa, scontraj
+  Thunder Cross                          THUNDERX         thunderx, thunderxa, thunderxb, thunderxj
+  Gang Busters                           GBUSTERS         gbusters, gbustersa, crazycop
+  Crime Fighters                         CRIMFGHT         crimfght, crimfghtu, crimfghtj
+  Block Hole                             BLOCKHL          blockhl, quarth
+  S.P.Y.                                 SPY              spy, spyu
+  Surprise Attack                        SURATK           suratk, suratka, suratkj
+  Parodius DA!                           PARODIUS         parodius, parodiuse, parodiusj, parodiusa
+  Vendetta                               VENDETTA         vendetta, vendettar, vendettaz, vendettaun, vendetta2pw, vendetta2peba, vendetta2pun, vendetta2pu, vendetta2pd, vendettan, vendetta2pp
+  The Simpsons                           SIMPSONS         simpsons, simpsons4pe, simpsons4pe2, simpsons4pa, simpsons2p, simpsons2p2, simpsons2p3, simpsons2pa, simpsons2pj
+  Rollergames                            ROLLERG          rollerg, rollergj
+  Ajax                                   AJAX             ajax, typhoon, ajaxj
+  Bottom of the Ninth                    BOTTOM9          bottom9, bottom9n, mstadium
+  88 Games                               88GAMES          88games, konami88, hypsptsp
+  Escape Kids                            ESCKIDS          esckids, esckidsj
+
+picoKonami87
+  Haunted Castle                         HCASTLE          hcastle, hcastlek, hcastlee, akumajou, akumajoun
+  Combat School                          COMBATSC         combatsc, combatscb
+  MX5000                                 MX5000           mx5000, flkatck, flkatcka
+  Fast Lane                              FASTLANE         fastlane
+  Rock'n Rage                            ROCKRAGE         rockrage, rockragea, rockragej
+  Battlantis                             BATTLNTS         battlnts, battlntsa, battlntsj
+  Labyrinth Runner                       TRICKTRP         tricktrp, labyrunr, labyrunrk
+
+picoIremM72
+  R-Type                                 RTYPE            rtype, rtypej, rtypejp, rtypeu, rtypeb
+  R-Type II                              RTYPE2           rtype2, rtype2j, rtype2jc
+  Image Fight                            IMGFIGHT         imgfight, imgfightj
+  Ninja Spirit                           NSPIRIT          nspirit, nspiritj
+  X Multiply                             XMULTIPL         xmultipl, xmultiplm72
+  Dragon Breed                           DBREED           dbreed, dbreedm72, dbreedjm72
+  Battle Chopper                         BCHOPPER         bchopper, mrheli
+  Legend of Hero Tonma                   LOHT             loht, lohtj, lohtb2, lohtb3
+  Hammerin' Harry                        HHARRY           hharry, dkgensanm72, dkgensanm82, hharryu, dkgensan, hharryb
+  Air Duel                               AIRDUEL          airduel, airduelm72, airdueljm72, airduelu
+  Vigilante                              VIGILANT         vigilant, vigilantg, vigilanto, vigilanta, vigilantb, vigilantc, vigilantd, vigilantbl
+  Kickle Cubicle                         KIKCUBIC         kikcubic, kikcubicb
+  Buccaneers                             BUCCANRS         buccanrs, buccanrsa, buccanrsb
+
+picoCapcom68
+  Street Fighter                         SF               sf, sfua, sfj, sfjan, sfjbl, sfan, sfp, sfw
+  Bionic Commando                        BIONICC          bionicc, bionicc1, bionicc2, topsecrt, topsecrt2, bioniccbl, bioniccbl2
+  Tiger Road                             TIGEROAD         tigeroad, tigeroadu, toramich, tigeroadb
+  Last Duel                              LASTDUEL         lastduel, lastduelo, lastduelj, lastduelb
+  Mad Gear                               MADGEAR          madgear, madgearj, ledstorm
+  Led Storm Rally 2011                   LEDS2011         leds2011, leds2011u, leds2011p
+  Pang                                   PANG             pang, bbros, pompingw, pangb, pangbold, pangba, pangb2, pangbb, pangbc
+  Super Pang                             SPANG            spang, sbbros, spangj, spangbl
+  Block Block                            BLOCK            block, blockr1, blockr2, blockj, blockbl
+
+picoSNK
+  Ikari Warriors                         IKARI            ikari, ikaria, ikaria2, ikarinc, ikarijp, ikarijpb, ikariram
+  Victory Road                           VICTROAD         victroad, dogosoke, dogosokb
+  Ikari III: The Rescue                  IKARI3           ikari3, ikari3w, ikari3u, ikari3j, ikari3k
+  Athena                                 ATHENA           athena, athenab, sathena
+  Psycho Soldier                         PSYCHOS          psychos, psychosj
+  P.O.W.                                 POW              pow, powa, powj, powb
+  Street Smart                           STREETSM         streetsm, streetsm1, streetsmw, streetsmj
+  S.A.R.                                 SEARCHAR         searchar, searcharu, searcharj
+  Prehistoric Isle in 1930               PREHISLE         prehisle, prehisleu, prehislek, gensitou, prehisleb
+  Guerrilla War                          GWAR             gwar, gwarj, gwara, gwarab, gwarb
+  Bermuda Triangle                       BERMUDAT         bermudat, bermudatj
+  Chopper I                              CHOPPER          chopper, choppera, chopperb, legofair
+  ASO: Armored Scrum Object              ASO              aso, alphamis, arian
+  T.N.K. III                             TNK3             tnk3, tnk3j, tnk3b
+  Fighting Soccer                        FSOCCER          fsoccer, fsoccerj, fsoccerb, fsoccerba
+
+picoTechnos
+  Ninja Gaiden                           NGAIDEN          shadoww, shadowwa, gaiden, ryukendn, ryukendna
+  Tecmo Knight                           WILDFANG         wildfang, wildfangs, tknight, wildfangh
+  Raiga: Strato Fighter                  STRATOF          stratof, raiga
+  Renegade                               RENEGADE         renegade, renegadeb, kuniokun, kuniokunb
+  Xain'd Sleena                          XSLEENA          xsleena, xsleenaj, solrwarr, xsleenab, xsleenaba, xsleenabb
+  China Gate                             CHINAGAT         chinagat, saiyugou, saiyugoub1, saiyugoub2
+  Double Dragon 3                        DDRAGON3         ddragon3, ddragon3j, ddragon3p, ddragon3b
+  WWF Superstars                         WWFSSTAR         wwfsstar, wwfsstaru7, wwfsstaru6, wwfsstaru4, wwfsstarj, wwfsstarc, wwfsstarb, wwfsstarb2
+  V'Ball                                 VBALL            vball, vball2pj, vballb, vball2pjb
+  Super Dodge Ball                       SPDODGEB         spdodgeb, nkdodge, nkdodgeb
+  Tehkan World Cup                       TEHKANWC         tehkanwc, tehkanwcb, tehkanwcd, tehkanwch
+  Solomon's Key                          SOLOMON          solomon, solomonj
+
+picoTaito
+  Arkanoid                               ARKANOID         arkanoid, arkanoidu, arkanoiduo, arkanoidj, arkanoidja, arkanoidjb, arkanoidpe, arkanoidjbl, arkanoidjbl2, ark1ball, arkangc, arkangc2, arkblock, arkbloc2, arkbloc3, block2, arkgcbl, arkgcbla, paddle2, arkatayt, arktayt2
+  Arkanoid: Revenge of Doh               ARKNOID2         arknoid2, arknoid2u, arknoid2j, arknoid2b
+  The NewZealand Story                   TNZS             tnzs, tnzsj, tnzso, tnzsjo, tnzsuo, tnzsoa, tnzsop
+  Rainbow Islands                        RBISLAND         rbisland, rbislando, jumping, jumpinga, jumpingi, cchip
+  Rainbow Islands Extra                  RBISLNDE         rbislande, cchip
+  KiKi KaiKai                            KIKIKAI          kikikai, knightb
+  Kick and Run                           KICKNRUN         kicknrun, kicknrunu, mexico86
+  Volfied                                VOLFIED          volfied, volfiedu, volfiedj, volfiedo, volfieduo, volfiedjo, cchip
+  Insector X                             INSECTX          insectx, insectxj, insectxbl
+  Extermination                          EXTRMATN         extrmatn, extrmatnu, extrmatnur, extrmatnj
+  Dr. Toppel's Adventure                 DRTOPPEL         drtoppel, drtoppelu, drtoppelj
+  Plump Pop                              PLUMPPOP         plumppop
+
+picoMidway
+  Defender                               DEFENDER         defender, defenderg, defenderb, defenderw, defenderj, tornado1, zero, zero2, defenderom, defcmnd, defence, defenseb, startrkd, attackf, galwars2
+  Stargate                               STARGATE         stargate
+  Joust                                  JOUST            joust, joustr, jousty
+  Robotron 2084                          ROBOTRON         robotron, robotronyo, robotronun, robotron87, robotron12, robotrontd
+  Sinistar                               SINISTAR         sinistar, sinistarc, sinistar2, sinistarc2, sinistarp
+  Bubbles                                BUBBLES          bubbles, bubblesr, bubblesp
+  Splat!                                 SPLAT            splat
+  Tapper                                 TAPPER           tapper, tapperg, tappera, tapperb, sutapper, rbtapper
+  Tron                                   TRON             tron
+  Satan's Hollow                         SHOLLOW          shollow, shollow2
+  Spy Hunter                             SPYHUNT          spyhunt, spyhuntp
+  Domino Man                             DOMINO           domino, dominoa
+  Timber                                 TIMBER           timber
+  Journey                                JOURNEY          journey
+  Kick                                   KICK             kick, kickman
+  Wacko                                  WACKO            wacko
+
+picoLaserdisc
+  Space Ace                              SPACEACE         spaceace
+  Dragon's Lair                          DLAIR            dlair
+  Cliff Hanger                           CLIFFHGR         cliffhgr
+  Super Don Quix-ote                     SUPERDQ          superdq
+  Dragon's Lair 2                        DLAIR2           dlair2
+  M.A.C.H. 3                             MACH3            mach3
+  Us vs. Them                            USVSTHEM         usvsthem
+  Cobra Command                          COBRAM3          cobra, cobram3
+
+picoDataEast2
+  Karnov                                 KARNOV           karnov, karnova, karnovj
+  Chelnov: Atomic Runner                 CHELNOV          chelnov, chelnovu, chelnovj
+  Wonder Planet                          WNDRPLNT         wndrplnt
+  The Real Ghostbusters                  GHOSTB           ghostb, ghostb2a, ghostb3, meikyuh, meikyuhbl
+  Cobra-Command                          COBRACOM         cobracom, cobracoma, cobracomb, cobracomj, cobracomjb
+  Captain Silver                         CSILVER          csilver, csilverj, csilverja
+  Last Mission                           LASTMISN         lastmisn, lastmisnu6, lastmisnu5, lastmisnj
+  Shackled                               SHACKLED         shackled, breywood
+  Gondomania                             GONDO            gondo, gondou, makyosen
+  Garyo Retsuden                         GARYORET         garyoret
+  Psycho-Nics Oscar                      OSCAR            oscar, oscarbl, oscaru, oscarj1, oscarj2
+  Super Real Darwin                      SRDARWIN         srdarwin, srdarwinj
+  Express Raider                         EXPRRAID         exprraid, exprraidu, exprraidi, wexpress, wexpressb1, wexpressb2, wexpressb3
+  Break Thru                             BRKTHRU          brkthru, brkthruj, brkthrut, forcebrk, brkthrubl
+  Darwin 4078                            DARWIN           darwin
+  Side Pocket                            SIDEPCKT         sidepckt, sidepcktj, sidepcktb
+  Fire Trap                              FIRETRAP         firetrap, firetrapa, firetrapj, firetrapbl
+  Karate Champ                           KCHAMP           kchamp, kchamp2p, karatedo, kchamptec, karateda
+  Karate Champ VS                        KCHAMPVS         kchampvs, kchampvs2, kchampvs3, kchampvs4, karatevs
+  Shoot Out                              SHOOTOUT         shootout, shootoutj, shootoutb
+
+picoJaleco
+  Ninja-Kid II                           NINJAKD2         ninjakd2, ninjakd2a, ninjakd2b, ninjakd2c, rdaction, jt104
+  Mutant Night                           MNIGHT           mnight, mnightj
+  Ark Area                               ARKAREA          arkarea
+  Atomic Robo-Kid                        ROBOKID          robokid, robokidj, robokidj2, robokidj3
+  Omega Fighter                          OMEGAF           omegaf, omegafs
+  City Connection                        CITYCON          citycon, citycona, cruisin
+  Psychic 5                              PSYCHIC5         psychic5, psychic5j
+  Bombs Away                             BOMBSA           bombsa
+  Momoko 120%                            MOMOKO           momoko, momokoe, momokob
+  Argus                                  ARGUS            argus
+  Valtric                                VALTRIC          valtric
+  Butasan                                BUTASAN          butasan, butasanj
+  Cop 01                                 COP01            cop01, cop01a
+  Mighty Guy                             MIGHTGUY         mightguy
+  Cosmo Police Galivan                   GALIVAN          galivan, galivan2, galivan3
+  Ufo Robo Dangar                        DANGAR           dangar, dangara, dangarj, dangarb, dangarbt
+  Ninja Emaki                            NINJEMAK         ninjemak, youma, youma2
+
+picoToki
+  Snow Bros.                             SNOWBROS         snowbros, snowbrosa, snowbrosb, snowbrosc, snowbrosj, snowbrosd, wintbob, snowbroswb
+  Toki                                   TOKI             toki, tokiu, tokip, tokia, tokiua, juju, tokib, jujub, jujuba
+  Cabal                                  CABAL            cabal, cabala, cabalukj, cabalbl, cabalbl2, cabalus, cabalus2, cabaluk
+  Blood Bros.                            BLOODBRO         bloodbro, bloodbroj, bloodbroja, bloodbrou, bloodbrok
+  Sky Smasher                            SKYSMASH         skysmash
+  Terra Cresta                           TERRACRE         terracre, terracreo, terracrea, terracren
+  Soldier Girl Amazon                    AMAZON           amazon, amazont, amatelas
+  Kid no Hore Hore Daisakusen            HOREKID          horekid, horekidb, horekidb2, boobhack
+  Terra Force                            TERRAF           terraf, terrafu, terrafua, terrafj, terrafjb, terrafb
+  Armed F                                ARMEDF           armedf, armedff
+  Crazy Climber 2                        CCLIMBR2         cclimbr2, cclimbr2a
+  Kozure Ookami                          KOZURE           kozure
+  Legion                                 LEGION           legion, legionj, legionj2, legionjb, legionjb2
+
+picoToaplan1
+  Flying Shark                           FSHARK           fshark, skyshark, skysharka, hishouza, fsharkb, hishouzab, fnshark, skysharkb
+  Twin Cobra                             TWINCOBR         twincobr, twincobru, ktiger, ktigera
+  Gulf War II                            GULFWAR2         gulfwar2, gulfwar2a
+  Wardner                                WARDNER          wardner, wardnerb, pyros, wardnerj, wardnerjb
+  Tiger-Heli                             TIGERH           tigerh, tigerhj, tigerhb1, tigerhb2, tigerhb3
+  Slap Fight / Alcon                     ALCON            alcon, slapfigh, slapfigha, slapfighb1, slapfighb2, slapfighb3
+  Guardian                               GRDIAN           grdian, getstarj, getstarb1, getstarb2
+  Performan                              PERFRMAN         perfrman, perfrmanu
+
+picoTaito82
+  Elevator Action                        ELEVATOR         elevator, elevatora, elevatorb
+  Jungle King / Jungle Hunt              JUNGLEK          junglek, junglekas, junglekj2, junglekj2a, jungleh, piratpet, jungleby
+  Front Line                             FRONTLIN         frontlin, frontlina
+  Alpine Ski                             ALPINE           alpine, alpinea
+  Wild Western                           WWESTERN         wwestern, wwestern1
+  The Legend of Kage                     LKAGE            lkage, lkageo, lkageo2, lkagem, lkageb, lkageb2, lkageb3, lkageb4
+  The FairyLand Story                    FLSTORY          flstory, flstoryo
+  Onna Sanshirou                         ONNA34RO         onna34ro, onna34roa
+  Return of the Invaders                 RETOFINV         retofinv, retofinvb, retofinvb1, retofinvb2, retofinvb3
+  Chack'n Pop                            CHAKNPOP         chaknpop
+  Moon Patrol                            MPATROL          mpatrol, mpatrolw, mranger
+  Traverse USA                           TRAVRUSA         travrusa, travrusab, travrusab2, mototour, motorace
+  Tropical Angel                         TROANGEL         troangel, newtangl
+  10-Yard Fight                          TENYARD          10yard, 10yardj, vs10yard, vs10yardj, vs10yardu, 10yard85
+
+picoSega16
+  Shinobi                                SHINOBI          shinobi6, shinobi5, shinobi2d, shinobi, shinobi1d
+  Fantasy Zone                           FANTZONE         fantzone, fantzone1, fantzoneta
+  Fantasy Zone II                        FANTZN2X         fantzn2x, fantzn2xp
+  Fantasy Zone (Time Attack)             FANTZTA          fantzoneta
+  Alex Kidd: The Lost Stars              ALEXKIDD         alexkidd
+  Alien Syndrome                         ALIENSYN         aliensyn
+  Quartet                                QUARTET          quartet, quarteta, quartet2, quartet2a
+  E-Swat                                 ESWAT            eswatd, eswatud, eswatjd, eswatj1d
+  Cotton                                 COTTON           cottond, cottonud, cottonjd, cottonjad
+  Bay Route                              BAYROUTE         bayrouted, bayroutejd, bayroute1
+  Wrestle War                            WRESTWAR         wrestwar, wrestwar2d, wrestwar1d
+  Tough Turf                             TTURF            tturf, tturfu
+  Riot City                              RIOTCITY         riotcity
+  Sonic Boom                             SONICBOM         sonicbomd
+  Action Fighter                         AFIGHTER         afightera
+  Bullet                                 BULLET           bulletd
+  Flash Point                            FPOINT           fpointd, fpoint1d
+  Tetris (Sega)                          SEGATET          tetrisd, tetris3d, tetris2d, tetris1d
+  Passing Shot                           PASSSHT          passshtd, passshtad, passshtjd
+  MVP                                    MVP              mvpd, mvpjd
+  Body Slam                              BODYSLAM         bodyslam
+  Time Scanner                           TIMESCAN         timescan
+  RyuKyu                                 RYUKYU           ryukyud
+  Toryumon                               TORYUMON         toryumon
+  Waku Waku Ultraman Racing              ULTRACIN         ultracin
+
+picoKonami90
+  Sunset Riders                          SSRIDERS         ssriders, ssriderseaa, ssridersebd, ssridersebc, ssridersuda, ssridersuac, ssridersuab, ssridersubc, ssridersadd, ssridersabd, ssridersjad, ssridersjac, ssridersjbd
+  TMNT: Turtles in Time                  TMNT2            tmnt2, tmnt2a, tmht22pe, tmht24pe, tmnt22pu, tmnt24pu
+  Teenage Mutant Ninja Turtles           TMNT             tmnt, tmntu, tmntua, tmntub, tmntuc, tmht, tmhta, tmhtb, tmntj, tmnta, tmht2p, tmht2pa, tmnt2pj, tmnt2po
+  Lightning Fighters                     LGTNFGHT         lgtnfght, lgtnfghta, lgtnfghtu, trigon
+  Thunder Cross II                       THNDRX2          thndrx2, thndrx2a, thndrx2j
+  Punk Shot                              PUNKSHOT         punkshot, punkshot2, punkshot2e, punkshotj
+  Bells & Whistles                       BLSWHSTL         blswhstl, blswhstla, detatwin
+  M.I.A.                                 MIA              mia, mia2
+  Cue Brick                              CUEBRICK         cuebrick
+  Ultraman                               ULTRAMAN         ultraman

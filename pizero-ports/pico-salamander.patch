@@ -1,0 +1,166 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 63b586d..3db0551 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -40,7 +40,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
+         "picoSalamander is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
+ endif()
+ # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+-if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
++if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
+     message(FATAL_ERROR
+         "picoSalamander needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+ endif()
+@@ -257,8 +257,15 @@ target_compile_definitions(${projectname} PRIVATE
+ # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
+ # core1's stack is not placed directly below core0's, and core0 gets the whole
+ # SCRATCH_Y bank.
++# PicoDVI (HW_CONFIG 7) keeps its 512-byte TMDS table in SCRATCH_X as well,
++# so core1 (which there only encodes the picture) gets 3.5 KB.
++if(HW_CONFIG EQUAL 7)
++    set(SAL_CORE1_STACK 3584)
++else()
++    set(SAL_CORE1_STACK 4096)
++endif()
+ target_compile_definitions(${projectname} PUBLIC
+-    PICO_CORE1_STACK_SIZE=4096
++    PICO_CORE1_STACK_SIZE=${SAL_CORE1_STACK}
+ )
+ target_compile_definitions(${projectname} PRIVATE
+     PICO_STACK_SIZE=4096
+diff --git a/main.cpp b/main.cpp
+index 53d356f..053dc64 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -56,15 +56,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
+ #include "sal_input.h"
+ #include "sal_store.h"
+ 
+-#if !HSTX
++#if !HSTX && !(HW_CONFIG == 7)
+ #error "picoSalamander needs a board with HSTX video output"
+ #endif
+ 
++#if HSTX || FRENS_LCD
+ // 384 MHz at 1.35 V on every board: 8 x 48 MHz, so USB runs from PLL_SYS and
+ // PLL_USB is the 126 MHz HSTX clock (pico_shared's setClocksAndStartStdio).
+ // Fixed: the Overclock entry of the settings menu is not offered.
+ #define SAL_CLOCKFREQ_KHZ 384000
+ #define SAL_VOLTAGE VREG_VOLTAGE_1_35
++#define SAL_PICODVI 0
++#else
++// Waveshare RP2350-PiZero on its own (HW_CONFIG 7): PicoDVI on GPIO 32-39, no
++// HSTX. 504 MHz: pico_lib/dvi clocks the TMDS link at clk_sys / 2, a standard
++// 640x480 at 60 Hz. core1 encodes the picture from the framebuffer, so the
++// sound board runs on core0 after each frame (sal_sound.c allows both).
++#define SAL_CLOCKFREQ_KHZ 504000
++#define SAL_VOLTAGE VREG_VOLTAGE_1_70
++#define SAL_PICODVI 1
++#endif
+ 
+ // Must be a power of two (util::RingBuffer asserts it). It holds the audio
+ // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
+@@ -223,12 +234,20 @@ const uint8_t g_available_screen_modes_sal[] = {
+ // ---------------------------------------------------------------------------
+ static inline uint16_t *fbLine(int line)
+ {
++#if SAL_PICODVI
++    return Frens::Video::fbLine(line);
++#else
+     return hstx_getlineFromFramebuffer(line);
++#endif
+ }
+ 
+ static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
+ {
++#if SAL_PICODVI
++    return (uint16_t)(((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)); // RGB444
++#else
+     return (uint16_t)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
++#endif
+ }
+ 
+ // ---------------------------------------------------------------------------
+@@ -1050,11 +1069,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+ 
+     if (!ext)
+     {
++#if SAL_PICODVI
++        if (Frens::Video::audioFreeSamples() >= AUDIOBUFFERSIZE - 1)
++        {
++            for (int i = 0; i < HSTX_CUSHION * 4; i++)
++                Frens::Video::audioPush(0, 0);
++        }
++#else
+         if (hstx_di_queue_get_level() == 0)
+         {
+             for (int i = 0; i < HSTX_CUSHION; i++)
+                 hstx_push_audio_sample(0, 0);
+         }
++#endif
+         for (int i = 0; i < n; i++)
+         {
+             const int16_t l = mute ? 0 : buf[2 * i], r = mute ? 0 : buf[2 * i + 1];
+@@ -1062,7 +1089,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+             if (settings.flags.enableVUMeter)
+                 addSampleToVUMeter((int16_t)((l + r) / 2));
+ #endif
++#if SAL_PICODVI
++            Frens::Video::audioPush(applyGain(l, DVI_AUDIO_GAIN_Q8), applyGain(r, DVI_AUDIO_GAIN_Q8));
++#else
+             hstx_push_audio_sample(applyGain(l, DVI_AUDIO_GAIN_Q8), applyGain(r, DVI_AUDIO_GAIN_Q8));
++#endif
+         }
+         return;
+     }
+@@ -1154,7 +1185,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+         if (Frens::time_us() - t0 > 100000)
+         {
+             printf("Sound on core1 does not answer: on core0 from now on\n");
++#if !SAL_PICODVI
+             video_output_set_background_task(nullptr);
++#endif
+             soundOnCore1 = false;
+             soundDone = soundPosted;
+             break;
+@@ -1386,7 +1419,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
+         // overwritten by the next frame's band before it shows. The border is
+         // four cells wide, so the count moves to column 0 at 100 and stops at
+         // 999; the serial log gives the exact total with each resync.
+-#if FRENS_HDMI // the LCD (FRENS_LCD) has no resyncs
++#if FRENS_HDMI && !SAL_PICODVI // the LCD and PicoDVI have no resyncs
+         int n = get_video_output_resync_count();
+         if (n > 999)
+             n = 999;
+@@ -1524,7 +1557,7 @@ static void wiipadPoll()
+ // ---------------------------------------------------------------------------
+ static inline uint32_t displayFrameCounter()
+ {
+-    return hstx_getframecounter();
++    return Frens::Video::frameCount();
+ }
+ 
+ static void paceFrame(bool init)
+@@ -1742,7 +1775,7 @@ int main()
+     statsStartCounter();
+ #endif
+     FrensSettings::initSettings(FrensSettings::ARCADE);
+-    sal_init(SAL_FMT_RGB555, SAMPLERATE);
++    sal_init(SAL_PICODVI ? SAL_FMT_RGB444 : SAL_FMT_RGB555, SAMPLERATE);
+ 
+     // No ROM is ever selected through the browser; the sets are read below.
+     // A set waiting to be copied into flash is copied inside initAll(), before
+@@ -1784,9 +1817,13 @@ int main()
+         wiipad_begin();
+ #endif
+ 
++#if SAL_PICODVI
++    printf("Sound board on core0 (PicoDVI: core1 encodes the picture)\n");
++#else
+     video_output_set_background_task(soundTask);
+     soundOnCore1 = true;
+     printf("Sound board on core1\n");
++#endif
+ 
+     openFlashStore(); // without a card initAll() did not; the sets in it still play
+     probeSets();

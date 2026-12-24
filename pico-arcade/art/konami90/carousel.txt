@@ -1,0 +1,10 @@
+ssriders ssriders.ppm 0 0 288 224
+tmnt2 tmnt2.ppm 0 0 304 224
+tmnt tmnt.ppm 0 0 320 224
+lgtnfght lgtnfght.ppm 0 0 224 320 vertical
+thndrx2 thndrx2.ppm 0 0 288 224
+punkshot punkshot.ppm 0 0 288 224
+blswhstl blswhstl.ppm 0 0 224 320 vertical
+mia mia.ppm 0 0 304 224
+cuebrick cuebrick.ppm 0 0 304 224
+ultraman ultraman.ppm 0 0 288 224

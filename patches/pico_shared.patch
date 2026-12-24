@@ -1,0 +1,504 @@
+diff --git a/DefaultSS.h b/DefaultSS.h
+index ecc88f0..f3f4ee1 100644
+--- a/DefaultSS.h
++++ b/DefaultSS.h
+@@ -1,5 +1,6 @@
+ #pragma once
+-#if !HSTX
++#include "frens_display.h"
++#if !FRENS_FB_RGB555
+ extern const unsigned char DefaultSS160_444[]; 
+ extern const unsigned int DefaultSS160_444_len;
+ #define DEFAULT_SS DefaultSS160_444
+diff --git a/FrensHelpers.cpp b/FrensHelpers.cpp
+index 35c3c60..26f9d15 100644
+--- a/FrensHelpers.cpp
++++ b/FrensHelpers.cpp
+@@ -290,7 +290,16 @@ namespace Frens
+      // casts this buffer to uint32_t* and reads it with ldmia, which hard-faults
+      // on Cortex-M if the base is not 4-byte aligned. Plain uint16_t arrays only
+      // get 2-byte alignment, so the fault depends on .bss layout (HW_CONFIG).
+-     alignas(uint32_t) WORD framebuffer[SCREENWIDTH * SCREENHEIGHT];
++     // An app written for HSTX may lay out a canvas larger than 320x240
++     // (pico-cps1: 384x224 = HSTX_FRAMEBUFFER_BYTES 172032); on PicoDVI the
++     // framebuffer is then made that large, and core1 narrows rows wider than
++     // 320 pixels as it encodes them (setFrameSize(), rowForEncoderFit()).
++#if !HSTX && defined(HSTX_FRAMEBUFFER_BYTES)
++#define FRENS_FB_PIXELS ((HSTX_FRAMEBUFFER_BYTES) / sizeof(WORD) > SCREENWIDTH * SCREENHEIGHT ? (HSTX_FRAMEBUFFER_BYTES) / sizeof(WORD) : SCREENWIDTH * SCREENHEIGHT)
++#else
++#define FRENS_FB_PIXELS (SCREENWIDTH * SCREENHEIGHT)
++#endif
++     alignas(uint32_t) WORD framebuffer[FRENS_FB_PIXELS];
+ #endif
+    
+    
+@@ -411,8 +420,9 @@ namespace Frens
+         return hstx_setFrameSize(width, height);
+ #elif FRAMEBUFFERISPOSSIBLE
+         // the TMDS encoder works in groups of 4 pixels
+-        if (width <= 0 || height <= 0 || (width & 3) || width > SCREENWIDTH || height > 2 * SCREENHEIGHT ||
+-            width * height > SCREENWIDTH * SCREENHEIGHT)
++        // Rows wider than 320 are narrowed to 320 by core1 (rowForEncoderFit()).
++        if (width <= 0 || height <= 0 || (width & 3) || width > 2 * SCREENWIDTH || height > 2 * SCREENHEIGHT ||
++            (size_t)width * height > FRENS_FB_PIXELS)
+             return false;
+         frameSizeDVI = (uint32_t)width | (uint32_t)height << 16;
+         return true;
+@@ -1078,6 +1088,12 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+         hstx_setScanLines(scanLine ? 1 : 0);
+         hstx_setAspectRatio87(scaleMode8_7_ ? 1 : 0);
+         hstx_setScanLineType(settings.scanlineType);
++#endif
++#if FRENS_VIDEO_PICODVI
++        // core1's encoder reads the global, which an app that calls this
++        // without storing the result (pico-neogeo) would leave at its start
++        // value, true: the 320-wide canvas then shows 8:7 scaled, cut and shifted.
++        ::scaleMode8_7_ = scaleMode8_7_;
+ #endif
+         return scaleMode8_7_;
+     }
+@@ -1882,6 +1898,54 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+ 
+     static WORD *buffer;
+ 
++#if FRAMEBUFFERISPOSSIBLE
++    // Apps written for HSTX draw RGB555; PicoDVI's encoder takes RGB444.
++    // With setFramebufferRGB555(true) core1 converts each row just before it
++    // is encoded (about 2 us of a 31.7 us line at 504 MHz), so the emulator
++    // cores keep their RGB555 palettes unchanged.
++    static volatile bool framebufferRGB555_ = FRENS_FB_RGB555;
++    void setFramebufferRGB555(bool on) { framebufferRGB555_ = on; }
++    static uint16_t rgb444Row_[2][SCREENWIDTH];
++    static int rgb444RowIdx_ = 0;
++    static inline const WORD *__not_in_flash_func(rowForEncoder)(const WORD *src, int w)
++    {
++        if (!framebufferRGB555_)
++            return src;
++        uint16_t *d = rgb444Row_[rgb444RowIdx_ ^= 1];
++        for (int i = 0; i < w; i++)
++        {
++            const uint32_t p = src[i];
++            d[i] = (uint16_t)(((p >> 3) & 0xF00) | ((p >> 2) & 0x0F0) | ((p >> 1) & 0x00F));
++        }
++        return d;
++    }
++
++    // A row for the encoder, at most SCREENWIDTH wide: a wider row (384 on
++    // pico-cps1) is narrowed by dropping columns evenly (nearest pixel), and
++    // converted to RGB444 when the framebuffer holds RGB555. *outW = its width.
++    static uint16_t fitRow_[2][SCREENWIDTH];
++    static int fitRowIdx_ = 0;
++    static inline const WORD *__not_in_flash_func(rowForEncoderFit)(const WORD *src, int w, int *outW)
++    {
++        if (w <= SCREENWIDTH)
++        {
++            *outW = w;
++            return rowForEncoder(src, w);
++        }
++        uint16_t *d = fitRow_[fitRowIdx_ ^= 1];
++        const uint32_t step = ((uint32_t)w << 16) / SCREENWIDTH;
++        uint32_t pos = step >> 1;
++        const bool conv = framebufferRGB555_;
++        for (int i = 0; i < SCREENWIDTH; i++, pos += step)
++        {
++            const uint32_t p = src[pos >> 16];
++            d[i] = conv ? (uint16_t)(((p >> 3) & 0xF00) | ((p >> 2) & 0x0F0) | ((p >> 1) & 0x00F)) : (uint16_t)p;
++        }
++        *outW = SCREENWIDTH;
++        return d;
++    }
++#endif
++
+ #if HSTX_CUSTOM_FRAME_SIZE && FRAMEBUFFERISPOSSIBLE
+     /// Core1: one frame of a framebuffer that is not 320x240 (setFrameSize()).
+     /// Each output line shows the row under its centre, so every row is on one
+@@ -1899,12 +1963,100 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+             uint32_t end = line + 1;
+             while (end < lines && (2 * end + 1) * h / (2 * lines) == row)
+                 end++;
+-            dvi_->convertScanBuffer12bppRows(line, end - line, fb + row * w, w);
++            int ow;
++            const WORD *src = rowForEncoderFit(fb + row * w, w, &ow);
++            dvi_->convertScanBuffer12bppRows(line, end - line, src, ow);
+             line = end;
+         }
+     }
+ #endif
+ 
++#if FRENS_PICODVI_CORE1_TASK && FRAMEBUFFERISPOSSIBLE
++    // PicoDVI with core1 shared, as on HSTX: the rows are encoded from an
++    // interrupt that PicoDVI's DMA interrupt pends whenever it gives a TMDS
++    // buffer back (DVI::setFreeBufferIRQ), so core1's thread mode is free for
++    // a background task -- the sound chip of an emulator written for HSTX,
++    // through video_output_set_background_task() (picodvi_shim.h). At 504 MHz
++    // a row takes a small part of the 63 us two output lines last.
++#ifndef FRENS_PICODVI_CORE1_STACK
++#define FRENS_PICODVI_CORE1_STACK 8192
++#endif
++    static void (*volatile core1BgTask_)(void) = nullptr;
++    // A row as core1 is about to encode it (a debug overlay): returns the
++    // row to encode instead, in the framebuffer's format. Runs in the encoder
++    // interrupt on core1, so it must be in SRAM and quick.
++    static const WORD *(*volatile encodeRowHook_)(int row, const WORD *src, int w) = nullptr;
++    void setEncodeRowHook(const WORD *(*hook)(int row, const WORD *src, int w)) { encodeRowHook_ = hook; }
++    void setCore1BackgroundTask(void (*task)(void)) { core1BgTask_ = task; }
++
++    static uint32_t encLine_ = 0;   // next of the 480 output lines to encode
++    static uint32_t encSize_ = SCREENWIDTH | SCREENHEIGHT << 16;
++
++    static void __not_in_flash_func(encodeRowsIRQ)()
++    {
++        constexpr uint32_t lines = 2 * SCREENHEIGHT;
++        while (dvi_->hasFreeTMDSBuffer())
++        {
++            if (encLine_ == 0)
++            {
++                vsync = false;
++#if HSTX_CUSTOM_FRAME_SIZE
++                encSize_ = frameSizeDVI; // a change takes effect at a frame start
++#endif
++            }
++            const uint32_t w = encSize_ & 0xFFFF, h = encSize_ >> 16;
++            const uint32_t line = encLine_;
++            const uint32_t row = (2 * line + 1) * h / (2 * lines);
++            uint32_t end = line + 1;
++            while (end < lines && (2 * end + 1) * h / (2 * lines) == row)
++                end++;
++            const WORD *srow = framebuffer + row * w;
++            if (const auto hook = encodeRowHook_)
++                srow = hook((int)row, srow, (int)w);
++            if (scaleMode8_7_ && w == SCREENWIDTH && h == SCREENHEIGHT)
++            {
++                // 8:7 pixel aspect (menu option), one source row = 2 lines
++                dvi_->convertScanBuffer12bppScaled16_7(34, 32, 288 * 2, (uint16_t)row,
++                                                       (uint16_t *)rowForEncoder(srow, (int)w), 640);
++            }
++            else
++            {
++                int ow;
++                const WORD *src = rowForEncoderFit(srow, (int)w, &ow);
++                dvi_->convertScanBuffer12bppRows((int)line, (int)(end - line), src, ow);
++            }
++            if (end >= lines)
++            {
++                encLine_ = 0;
++                vsync = true;
++            }
++            else
++                encLine_ = end;
++        }
++    }
++
++    static void __not_in_flash_func(coreFB_task_main)()
++    {
++        // Below the DMA interrupt, which must never wait for an encode.
++        const uint irqNum = user_irq_claim_unused(true);
++        irq_set_exclusive_handler(irqNum, encodeRowsIRQ);
++        irq_set_priority(irqNum, PICO_LOWEST_IRQ_PRIORITY);
++        irq_set_enabled(irqNum, true);
++        dvi_->registerIRQThisCore();
++        dvi_->setFreeBufferIRQ((int)irqNum);
++        irq_set_pending(irqNum); // fill the buffers before the first line
++        dvi_->start();
++        for (;;)
++        {
++            void (*task)(void) = core1BgTask_;
++            if (task)
++                task();
++            else
++                tight_loop_contents();
++        }
++    }
++#endif
++
+     /// @brief Render function in core1 to render the framebuffers
+     /// @param
+     /// @return
+@@ -1934,7 +2086,7 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+             {
+                 // processScanLineFunction(line - startLine, framebufferCore1, buffer);
+                 // point buffer to correct scanline
+-                buffer = &framebufferCore1[line * SCREENWIDTH];
++                buffer = (WORD *)rowForEncoder(&framebufferCore1[line * SCREENWIDTH], SCREENWIDTH);
+                 if (scaleMode8_7_)
+                 {
+                     // printf("8_7 Scaling\n");
+@@ -2581,7 +2733,15 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+       
+         if (usingFramebuffer)
+         {   
++#if FRENS_PICODVI_CORE1_TASK
++            // The background task (an emulator's sound chip, pico-neogeo's
++            // drawing too) needs a real stack, and SCRATCH_X holds PicoDVI's
++            // TMDS table: an SRAM stack of its own, larger than the 4 KB HSTX gives.
++            static uint32_t core1TaskStack[FRENS_PICODVI_CORE1_STACK / sizeof(uint32_t)];
++            multicore_launch_core1_with_stack(coreFB_task_main, core1TaskStack, sizeof(core1TaskStack));
++#else
+             multicore_launch_core1_with_stack(coreFB_main,  core1_stack, sizeof(core1_stack));
++#endif
+         }
+         else
+         {
+@@ -2925,6 +3085,22 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+         // Slow the flash down before clk_sys goes up, or clone boards with a 104 MHz
+         // QSPI part hard-fault on the first instruction fetched at the new clock.
+         relaxFlashTimingForClock(cpuFreqKHz);
++#else
++        // PicoDVI on RP2350 at 504 MHz (TMDS at clk_sys / 2, see pico_lib/dvi):
++        // slow the XIP flash down first, exactly as the HSTX path below does,
++        // or the flash would be clocked far past its rating.
++        if (cpuFreqKHz >= 378000)
++        {
++            const uint32_t max_flash_khz = 96000;
++            uint32_t flash_div = (cpuFreqKHz + max_flash_khz - 1) / max_flash_khz;
++            if (flash_div < 4)
++                flash_div = 4;
++            uint32_t rxdelay = (3 * cpuFreqKHz + 189000) / 378000; // 3 @378, 4 @504
++            if (rxdelay > 7)
++                rxdelay = 7;
++            qmi_hw->m[0].timing = 0x60000000u | (14u << 11) | (rxdelay << 8) | flash_div;
++            sleep_ms(100);
++        }
+ #endif
+         set_sys_clock_khz(cpuFreqKHz, true);
+         sleep_ms(100);
+diff --git a/FrensHelpers.h b/FrensHelpers.h
+index dde086c..f278881 100644
+--- a/FrensHelpers.h
++++ b/FrensHelpers.h
+@@ -255,6 +255,16 @@ namespace Frens
+     void markFrameReadyForReendering(bool waitForFrameReady = false);
+     typedef void (*ProcessScanLineFunction)(int line, uint8_t *framebuffer, uint16_t *dvibuffer);
+     void SetFrameBufferProcessScanLineFunction(ProcessScanLineFunction processScanLineFunction);
++#endif
++#if FRAMEBUFFERISPOSSIBLE
++    // PicoDVI only: the framebuffer holds RGB555 (as on HSTX); core1 converts
++    // it to the encoder's RGB444 row by row. See FrensHelpers.cpp.
++    void setFramebufferRGB555(bool on);
++#if FRENS_PICODVI_CORE1_TASK
++    // Runs on core1 in the time the PicoDVI encoder leaves (FrensHelpers.cpp).
++    void setCore1BackgroundTask(void (*task)(void));
++    void setEncodeRowHook(const WORD *(*hook)(int row, const WORD *src, int w));
++#endif
+ #endif
+     bool isPsramEnabled();
+     // True when the settings menu's "Disable PSRAM" is set (FLASHPARAM_OPT_DISABLE_PSRAM):
+diff --git a/bld.sh b/bld.sh
+index a816d8b..ed5c247 100755
+--- a/bld.sh
++++ b/bld.sh
+@@ -6,7 +6,7 @@ cd `dirname $0`/.. || exit 1
+ # PROJECT="pico-InfoNESPlus"
+ [ -f CMakeLists.txt ] || { echo "CMakeLists.txt not found"; exit 1; }
+ # find string set(projectname in CMakeLists.txt
+-PROJECT=`grep -m 1 "set(projectname" CMakeLists.txt | cut -f2 -d"(" | cut -f2 -d" " | cut -f1 -d")"`
++[ -n "$PROJECT" ] || PROJECT=`grep -m 1 "set(projectname" CMakeLists.txt | cut -f2 -d"(" | cut -f2 -d" " | cut -f1 -d")"`
+ # exit if the project name is not found
+ [ -z "$PROJECT" ] && { echo "Project name not found"; exit 1; }	
+ APP=${PROJECT}
+diff --git a/carousel.cpp b/carousel.cpp
+index 008368f..7009657 100644
+--- a/carousel.cpp
++++ b/carousel.cpp
+@@ -387,7 +387,7 @@ static inline uint16_t pack(int r, int g, int b) // r, g and b 0-255
+ // A picture pixel of a game not selected: grey, a quarter darker
+ static inline uint16_t grey(uint16_t c)
+ {
+-#if HSTX
++#if FRENS_FB_RGB555
+     const unsigned r = (c >> 10) & 31, g = (c >> 5) & 31, b = c & 31;
+     const unsigned y = ((r * 77 + g * 150 + b * 29) * 3) >> 10;
+     return (uint16_t)((y << 10) | (y << 5) | y);
+diff --git a/carousel.h b/carousel.h
+index b5d6d78..cf5d268 100644
+--- a/carousel.h
++++ b/carousel.h
+@@ -43,7 +43,8 @@
+ #define CAROUSEL_PIC_H 96
+ #define CAROUSEL_MAX_GAMES 511 // pico-neogeo: a card of Darksoft's 250 sets
+ 
+-#if HSTX
++#include "frens_display.h" // FRENS_FB_RGB555: the canvas format, not the video back-end
++#if FRENS_FB_RGB555
+ #define CAROUSEL_PIC(name) carousel_##name##_555
+ #else
+ #define CAROUSEL_PIC(name) carousel_##name##_444
+diff --git a/drivers/pico_fatfs/fatfs/conf/ffconf.h b/drivers/pico_fatfs/fatfs/conf/ffconf.h
+index 4cc91f3..2549183 100644
+--- a/drivers/pico_fatfs/fatfs/conf/ffconf.h
++++ b/drivers/pico_fatfs/fatfs/conf/ffconf.h
+@@ -34,7 +34,9 @@
+ /* This option switches f_mkfs(). (0:Disable or 1:Enable) */
+ 
+ 
++#ifndef FF_USE_FASTSEEK
+ #define FF_USE_FASTSEEK	0
++#endif
+ /* This option switches fast seek feature. (0:Disable or 1:Enable) */
+ 
+ 
+diff --git a/drivers/pico_fatfs/fatfs_R0.15Patch1/conf/ffconf.h b/drivers/pico_fatfs/fatfs_R0.15Patch1/conf/ffconf.h
+index 3899588..3f1a7cb 100644
+--- a/drivers/pico_fatfs/fatfs_R0.15Patch1/conf/ffconf.h
++++ b/drivers/pico_fatfs/fatfs_R0.15Patch1/conf/ffconf.h
+@@ -34,7 +34,9 @@
+ /* This option switches f_mkfs() function. (0:Disable or 1:Enable) */
+ 
+ 
++#ifndef FF_USE_FASTSEEK
+ #define FF_USE_FASTSEEK	0
++#endif
+ /* This option switches fast seek function. (0:Disable or 1:Enable) */
+ 
+ 
+diff --git a/flashstore.cpp b/flashstore.cpp
+index 8e6ea2f..cf4c6de 100644
+--- a/flashstore.cpp
++++ b/flashstore.cpp
+@@ -22,11 +22,17 @@
+ #include "FrensHelpers.h"
+ #include "FlashParams.h"
+ #include "attract.h"
++#if HSTX
+ #include "video_output.h"
++#endif
+ 
+-#if !HSTX
+-#error "flashstore needs HSTX video output (its copy uses the HSTX framebuffer)"
++#if !HSTX && !FRAMEBUFFERISPOSSIBLE
++#error "flashstore needs a framebuffer (HSTX, or PicoDVI on an RP2350)"
+ #endif
++// PicoDVI (FRENS_PICODVI_STORE): the copy runs inside initAll() before the
++// video starts (pre-video task, or after the restart that follows a pick),
++// so the whole framebuffer is free and no scan-out has to be redirected.
++#define FRENS_PICODVI_STORE (!HSTX && FRAMEBUFFERISPOSSIBLE)
+ #if FRENS_LCD
+ #include "lcd_video_ext.h"
+ #endif
+@@ -41,8 +47,10 @@
+ #define FRENS_FLASH_STORE_ATTRACT_TEST 0
+ #endif
+ 
++#if !FRENS_PICODVI_STORE
+ extern "C" uint16_t *hstx_getlineFromFramebuffer(int scanline);
+ extern "C" void scanline_callbackfunc(uint32_t v_scanline, uint32_t active_line, uint32_t *buff);
++#endif
+ 
+ namespace FlashStore
+ {
+@@ -227,7 +235,7 @@ namespace FlashStore
+ #if FRENS_LCD
+     // The LCD back-end shows BLANK_ROW in their place through its row map instead.
+     static int16_t bandRows[240];
+-#else
++#elif !FRENS_PICODVI_STORE
+     static void __not_in_flash_func(bandScanline)(uint32_t v_scanline, uint32_t active_line, uint32_t *buff)
+     {
+         const int top = MODE_V_TOTAL_LINES - MODE_V_ACTIVE_LINES;
+@@ -293,12 +301,16 @@ namespace FlashStore
+         Frens::flashProgressBegin("Copying game data to flash memory", title);
+ 
+         // the buffers: the framebuffer's free rows, and what the port lends
++#if FRENS_PICODVI_STORE
++        uint8_t *fb = (uint8_t *)Frens::framebuffer;
++#else
+         uint8_t *fb = (uint8_t *)hstx_getlineFromFramebuffer(0);
++#endif
+ #if FRENS_LCD
+         for (int row = 0; row < 240; row++)
+             bandRows[row] = (int16_t)((row < FREE_TOP_ROWS || row >= FREE_BOTTOM_FROM) ? BLANK_ROW : row);
+         lcd_video_set_rowmap_sync(bandRows); // returns once no send reads those rows any more
+-#else
++#elif !FRENS_PICODVI_STORE
+         video_output_set_scanline_callback(bandScanline);
+ #endif
+         Carver c;
+@@ -340,7 +352,7 @@ namespace FlashStore
+                 memcpy(fb + row * ROW_BYTES, fb + BLANK_ROW * ROW_BYTES, ROW_BYTES);
+ #if FRENS_LCD
+         lcd_video_set_rowmap_sync(nullptr);
+-#else
++#elif !FRENS_PICODVI_STORE
+         video_output_set_scanline_callback(scanline_callbackfunc);
+ #endif
+         Frens::flashProgressEnd(r == FS_OK);
+diff --git a/frens_display.h b/frens_display.h
+index 4574f09..4dc32dc 100644
+--- a/frens_display.h
++++ b/frens_display.h
+@@ -82,4 +82,12 @@
+ #define FRENS_VIDEO_HAS_BEAM FRENS_HDMI
+ #define FRENS_VIDEO_NEEDS_PRESENT FRENS_LCD_FB
+ 
++
++// The pixel format pico_shared draws in: RGB555 on HSTX (LCD_FB included), RGB444 on
++// PicoDVI -- unless the app keeps its PicoDVI framebuffer in RGB555 (apps
++// written for HSTX, built for the Waveshare RP2350-PiZero with -DFRENS_FB_RGB555=1);
++// core1 then converts each row to the encoder's RGB444 (FrensHelpers.cpp).
++#ifndef FRENS_FB_RGB555
++#define FRENS_FB_RGB555 HSTX
++#endif
+ #endif
+diff --git a/frens_pixel.h b/frens_pixel.h
+index c0ac451..1e18c07 100644
+--- a/frens_pixel.h
++++ b/frens_pixel.h
+@@ -19,7 +19,7 @@
+ 
+ typedef uint16_t frens_pixel_t;
+ 
+-#if HSTX
++#if FRENS_FB_RGB555
+ #define FRENS_RGB(r, g, b) \
+     ((frens_pixel_t)((((r) >> 3) << 10) | (((g) >> 3) << 5) | ((b) >> 3)))
+ #define FRENS_FROM_RGB555(x) ((frens_pixel_t)(x))
+diff --git a/menu.cpp b/menu.cpp
+index 191924d..c0337bc 100644
+--- a/menu.cpp
++++ b/menu.cpp
+@@ -128,7 +128,7 @@ static const char *cassetteRowLabel(char *buf, size_t bufsize)
+     return buf;
+ }
+ 
+-#if !HSTX
++#if !FRENS_FB_RGB555
+ #define CC(x) (((x >> 1) & 15) | (((x >> 6) & 15) << 4) | (((x >> 11) & 15) << 8))
+ const __UINT16_TYPE__ NesMenuPalette[64] = {
+     CC(0x39ce), CC(0x1071), CC(0x0015), CC(0x2013), CC(0x440e), CC(0x5402), CC(0x5000), CC(0x3c20),
+@@ -365,6 +365,8 @@ static bool isArtWorkEnabled()
+      case FrensSettings::emulators::SNES:
+         snprintf(PATH, sizeof(PATH), "/Metadata/%s/Images/160/0/00FAD8FD.444", emulator);
+         break;
++    case FrensSettings::emulators::CPC:
++    case FrensSettings::emulators::MSX:
+     case FrensSettings::emulators::TI99:
+         // The other emulators probe for one known title's artwork file. There is no
+         // published TI-99/4A metadata pack to pick a CRC from yet, so probe the image
+diff --git a/settings.cpp b/settings.cpp
+index b970ff0..c13f253 100644
+--- a/settings.cpp
++++ b/settings.cpp
+@@ -8,7 +8,7 @@ namespace FrensSettings
+ {
+     #define SETTINGSFILE "/settings_%s.dat" // File to store settings
+     // At most 5 characters: the type string is also kept in char emu[6] (recentgames.h).
+-    static const char *emulatorstrings[11] = { "NES", "SMS", "GB", "MD", "MUL", "PCE", "O2E", "SNES", "TI99", "ARC", "C64" };
++    static const char *emulatorstrings[13] = { "NES", "SMS", "GB", "MD", "MUL", "PCE", "O2E", "SNES", "TI99", "ARC", "C64", "CPC", "MSX" };
+     static char settingsFileName[21] = {};
+     static emulators emulatorTypeForSettings = emulators::MULTI;
+     char *getSettingsFileName()
+diff --git a/settings.h b/settings.h
+index 2413116..68fc946 100644
+--- a/settings.h
++++ b/settings.h
+@@ -102,7 +102,9 @@ namespace FrensSettings
+         SNES = 7,
+         TI99 = 8,
+         ARCADE = 9, // every arcade game (OutRun, Phoenix, Moon Cresta, Galagino, ...): one settings file, /settings_ARC.dat
+-        C64 = 10    // Commodore 64 (and C128): pico-c64
++        C64 = 10,   // Commodore 64 (and C128): pico-c64
++        CPC = 11,   // Amstrad CPC: pico-CPC
++        MSX = 12    // MSX, MSX2: pico-MSX
+     } emulators;
+     static emulators emulatorType = NES;
+     void initSettings(emulators emu) ;

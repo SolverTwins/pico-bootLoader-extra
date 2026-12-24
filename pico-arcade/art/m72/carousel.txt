@@ -1,0 +1,13 @@
+rtype rtype.ppm 0 0 384 256
+rtype2 rtype2.ppm 0 0 384 256
+imgfight imgfight.ppm 0 0 256 384 vertical
+nspirit nspirit.ppm 0 0 384 256
+xmultipl xmultipl.ppm 0 0 384 256
+dbreed dbreed.ppm 0 0 384 256
+bchopper bchopper.ppm 0 0 384 256
+loht loht.ppm 0 0 384 256
+hharry hharry.ppm 0 0 384 256
+airduel airduel.ppm 0 0 256 384 vertical
+vigilant vigilant.ppm 0 0 256 256
+kikcubic kikcubic.ppm 0 0 384 256
+buccanrs buccanrs.ppm 0 0 256 256

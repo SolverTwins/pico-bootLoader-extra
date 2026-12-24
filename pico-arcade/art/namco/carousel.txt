@@ -1,0 +1,11 @@
+rthunder rthunder.ppm 0 0 288 224
+genpei genpei.ppm 0 0 288 224
+hopmappy hopmappy.ppm 0 0 288 224
+pacland pacland.ppm 0 0 288 224
+skykid skykid.ppm 0 0 288 224
+skykiddx skykiddx.ppm 0 0 288 224
+baraduke baraduke.ppm 0 0 288 224
+metrocrs metrocrs.ppm 0 0 288 224
+drgnbstr drgnbstr.ppm 0 0 288 224
+ishtar ishtar.ppm 0 0 288 224
+wndrmomo wndrmomo.ppm 0 0 288 224

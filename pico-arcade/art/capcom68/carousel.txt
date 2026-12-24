@@ -1,0 +1,9 @@
+sf sf.ppm 0 0 384 224
+bionicc bionicc.ppm 0 0 256 224
+tigeroad tigeroad.ppm 0 0 256 224
+lastduel lastduel.ppm 0 0 240 384 vertical
+madgear madgear.ppm 0 0 240 384 vertical
+leds2011 leds2011.ppm 0 0 240 384 vertical
+pang pang.ppm 0 0 384 240
+spang spang.ppm 0 0 384 240
+block block.ppm 0 0 240 384 vertical

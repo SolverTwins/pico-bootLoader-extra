@@ -1,0 +1,7 @@
+hcastle hcastle.ppm 0 0 256 224
+combatsc combatsc.ppm 0 0 256 224
+mx5000 mx5000.ppm 0 0 224 280 vertical
+fastlane fastlane.ppm 0 0 224 280 vertical
+rockrage rockrage.ppm 0 0 256 224
+battlnts battlnts.ppm 0 0 224 256 vertical
+tricktrp tricktrp.ppm 0 0 224 280 vertical

@@ -1,0 +1,12 @@
+gng gng.ppm 0 0 256 224
+commando commando.ppm 0 0 224 256 vertical
+gunsmoke gunsmoke.ppm 0 0 224 256 vertical
+blktiger blktiger.ppm 0 0 256 224
+trojan trojan.ppm 0 0 256 240
+lwings lwings.ppm 0 0 240 256 vertical
+sectionz sectionz.ppm 0 0 256 240
+sidearms sidearms.ppm 0 0 384 224
+srumbler srumbler.ppm 0 0 240 352 vertical
+sonson sonson.ppm 0 0 240 240
+vulgus vulgus.ppm 0 0 224 256 vertical
+exedexes exedexes.ppm 0 0 224 256 vertical

@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh technos mame/games_technos.cpp mame/{gaiden,gaiden_v,tecmo_mix,tecmo_spr,tehkanwc,solomon,renegade,taito68705,xain,xain_v,chinagat,ddragon,ddragon_v,ddragon3,ddragon3_v,wwfsstar,vball,spdodgeb}.cpp 2>&1 | cut -c1-230

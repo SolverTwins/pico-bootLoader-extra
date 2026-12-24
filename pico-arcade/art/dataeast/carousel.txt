@@ -1,0 +1,6 @@
+baddudes baddudes.ppm 0 0 256 240
+hippodrm hippodrm.ppm 0 0 256 240
+slyspy slyspy.ppm 0 0 256 240
+midres midres.ppm 0 0 256 240
+hbarrel hbarrel.ppm 0 0 240 256 vertical
+bouldash bouldash.ppm 0 0 256 240

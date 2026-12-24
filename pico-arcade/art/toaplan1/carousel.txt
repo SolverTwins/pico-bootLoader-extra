@@ -1,0 +1,8 @@
+fshark fshark.ppm 0 0 240 320 vertical
+twincobr twincobr.ppm 0 0 240 320 vertical
+gulfwar2 gulfwar2.ppm 0 0 240 320 vertical
+wardner wardner.ppm 0 0 320 240
+tigerh tigerh.ppm 0 0 240 296 vertical
+alcon alcon.ppm 0 0 240 296 vertical
+grdian grdian.ppm 0 0 296 240
+perfrman perfrman.ppm 0 0 240 256 vertical

@@ -1,0 +1,14 @@
+elevator elevator.ppm 0 0 256 224
+junglek junglek.ppm 0 0 256 224
+frontlin frontlin.ppm 0 0 224 256 vertical
+alpine alpine.ppm 0 0 224 256 vertical
+wwestern wwestern.ppm 0 0 224 256 vertical
+lkage lkage.ppm 0 0 240 224
+flstory flstory.ppm 0 0 256 224
+onna34ro onna34ro.ppm 0 0 256 224
+retofinv retofinv.ppm 0 0 224 288 vertical
+chaknpop chaknpop.ppm 0 0 256 224
+mpatrol mpatrol.ppm 0 0 240 252
+travrusa travrusa.ppm 0 0 240 256 vertical
+troangel troangel.ppm 0 0 240 240
+tenyard tenyard.ppm 0 0 256 224

@@ -1,0 +1,6 @@
+build/
+releases*/
+host/*
+!host/host.c
+!host/mkdb.py
+!host/st.c

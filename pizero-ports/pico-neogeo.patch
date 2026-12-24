@@ -1,0 +1,397 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 072f419..2df5fec 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -40,6 +40,12 @@ if(NOT BUILD_FOR_BOOTLOADER)
+ endif()
+ 
+ include("pico_shared/BoardConfigs.cmake")
++# Waveshare RP2350-PiZero (PicoDVI): the framebuffer stays RGB555 as on HSTX,
++# pico_shared draws in RGB555 too, and core1 converts rows to RGB444.
++if(HW_CONFIG EQUAL 7)
++    add_definitions(-DFRENS_FB_RGB555=1)
++    add_definitions(-DFRENS_PICODVI_CORE1_TASK=1)
++endif()
+ 
+ if(NOT PICO_BOARD)
+     set(PICO_BOARD pico2 CACHE STRING "Board type")
+@@ -53,7 +59,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
+         "picoNeoGeo is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
+ endif()
+ # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+-if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
++if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
+     message(FATAL_ERROR
+         "picoNeoGeo needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+ endif()
+@@ -321,8 +327,13 @@ target_compile_definitions(${projectname} PRIVATE
+ # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
+ # core1's stack is not placed directly below core0's, and core0 gets the whole
+ # SCRATCH_Y bank.
++if(HW_CONFIG EQUAL 7)
++    set(C7_CORE1_STACK 3584) # PicoDVI keeps its TMDS table in SCRATCH_X
++else()
++    set(C7_CORE1_STACK 4096)
++endif()
+ target_compile_definitions(${projectname} PUBLIC
+-    PICO_CORE1_STACK_SIZE=4096
++    PICO_CORE1_STACK_SIZE=${C7_CORE1_STACK}
+ )
+ target_compile_definitions(${projectname} PRIVATE
+     PICO_STACK_SIZE=4096
+diff --git a/main.cpp b/main.cpp
+index 796b15c..935b15e 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -54,6 +54,7 @@
+ #include "tusb.h"
+ 
+ #include "FrensHelpers.h"
++#include "picodvi_shim.h"
+ #include "FrensFonts.h"
+ #include "gamepad.h"
+ #include "menu.h"
+@@ -81,7 +82,7 @@
+ #include "ngo.h"
+ #include "sdstream.h"
+ 
+-#if !FRENS_VIDEO_FB_ALWAYS
++#if !FRENS_VIDEO_FB_ALWAYS && !(HW_CONFIG == 7)
+ #error "picoNeoGeo needs a display with a framebuffer: HDMI through HSTX, or the Touch Deck LCD"
+ #endif
+ 
+@@ -98,10 +99,20 @@
+ // valid instruction as undefined, 2026-12-11), as pico-snesPlus notes for
+ // heavy scenes below 1.70 V; 480 MHz at 1.50 V failed within a second.
+ // 1.70 V is far above the RP2350's rating and can damage the chip.
++#if !HSTX && !FRENS_LCD
++// Waveshare RP2350-PiZero (HW_CONFIG 7), PicoDVI: 504 MHz always. pico_lib/dvi
++// clocks the TMDS link at clk_sys / 2 (640x480 at 60 Hz); 384 MHz would give a
++// 384 Mbps link no display takes, so the Overclock setting has nothing to pick.
++#define NG_CLOCKFREQ_KHZ 504000
++#define NG_VOLTAGE VREG_VOLTAGE_1_70
++#define NG_OVERCLOCK_KHZ 504000
++#define NG_OVERCLOCK_VOLTAGE VREG_VOLTAGE_1_70
++#else
+ #define NG_CLOCKFREQ_KHZ 384000
+ #define NG_VOLTAGE VREG_VOLTAGE_1_35
+ #define NG_OVERCLOCK_KHZ 504000
+ #define NG_OVERCLOCK_VOLTAGE VREG_VOLTAGE_1_70
++#endif
+ 
+ // Must be a power of two (util::RingBuffer asserts it). It holds the audio
+ // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
+@@ -168,6 +179,164 @@ enum class State
+ };
+ static State state = State::NoGames;
+ 
++// ---------------------------------------------------------------------------
++// NG_C7_DEBUG (a test build for the Waveshare RP2350-PiZero, PicoDVI): the
++// last lines of the log (printf) and three counters, drawn over the bottom
++// 48 rows by core1's encoder interrupt as it sends them, so they show even
++// when core0 or core1's loop stops:
++//   F the display's frames (core1's DMA interrupt), 0 core0's loop,
++//   1 core1's task (soundTask()), s the state, d/m drawing and sound on core1.
++// ---------------------------------------------------------------------------
++#ifndef NG_C7_DEBUG
++#define NG_C7_DEBUG 0
++#endif
++#if NG_C7_DEBUG && FRENS_PICODVI_CORE1_TASK
++#include "pico/stdio/driver.h"
++#define DBG_LINES 5
++#define DBG_COLS 40
++static char dbgLine[DBG_LINES][DBG_COLS + 1];
++static volatile int dbgCur = 0;
++static int dbgCol = 0;
++static uint8_t dbgFont[FONT_N_CHARS][8];
++static volatile uint32_t dbgC0 = 0, dbgC1 = 0;
++static volatile bool dbgDraw1 = false, dbgSound1 = false;
++static uint16_t dbgRow[2][SCREENWIDTH];
++static int dbgRowIdx = 0;
++#define NG_DBG_C0() (dbgC0 = dbgC0 + 1)
++#define NG_DBG_C1() (dbgC1 = dbgC1 + 1)
++#define NG_DBG_FLAGS() (dbgDraw1 = drawOnCore1, dbgSound1 = soundOnCore1)
++
++static void dbgOut(const char *buf, int len)
++{
++    for (int i = 0; i < len; i++)
++    {
++        const char c = buf[i];
++        if (c == '\n')
++        {
++            const int n = (dbgCur + 1) % DBG_LINES;
++            memset(dbgLine[n], 0, sizeof(dbgLine[n]));
++            dbgCol = 0;
++            dbgCur = n;
++        }
++        else if (dbgCol < DBG_COLS && c >= FONT_FIRST_ASCII && c < FONT_FIRST_ASCII + FONT_N_CHARS)
++            dbgLine[dbgCur][dbgCol++] = c;
++    }
++}
++
++static stdio_driver_t dbgDriver;
++
++// core0's program counter and return address, sampled every 5 ms by a timer
++// interrupt on core0: where core0 is when its counter stops.
++static volatile uint32_t dbgPc = 0, dbgLr = 0, dbgPcN = 0;
++static int dbgAlarm = -1;
++extern "C" void __not_in_flash_func(dbgPcSample)(const uint32_t *frame)
++{
++    timer_hw->intr = 1u << dbgAlarm;
++    timer_hw->alarm[dbgAlarm] = timer_hw->timerawl + 5000;
++    dbgPc = frame[6]; // the exception frame: r0-r3, r12, lr, pc, xpsr
++    dbgLr = frame[5];
++    dbgPcN = dbgPcN + 1;
++}
++extern "C" void __attribute__((naked)) __not_in_flash_func(dbgPcIsr)(void)
++{
++    __asm volatile("tst lr, #4\n"
++                   "ite eq\n"
++                   "mrseq r0, msp\n"
++                   "mrsne r0, psp\n"
++                   "b dbgPcSample\n");
++}
++
++static inline void __not_in_flash_func(dbgHex)(char *d, uint32_t v)
++{
++    for (int i = 7; i >= 0; i--, v >>= 4)
++        d[i] = "0123456789abcdef"[v & 15];
++}
++
++static const uint16_t *__not_in_flash_func(dbgHook)(int row, const uint16_t *src, int w)
++{
++    const int top = SCREENHEIGHT - 8 * (DBG_LINES + 2);
++    if (w != SCREENWIDTH || row < top)
++        return src;
++    const int tr = (row - top) / 8, fl = (row - top) % 8;
++    char status[DBG_COLS + 1];
++    const char *text;
++    if (tr < DBG_LINES)
++        text = dbgLine[(dbgCur + 1 + tr) % DBG_LINES];
++    else if (tr == DBG_LINES)
++    {
++        volatile char *sp = status; // (no memset: it is in flash)
++        for (int i = 0; i < DBG_COLS; i++)
++            sp[i] = ' ';
++        status[DBG_COLS] = 0;
++        status[0] = 'P';
++        status[1] = 'C';
++        dbgHex(status + 3, dbgPc);
++        status[12] = 'L';
++        status[13] = 'R';
++        dbgHex(status + 15, dbgLr);
++        status[24] = 'n';
++        dbgHex(status + 25, dbgPcN);
++        text = status;
++    }
++    else
++    {
++        volatile char *sp = status; // (no memset: it is in flash)
++        for (int i = 0; i < DBG_COLS; i++)
++            sp[i] = ' ';
++        status[DBG_COLS] = 0;
++        status[0] = 'F';
++        dbgHex(status + 1, Frens::Video::frameCount());
++        status[10] = '0';
++        dbgHex(status + 11, dbgC0);
++        status[20] = '1';
++        dbgHex(status + 21, dbgC1);
++        status[30] = 's';
++        status[31] = (char)('0' + (int)state);
++        status[33] = dbgDraw1 ? 'D' : 'd';
++        status[34] = dbgSound1 ? 'M' : 'm';
++        text = status;
++    }
++    uint16_t *d = dbgRow[dbgRowIdx ^= 1];
++    int x = 0;
++    for (int col = 0; col < DBG_COLS; col++)
++    {
++        const char c = text[col];
++        const uint8_t bits = (c >= FONT_FIRST_ASCII && c < FONT_FIRST_ASCII + FONT_N_CHARS) ? dbgFont[c - FONT_FIRST_ASCII][fl] : 0;
++        for (int b = 0; b < 8; b++, x++)
++            d[x] = (bits >> b) & 1 ? 0x7fff : 0x0008;
++        if (!c)
++            for (col++; col < DBG_COLS; col++)
++                for (int b = 0; b < 8; b++, x++)
++                    d[x] = 0x0008;
++    }
++    return d;
++}
++
++static void ngDbgStart()
++{
++    for (int c = 0; c < FONT_N_CHARS; c++)
++        for (int l = 0; l < 8; l++)
++            dbgFont[c][l] = (uint8_t)getcharslicefrom8x8font((char)(FONT_FIRST_ASCII + c), l);
++    memset(&dbgDriver, 0, sizeof(dbgDriver));
++    dbgDriver.out_chars = dbgOut;
++    stdio_set_driver_enabled(&dbgDriver, true);
++    Frens::setEncodeRowHook(dbgHook);
++    dbgAlarm = hardware_alarm_claim_unused(true);
++    const uint irq = timer_hardware_alarm_get_irq_num(timer_hw, dbgAlarm);
++    irq_set_exclusive_handler(irq, dbgPcIsr);
++    irq_set_priority(irq, 0); // above the others, so a loop in an interrupt shows too
++    hw_set_bits(&timer_hw->inte, 1u << dbgAlarm);
++    irq_set_enabled(irq, true);
++    timer_hw->alarm[dbgAlarm] = timer_hw->timerawl + 5000;
++    printf("NG_C7_DEBUG: log on screen\n");
++}
++#else
++#define NG_DBG_C0() ((void)0)
++#define NG_DBG_C1() ((void)0)
++#define NG_DBG_FLAGS() ((void)0)
++static inline void ngDbgStart() {}
++#endif
++
+ static bool sdOk = false;
+ static bool biosOk = false;
+ static bool arcadeMode = false; // the UniBIOS's mode chosen in the settings: arcade, else console
+@@ -4404,6 +4573,7 @@ static void __not_in_flash_func(core1Draw)()
+ 
+ static void __not_in_flash_func(soundTask)()
+ {
++    NG_DBG_C1();
+     if (core1Hold)
+     {
+         core1Held = true; // see holdCore1()
+@@ -4545,6 +4715,7 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+             video_output_set_background_task(nullptr);
+             hdmiByCore1 = false;
+             soundOnCore1 = false;
++            NG_DBG_FLAGS();
+             drawInline();
+             soundDone = soundPosted;
+             break;
+@@ -4996,11 +5167,13 @@ static void drawOnCore1Start()
+     ng_set_draw_async(drawWait);
+     __dmb();
+     drawOnCore1 = true;
++    NG_DBG_FLAGS();
+ }
+ 
+ static void drawInline()
+ {
+     drawOnCore1 = false;
++    NG_DBG_FLAGS();
+     __dmb();
+     ng_set_draw_async(nullptr);
+     ng_set_row_hook(rowHook);
+@@ -5090,6 +5263,7 @@ static void __not_in_flash_func(pushFrameSound)()
+ // At the start of a game frame: its display frame, and whether it is drawn.
+ static void paceFrame(bool init)
+ {
++    NG_DBG_C0();
+     if (init)
+     {
+         // a display frame's start seen exactly: the game's frame begins with it
+@@ -6284,6 +6458,10 @@ int main()
+     dummyRom[0] = 0;
+     clearRestartMark();
+     sdOk = Frens::initAll(dummyRom, clockKHz, 0, 0, AUDIOBUFFERSIZE, false, true);
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++    hstx_picodvi_init();
++#endif
++    ngDbgStart();
+ 
+     if (sdOk)
+     {
+@@ -6315,6 +6493,7 @@ int main()
+     video_output_set_background_task(soundTask);
+     ng_synth_set_yield(synthYield);
+     soundOnCore1 = true;
++    NG_DBG_FLAGS();
+     printf("Sound on core1\n");
+ 
+     ng_set_framebuffer(fbLine(PIC_Y), SCREENWIDTH);
+@@ -6357,5 +6536,8 @@ int main()
+ 
+     lastFrameUs = Frens::time_us();
+     while (true)
++    {
++        NG_DBG_C0();
+         processPerFrame();
++    }
+ }
+diff --git a/picodvi_shim.h b/picodvi_shim.h
+new file mode 100644
+index 0000000..b94d826
+--- /dev/null
++++ b/picodvi_shim.h
+@@ -0,0 +1,77 @@
++// picodvi_shim.h - HSTX video API on top of PicoDVI, for the Waveshare
++// RP2350-PiZero on its own (HW_CONFIG 7), whose mini HDMI is on GPIO 32-39
++// where the RP2350 has no HSTX.
++//
++// The arcade emulators of PicoPlus-devel were written for pico_shared's HSTX
++// driver. pico_shared already has a PicoDVI framebuffer with the same 320x240
++// layout, custom frame sizes (Frens::setFrameSize), a frame counter and HDMI
++// audio. This header maps the hstx_* calls the emulators make onto those, so
++// their main.cpp only needs to include it. Include it in main.cpp only, after
++// FrensHelpers.h.
++//
++//  - Pixels stay RGB555: core1 converts each row to the encoder's RGB444
++//    (Frens::setFramebufferRGB555, called from hstx_picodvi_init()).
++//  - On HSTX core1 is idle and the emulators run their sound chip there as a
++//    background task. With FRENS_PICODVI_CORE1_TASK, PicoDVI encodes from an
++//    interrupt and runs that task in core1's free time, as HSTX does. Without
++//    it the task is never called; the emulators then notice that core1 does
++//    not answer and move their sound to core0 (a 100 ms wait at the first
++//    frame), which the heaviest (OutRun, Namco System 1) cannot keep up with.
++#pragma once
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++
++#include "FrensHelpers.h"
++
++// HDMI audio queue limit in packets of 4 samples (HSTX: 200).
++#ifndef HSTX_AUDIO_DI_HIGH_WATERMARK
++#define HSTX_AUDIO_DI_HIGH_WATERMARK ((int)(dvi_->getAudioRingBuffer().getBufferSize() / 4) - 1)
++#endif
++#ifndef HSTX_FRAMEBUFFER_BYTES
++#define HSTX_FRAMEBUFFER_BYTES (SCREENWIDTH * SCREENHEIGHT * sizeof(uint16_t))
++#endif
++
++extern "C"
++{
++    inline uint16_t *__not_in_flash_func(hstx_getlineFromFramebuffer)(int row)
++    {
++#if HSTX_CUSTOM_FRAME_SIZE
++        return Frens::getFrameBufferLine(row);
++#else
++        return (uint16_t *)&Frens::framebuffer[row * SCREENWIDTH];
++#endif
++    }
++    inline void *hstx_getframebuffer() { return (void *)Frens::framebuffer; }
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSize(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSize(int w, int h) { return w == SCREENWIDTH && h == SCREENHEIGHT; }
++#endif
++    // HSTX stretches such a canvas (pico-cps1's upright 224x384) to fill the
++    // screen; pico_shared scales it to the 480 output lines and centres it.
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSizeStretched(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSizeStretched(int, int) { return false; }
++#endif
++    inline uint32_t hstx_getframecounter() { return Frens::Video::frameCount(); }
++    // Queue level in HDMI audio packets of 4 samples, as on HSTX.
++    inline uint32_t hstx_di_queue_get_level()
++    {
++        return dvi_->getAudioRingBuffer().getFullReadableSize() / 4;
++    }
++    inline uint32_t hstx_di_queue_get_underrun_count() { return 0; }
++    inline void __not_in_flash_func(hstx_push_audio_sample)(int l, int r) { Frens::Video::audioPush(l, r); }
++    inline int get_video_output_resync_count() { return 0; }
++#if FRENS_PICODVI_CORE1_TASK
++    // core1 shares its time between the encoder (from an interrupt) and this
++    // task, as on HSTX: the emulator's sound stays on core1.
++    inline void video_output_set_background_task(void (*task)(void)) { Frens::setCore1BackgroundTask(task); }
++#else
++    inline void video_output_set_background_task(void (*)(void)) {}
++#endif
++}
++
++// Call once after Frens::initAll().
++static inline void hstx_picodvi_init() { Frens::setFramebufferRGB555(true); }
++
++#endif

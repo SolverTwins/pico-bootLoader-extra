@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh jaleco mame/games_jaleco.cpp mame/{ninjakd2,ninjakd2_v,mc8123,citycon,psychic5,jalblend,momoko,argus,argus_v,cop01,nb1412m2,galivan,galivan_v,nb1414m4}.cpp 2>&1 | cut -c1-230

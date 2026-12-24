@@ -1,0 +1,13 @@
+snowbros snowbros.ppm 0 0 256 224
+toki toki.ppm 0 0 256 224
+cabal cabal.ppm 0 0 256 224
+bloodbro bloodbro.ppm 0 0 256 224
+skysmash skysmash.ppm 0 0 224 256 vertical
+terracre terracre.ppm 0 0 224 256 vertical
+amazon amazon.ppm 0 0 224 256 vertical
+horekid horekid.ppm 0 0 224 256 vertical
+terraf terraf.ppm 0 0 320 240
+armedf armedf.ppm 0 0 240 320 vertical
+cclimbr2 cclimbr2.ppm 0 0 288 224
+kozure kozure.ppm 0 0 320 240
+legion legion.ppm 0 0 224 288 vertical

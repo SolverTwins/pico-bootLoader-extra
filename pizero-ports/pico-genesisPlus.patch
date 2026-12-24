@@ -1,0 +1,29 @@
+diff --git a/main.cpp b/main.cpp
+index bc8f40c..f53ee25 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -137,8 +137,24 @@ static uint16_t wiipad_raw_cached = 0;
+  * higher core clocks because we lack a suitable integer divisor chain for the pixel clock.
+  * See: https://github.com/Wren6991/PicoDVI/issues/56
+  */
++#if HW_CONFIG == 7 && defined(PIZERO_CLOCK_KHZ)
++/* Waveshare RP2350-PiZero on its own: its mini HDMI is on GPIO 32-39, which
++ * have no HSTX, so the video is PicoDVI. The 324 MHz above gives a ~77 Hz,
++ * 324 Mbps signal that the board's HDMI port does not hold (issue #7).
++ * PIZERO_CLOCK_KHZ=504000: pico_lib/dvi then clocks the TMDS link at
++ * clk_sys / 2 = 252 Mbps, a standard 640x480 at 60.00 Hz, while the CPU runs
++ * faster than any other build. PIZERO_CLOCK_KHZ=252000: the safe fallback,
++ * standard 60 Hz with no overclock at all. */
++#define EMULATOR_CLOCKFREQ_KHZ PIZERO_CLOCK_KHZ
++#if PIZERO_CLOCK_KHZ >= 504000
++#define VOLTAGE VREG_VOLTAGE_1_70
++#else
++#define VOLTAGE VREG_VOLTAGE_1_30
++#endif
++#else
+ #define EMULATOR_CLOCKFREQ_KHZ 324000 // Overclock frequency in kHz when using Emulator
+ #define VOLTAGE VREG_VOLTAGE_1_30
++#endif
+ #else
+ /* HSTX overclock notes:
+  * Tested core clocks:

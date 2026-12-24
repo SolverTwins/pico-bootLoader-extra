@@ -1,0 +1,609 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5aa6bb1..762f55a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -21,6 +21,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+ # --- Board / platform ------------------------------------------------------
+ # The Fruit Jam is an RP2350B (QFN-80). PICO_BOARD selects the right GPIO count
+ # and flash size; adafruit_fruit_jam ships with recent Pico SDK releases.
++# Waveshare RP2350-PiZero on its own (pico-bootLoader HW_CONFIG 7): PicoDVI
++# video and audio on the mini HDMI port, SD on SPI1, PIO-USB on GPIO 28/29,
++# NES/SNES pads on GPIO. See include/config.h and src/hw/video_picodvi.cpp.
++option(CJ_BOARD_PIZERO "Build for the Waveshare RP2350-PiZero" OFF)
++if(CJ_BOARD_PIZERO)
++    set(PICO_BOARD waveshare_rp2350_pizero CACHE STRING "Target board" FORCE)
++endif()
+ set(PICO_BOARD adafruit_fruit_jam CACHE STRING "Target board")
+ set(PICO_PLATFORM rp2350-arm-s     CACHE STRING "Target platform")
+ 
+@@ -69,6 +76,8 @@ add_executable(colecojam
+ 
+     src/hw/video_hstx.cpp
+     src/hw/video_hdmi.cpp
++    src/hw/video_picodvi.cpp
++    src/hw/gpio_pad.cpp
+     src/hw/audio.cpp
+     src/hw/sfx.cpp
+     src/hw/psram.cpp
+@@ -124,9 +133,9 @@ target_compile_definitions(colecojam PRIVATE
+     # All three change together: GPIO 8/9 belong to UART1, GPIO 44/45 to UART0.
+     # They reach stdio_uart.c because pico_stdio_uart is an INTERFACE library,
+     # compiled into this target, so it sees these PRIVATE definitions.
+-    PICO_DEFAULT_UART=1
+-    PICO_DEFAULT_UART_TX_PIN=8
+-    PICO_DEFAULT_UART_RX_PIN=9
++    $<IF:$<BOOL:${CJ_BOARD_PIZERO}>,PICO_DEFAULT_UART=0,PICO_DEFAULT_UART=1>
++    $<IF:$<BOOL:${CJ_BOARD_PIZERO}>,PICO_DEFAULT_UART_TX_PIN=0,PICO_DEFAULT_UART_TX_PIN=8>
++    $<IF:$<BOOL:${CJ_BOARD_PIZERO}>,PICO_DEFAULT_UART_RX_PIN=1,PICO_DEFAULT_UART_RX_PIN=9>
+ 
+     PICO_STDIO_USB=0                 # USB is used for MSC, not a console
+     PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64
+@@ -215,7 +224,26 @@ option(VIDEO_DRIVER_IS_PICO_HDMI
+        "Build for VIDEO_DRIVER_PICO_HDMI (HDMI audio, run from RAM)" ON)
+ 
+ set(PICO_HDMI_DIR ${CMAKE_CURRENT_LIST_DIR}/third_party/pico_hdmi)
+-if(EXISTS ${PICO_HDMI_DIR}/CMakeLists.txt)
++if(CJ_BOARD_PIZERO)
++    # PicoDVI from pico_lib (github.com/PicoPlus-devel/pico_lib), with its TMDS
++    # bit-clock divider; at 252 MHz it runs undivided.
++    set(PICO_LIB_DIR ${CMAKE_CURRENT_LIST_DIR}/third_party/pico_lib)
++    target_sources(colecojam PRIVATE
++        ${PICO_LIB_DIR}/dvi/dvi.cpp
++        ${PICO_LIB_DIR}/dvi/timing.cpp
++        ${PICO_LIB_DIR}/dvi/dma.cpp
++        ${PICO_LIB_DIR}/dvi/data_packet.cpp
++        ${PICO_LIB_DIR}/dvi/tmds_encode.cpp
++        ${PICO_LIB_DIR}/dvi/tmds_encode.S)
++    target_include_directories(colecojam PRIVATE ${PICO_LIB_DIR})
++    pico_generate_pio_header(colecojam ${PICO_LIB_DIR}/dvi/dvi_serialiser.pio)
++    target_link_libraries(colecojam hardware_interp hardware_pwm)
++    target_compile_definitions(colecojam PRIVATE
++        CJ_BOARD_PIZERO=1
++        PICO_PSRAM_CS_PIN=47                 # the optional PSRAM chip's pad
++        PICO_PSRAM_SIZE_BYTES=8388608)
++    message(STATUS "colecojam: Waveshare RP2350-PiZero, PicoDVI video and audio")
++elseif(EXISTS ${PICO_HDMI_DIR}/CMakeLists.txt)
+     # MUST be set before add_subdirectory, and it MUST be set here rather than
+     # in config.h -- the library never includes our headers. It reads this as a
+     # CMake cache variable and turns it into MODE_HSTX_CLK_DIV.
+diff --git a/cmake/BootPartition.cmake b/cmake/BootPartition.cmake
+index 88e0f6f..ee410db 100644
+--- a/cmake/BootPartition.cmake
++++ b/cmake/BootPartition.cmake
+@@ -165,7 +165,8 @@ function(coleco_offset_for_bootloader TARGET)
+     # picotool >= 2.2.0 re-detects the chip from the ELF instead of trusting
+     # --family, and assumes RP2040 for any image that does not start at
+     # 0x10000000 -- which, by construction, ours does not.
+-    if(PICO_PLATFORM MATCHES "rp2350")
++    # SDK 2.3.1 passes --platform itself; a second one makes picotool fail.
++    if(PICO_PLATFORM MATCHES "rp2350" AND PICO_SDK_VERSION_STRING VERSION_LESS "2.3.1")
+         set_target_properties(${TARGET} PROPERTIES
+             PICOTOOL_EXTRA_UF2_ARGS "--platform;rp2350")
+     endif()
+diff --git a/include/config.h b/include/config.h
+index 1f31210..f1502dc 100644
+--- a/include/config.h
++++ b/include/config.h
+@@ -6,6 +6,20 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ #pragma once
+ 
++// ---------------------------------------------------------------------------
++// Board. CJ_BOARD_PIZERO (set by CMake with -DCJ_BOARD_PIZERO=ON) builds for
++// the Waveshare RP2350-PiZero on its own (pico-bootLoader HW_CONFIG 7): video
++// and HDMI audio through PicoDVI on the mini HDMI port (GPIO 32-39, which have
++// no HSTX), SD card on SPI1, PIO-USB on GPIO 28/29, NES/SNES controllers on
++// GPIO 5/6/9 and 10/11/12. Everything else follows the Fruit Jam's
++// VIDEO_DRIVER_PICO_HDMI path: core1 belongs to the video driver, core0 runs
++// the emulator, USB host and HDMI audio. See src/hw/video_picodvi.cpp.
++// ---------------------------------------------------------------------------
++#ifndef CJ_BOARD_PIZERO
++#define CJ_BOARD_PIZERO 0
++#endif
++#define CJ_PICODVI CJ_BOARD_PIZERO
++
+ // ---------------------------------------------------------------------------
+ // USB CLOCK TEST MODE -- diagnostic only, video will not work.
+ //
+@@ -110,11 +124,19 @@
+ // ---------------------------------------------------------------------------
+ // MicroSD (SPI0)
+ // ---------------------------------------------------------------------------
++#if CJ_BOARD_PIZERO
++#define PIN_SD_SCK          30
++#define PIN_SD_MOSI         31
++#define PIN_SD_MISO         40
++#define PIN_SD_CS           43
++#define SD_SPI_PORT         spi1
++#else
+ #define PIN_SD_SCK          34
+ #define PIN_SD_MOSI         35
+ #define PIN_SD_MISO         36
+ #define PIN_SD_CS           39
+ #define SD_SPI_PORT         spi0
++#endif
+ #define SD_BAUD_INIT        400000      // <=400 kHz during card init
+ #define SD_BAUD_FAST        20000000
+ 
+@@ -145,9 +167,19 @@
+ // ---------------------------------------------------------------------------
+ // USB host (PIO-USB on the CH334F hub's upstream port)
+ // ---------------------------------------------------------------------------
++#if CJ_BOARD_PIZERO
++// The PiZero's PIO-USB port: DP on GPIO 28, DM on 29, always powered.
++#define PIN_USB_HOST_DP     28
++#define PIN_USB_HOST_DM     29
++#define PIN_USB_HOST_5V_EN  (-1)
++// PicoDVI's serialisers are on pio0, so PIO-USB goes on pio2 (as pico_shared
++// does on this board).
++#define PIO_USB_PIO_NUM     2
++#else
+ #define PIN_USB_HOST_DP     1
+ #define PIN_USB_HOST_DM     2           // must be DP+1 for pico-pio-usb
+ #define PIN_USB_HOST_5V_EN  11
++#endif
+ 
+ // Polarity of the USB-A power enable. The board header names the pin but not
+ // its sense, so this is an assumption. If the status line reports 0 devices
+@@ -158,11 +190,29 @@
+ // ---------------------------------------------------------------------------
+ // Buttons / LEDs
+ // ---------------------------------------------------------------------------
++#if CJ_BOARD_PIZERO
++// The PiZero has no user buttons or LED. Three free header pins (pulled up,
++// active low) can take optional buttons: GPIO 22 = button 1 (menu), 23 =
++// button 2, 24 = button 3. The "LED" goes to GPIO 25, also free: GPIO 29 is
++// PIO-USB's DM and GPIO 32 a DVI pin on this board.
++#define PIN_BUTTON1         22
++#define PIN_BUTTON2         23
++#define PIN_BUTTON3         24
++#define PIN_LED             25
++// NES / SNES controllers, as pico_shared wires them on HW_CONFIG 7.
++#define PIN_NES_CLK         5
++#define PIN_NES_DATA        6
++#define PIN_NES_LAT         9
++#define PIN_NES_CLK_1       10
++#define PIN_NES_LAT_1       11
++#define PIN_NES_DATA_1      12
++#else
+ #define PIN_BUTTON1         0           // also BOOTSEL
+ #define PIN_BUTTON2         4
+ #define PIN_BUTTON3         5
+ #define PIN_NEOPIXEL        32
+ #define PIN_LED             29          // active LOW (anode tied to 3V3)
++#endif
+ 
+ // ---------------------------------------------------------------------------
+ // SD card layout
+@@ -267,7 +317,11 @@
+ // the header bytes of the first and last bank before cv_load_rom() sees them.
+ #define SHOW_CART_READ_INFO 0
+ 
++#if CJ_BOARD_PIZERO
++#define ENABLE_CART_READER  0           // its SPI pins are the PiZero's SD card
++#else
+ #define ENABLE_CART_READER  1
++#endif
+ 
+ // --- Cartridge reader shield -----------------------------------------------
+ // Pin assignments taken from the reference CircuitPython implementation:
+@@ -614,7 +668,10 @@
+ // by name inside video_output_init(). dma_channel_claim() panics on a channel
+ // that is already taken, and a panic reads as a hard fault -- so with that
+ // driver PIO-USB has to sit elsewhere.
+-#if VIDEO_DRIVER == VIDEO_DRIVER_PICO_HDMI
++#if CJ_PICODVI
++  // PicoDVI claims six DMA channels with dma_claim_unused_channel() from 0 up.
++  #define PIO_USB_TX_DMA_CH   11
++#elif VIDEO_DRIVER == VIDEO_DRIVER_PICO_HDMI
+   #define PIO_USB_TX_DMA_CH   2
+ #else
+   #define PIO_USB_TX_DMA_CH   0
+diff --git a/pizero-build-forbootloader.sh b/pizero-build-forbootloader.sh
+new file mode 100755
+index 0000000..d22b42c
+--- /dev/null
++++ b/pizero-build-forbootloader.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++# Build Adafruit_ColecoJam for the Waveshare RP2350-PiZero (pico-bootLoader
++# HW_CONFIG 7), linked for the loader's application partition.
++# Output: build_bl_pizero/colecojam.uf2 -> /emu/7/ on the loader's SD card.
++# SPDX-License-Identifier: GPL-3.0-or-later
++set -euo pipefail
++ROOT="$(cd "$(dirname "$0")" && pwd)"
++BUILD="$ROOT/build_bl_pizero"
++bash "$ROOT/tools/fetch_deps.sh"
++cmake -S "$ROOT" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
++      -DCJ_BOARD_PIZERO=ON -DBUILD_FOR_BOOTLOADER=ON
++cmake --build "$BUILD"
+diff --git a/src/hw/gpio_pad.cpp b/src/hw/gpio_pad.cpp
+new file mode 100644
+index 0000000..af69e45
+--- /dev/null
++++ b/src/hw/gpio_pad.cpp
+@@ -0,0 +1,105 @@
++// gpio_pad.cpp -- NES or SNES controllers wired straight to GPIO pins.
++//
++// Read by bit-banging with the console's own timing (12 us latch, 6 us clock
++// halves), about 0.2 ms for 16 bits. Wiring, on the Waveshare RP2350-PiZero as
++// pico_shared does it on HW_CONFIG 7: port 0 CLK GPIO 5, LATCH 9, DATA 6;
++// port 1 CLK 10, LATCH 11, DATA 12; the pad powered from 5 V.
++//
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#include "config.h"
++#include "gpio_pad.h"
++#include "gamepad.h"
++
++#if defined(PIN_NES_CLK)
++
++#include "pico/stdlib.h"
++
++namespace {
++
++struct Port {
++    uint clk, lat, data;
++    bool init;
++    uint32_t buttons;
++    absolute_time_t next;
++};
++
++Port ports[2] = {
++    {PIN_NES_CLK, PIN_NES_LAT, PIN_NES_DATA, false, 0, {}},
++    {PIN_NES_CLK_1, PIN_NES_LAT_1, PIN_NES_DATA_1, false, 0, {}},
++};
++
++void setup(Port &p) {
++    gpio_init(p.clk);  gpio_set_dir(p.clk, GPIO_OUT); gpio_put(p.clk, 1);
++    gpio_init(p.lat);  gpio_set_dir(p.lat, GPIO_OUT); gpio_put(p.lat, 0);
++    // Pulled up: with nothing plugged in, every bit reads as released.
++    gpio_init(p.data); gpio_set_dir(p.data, GPIO_IN); gpio_pull_up(p.data);
++    p.init = true;
++}
++
++// 16 bits, bit i set when that button is pressed (the line is low).
++uint32_t read16(Port &p) {
++    gpio_put(p.lat, 1);
++    busy_wait_us_32(12);
++    gpio_put(p.lat, 0);
++    busy_wait_us_32(6);
++    uint32_t bits = 0;
++    for (int i = 0; i < 16; i++) {
++        if (!gpio_get(p.data)) bits |= 1u << i;
++        gpio_put(p.clk, 0);
++        busy_wait_us_32(6);
++        gpio_put(p.clk, 1);
++        busy_wait_us_32(6);
++    }
++    return bits;
++}
++
++uint32_t decode(uint32_t bits) {
++    using Btn = io::GamePadState::Button;
++    // Common to both: Select, Start and the D-pad in bits 2..7.
++    uint32_t b = 0;
++    if (bits & (1u << 2)) b |= Btn::SELECT;
++    if (bits & (1u << 3)) b |= Btn::START;
++    if (bits & (1u << 4)) b |= Btn::UP;
++    if (bits & (1u << 5)) b |= Btn::DOWN;
++    if (bits & (1u << 6)) b |= Btn::LEFT;
++    if (bits & (1u << 7)) b |= Btn::RIGHT;
++
++    // A SNES pad sends bits 12..15 released, an NES pad sends them low.
++    const bool snes = (bits & 0xF000u) == 0;
++    if (snes) {
++        // B, Y, Select, Start, Up, Down, Left, Right, A, X, L, R
++        if (bits & (1u << 0))  b |= Btn::B;
++        if (bits & (1u << 1))  b |= Btn::Y;
++        if (bits & (1u << 8))  b |= Btn::A;
++        if (bits & (1u << 9))  b |= Btn::X;
++        if (bits & (1u << 10)) b |= Btn::L;
++        if (bits & (1u << 11)) b |= Btn::R;
++    } else {
++        // A, B, Select, Start, Up, Down, Left, Right
++        if (bits & (1u << 0)) b |= Btn::A;
++        if (bits & (1u << 1)) b |= Btn::B;
++    }
++    // Every bit low at once is a shorted or odd line, not a person.
++    if ((bits & 0xFFu) == 0xFFu) return 0;
++    return b;
++}
++
++} // namespace
++
++uint32_t gpio_pad_buttons(int port) {
++    if (port < 0 || port > 1) return 0;
++    Port &p = ports[port];
++    if (!p.init) setup(p);
++    if (time_reached(p.next)) {
++        p.buttons = decode(read16(p));
++        p.next = make_timeout_time_ms(1);
++    }
++    return p.buttons;
++}
++
++#else
++
++uint32_t gpio_pad_buttons(int) { return 0; }
++
++#endif
+diff --git a/src/hw/gpio_pad.h b/src/hw/gpio_pad.h
+new file mode 100644
+index 0000000..7445787
+--- /dev/null
++++ b/src/hw/gpio_pad.h
+@@ -0,0 +1,13 @@
++// gpio_pad.h -- NES or SNES controllers wired straight to GPIO pins.
++//
++// Only on boards that define PIN_NES_CLK (the Waveshare RP2350-PiZero). The
++// controller is told apart by what it sends after the eighth bit: a SNES pad
++// always sends four released bits at the end, an NES pad sends zeros.
++//
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++#include <stdint.h>
++
++// io::GamePadState::Button bits of controller port 0 or 1, 0 when nothing is
++// connected. Reads the pad at most once a millisecond.
++uint32_t gpio_pad_buttons(int port);
+diff --git a/src/hw/usb_host.cpp b/src/hw/usb_host.cpp
+index 84f8d07..5e5950b 100644
+--- a/src/hw/usb_host.cpp
++++ b/src/hw/usb_host.cpp
+@@ -48,6 +48,7 @@
+ 
+ #include "usb_host.h"
+ #include "gamepad.h"
++#include "gpio_pad.h"
+ #include "config.h"
+ #include "../emu/coleco.h"
+ 
+@@ -187,7 +188,9 @@ void usb_host_prepare(void) {
+     // anyway, harmlessly, in case this is ever called without that.
+     hstage(1);
+     init_step = 1;
++#if PIN_USB_HOST_5V_EN >= 0
+     gpio_put(PIN_USB_HOST_5V_EN, USB_HOST_5V_ACTIVE_HIGH ? 1 : 0);
++#endif
+     init_step = 2;
+ 
+     hstage(2);
+@@ -210,6 +213,10 @@ void usb_host_prepare(void) {
+     // PIO-USB would claim channel 0 during tuh_init() and panic against the
+     // library's own claim.
+     pio_cfg.tx_ch = (uint8_t)PIO_USB_TX_DMA_CH;
++#ifdef PIO_USB_PIO_NUM
++    pio_cfg.pio_tx_num = PIO_USB_PIO_NUM;
++    pio_cfg.pio_rx_num = PIO_USB_PIO_NUM;
++#endif
+ 
+     hstage(3);
+ #if VIDEO_DRIVER == VIDEO_DRIVER_HSTX
+@@ -343,6 +350,7 @@ uint16_t usb_host_raw_buttons(int index) {
+     const io::KeyboardState &kb = io::getCurrentKeyboardState();
+     auto &gp = io::getCurrentGamePadState(index);
+     uint32_t b = gp.isConnected() ? gp.buttons : 0;
++    b |= gpio_pad_buttons(index);   // a NES/SNES pad on GPIO, where wired
+     if (index == 0) b |= kb.buttons;
+ 
+     uint16_t m = 0;
+@@ -507,6 +515,7 @@ void usb_host_update_coleco(void) {
+     for (int i = 0; i < 2; i++) {
+         auto &gp = io::getCurrentGamePadState(i);
+         uint32_t b = gp.isConnected() ? gp.buttons : 0;
++        b |= gpio_pad_buttons(i);   // a NES/SNES pad on GPIO, where wired
+ 
+         // The keyboard never takes a port of its own: it joins port 1, so a
+         // gamepad there keeps the joystick and gains two proper fire buttons.
+diff --git a/src/hw/video_hdmi.cpp b/src/hw/video_hdmi.cpp
+index e56f452..1c3d3a7 100644
+--- a/src/hw/video_hdmi.cpp
++++ b/src/hw/video_hdmi.cpp
+@@ -27,7 +27,7 @@
+ 
+ #include "config.h"
+ 
+-#if VIDEO_DRIVER == VIDEO_DRIVER_PICO_HDMI
++#if VIDEO_DRIVER == VIDEO_DRIVER_PICO_HDMI && !CJ_PICODVI
+ 
+ #include "video_hstx.h"          // the interface we implement
+ #include "hdmi_audio.h"
+diff --git a/src/hw/video_picodvi.cpp b/src/hw/video_picodvi.cpp
+new file mode 100644
+index 0000000..5457f71
+--- /dev/null
++++ b/src/hw/video_picodvi.cpp
+@@ -0,0 +1,163 @@
++// video_picodvi.cpp -- video and HDMI audio through PicoDVI, for boards whose
++// HDMI port is not on the RP2350's HSTX pins (GPIO 12-19).
++//
++// Built for the Waveshare RP2350-PiZero (CJ_BOARD_PIZERO): its mini HDMI port is
++// on GPIO 32-39. It implements the same interface as video_hdmi.cpp
++// (video_hstx.h + hdmi_audio.h), so main.cpp and the menu run the
++// VIDEO_DRIVER_PICO_HDMI path unchanged:
++//
++//   * a 320x240 RGB565 framebuffer, pixel-doubled to 640x480 at 60 Hz;
++//   * core1 belongs to the driver: it converts each row to the encoder's
++//     RGB444 and TMDS-encodes it (PicoDVI, from pico_lib by Frank Hoedemakers,
++//     itself based on shuichitakano's pico-infones / Luke Wren's PicoDVI);
++//   * HDMI audio through PicoDVI's data islands, 44.1 kHz, fed from core0 by
++//     hdmi_audio_submit().
++//
++// clk_sys stays at 252 MHz: one TMDS bit per clock gives exactly 640x480p60.
++//
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#include "config.h"
++
++#if CJ_PICODVI
++
++#include "video_hstx.h"          // the interface we implement
++#include "hdmi_audio.h"
++
++#include "pico/stdlib.h"
++#include "pico/multicore.h"
++#include "hardware/clocks.h"
++#include <string.h>
++
++#include "dvi/dvi.h"
++
++static_assert(CV_SYS_CLK_KHZ == 252000,
++              "PicoDVI outputs one TMDS bit per system clock: 640x480p60 needs "
++              "clk_sys at exactly 252 MHz.");
++
++// The Waveshare RP2350-PiZero's mini HDMI port (pico_shared's
++// dviConfig_WaveShareRp2350).
++static constexpr dvi::Config kDviConfig = {
++    .pinTMDS = {36, 34, 32},
++    .pinClock = 38,
++    .invert = false,
++};
++
++// ---------------------------------------------------------------------------
++// Framebuffer -- 320x240 RGB565, as in the other drivers.
++// ---------------------------------------------------------------------------
++static uint16_t __attribute__((aligned(4))) framebuffer[FB_WIDTH * FB_HEIGHT];
++
++// Each row converted to RGB444 just before it is encoded; two, alternating, so
++// the one being encoded is never the one being written.
++static uint16_t __attribute__((aligned(4))) row444[2][FB_WIDTH];
++
++static dvi::DVI *dvi_ = nullptr;
++static volatile uint32_t frame_counter = 0;
++static volatile bool     video_active  = false;
++
++uint16_t *video_framebuffer(void) { return framebuffer; }
++uint32_t  video_frames_rendered(void) { return frame_counter; }
++
++// ---------------------------------------------------------------------------
++// Core 1: convert and encode, line after line, for ever.
++// ---------------------------------------------------------------------------
++static void __not_in_flash_func(core1_video)(void) {
++    dvi_->registerIRQThisCore();
++    dvi_->start();
++    int idx = 0;
++    for (;;) {
++        for (int y = 0; y < FB_HEIGHT; y++) {
++            const uint16_t *src = &framebuffer[y * FB_WIDTH];
++            uint16_t *d = row444[idx ^= 1];
++            for (int x = 0; x < FB_WIDTH; x++) {
++                const uint32_t p = src[x];  // RRRRR GGGGGG BBBBB
++                d[x] = (uint16_t)(((p >> 4) & 0xF00) | ((p >> 3) & 0x0F0) | ((p >> 1) & 0x00F));
++            }
++            // Blocks until the encoder has a free line buffer.
++            dvi_->convertScanBuffer12bpp((uint16_t)y, d, 640);
++        }
++        frame_counter++;
++    }
++}
++
++// ---------------------------------------------------------------------------
++// HDMI audio. The PSG is mono; each sample goes to both channels.
++// ---------------------------------------------------------------------------
++void hdmi_audio_init(void) {}
++
++// In packets of four samples, as video_hdmi.cpp counts them, so
++// HDMI_AUDIO_QUEUE_TARGET means the same on both drivers.
++uint32_t hdmi_audio_queue_level(void) {
++    if (!dvi_) return 0;
++    return dvi_->getAudioRingBuffer().getFullReadableSize() / 4;
++}
++
++uint32_t hdmi_audio_underruns(void) { return 0; }
++
++int hdmi_audio_submit(const int16_t *mono, int count) {
++    if (!dvi_) return count;
++    auto &ring = dvi_->getAudioRingBuffer();
++    int used = 0;
++    while (used + 4 <= count &&
++           ring.getFullReadableSize() / 4 < HDMI_AUDIO_QUEUE_TARGET) {
++        if (ring.getWritableSize() < 4) break;
++        for (int i = 0; i < 4; i++) {
++            const int16_t v = mono[used + i];
++            *ring.getWritePointer() = {v, v};
++            ring.advanceWritePointer(1);
++        }
++        used += 4;
++    }
++    return used;
++}
++
++// ---------------------------------------------------------------------------
++// Init
++// ---------------------------------------------------------------------------
++void video_init(void) {
++    memset(framebuffer, 0, sizeof(framebuffer));
++
++    dvi_ = new dvi::DVI(pio0, &kDviConfig, dvi::getTiming640x480p60Hz());
++    // CTS 0: worked out from the pixel clock. The ring holds well over
++    // HDMI_AUDIO_QUEUE_TARGET packets of four.
++    dvi_->setAudioFreq(AUDIO_SAMPLE_RATE, 0, 6144);
++    dvi_->allocateAudioBuffer(2048);   // 8 KB: RAM is tight with copy_to_ram
++
++    multicore_launch_core1(core1_video);
++    video_active = true;
++}
++
++void video_wait_vsync(void) {
++    if (!video_active) { sleep_ms(16); return; }
++    const uint32_t f = frame_counter;
++    while (frame_counter == f) tight_loop_contents();
++}
++
++// ---------------------------------------------------------------------------
++// Drawing helpers -- identical to the other drivers
++// ---------------------------------------------------------------------------
++void video_clear(uint16_t colour) {
++    const uint32_t pair = ((uint32_t)colour << 16) | colour;
++    uint32_t *p = (uint32_t *)framebuffer;
++    for (int i = 0; i < FB_WIDTH * FB_HEIGHT / 2; i++) p[i] = pair;
++}
++
++void video_fill_rect(int x, int y, int w, int h, uint16_t colour) {
++    if (x < 0) { w += x; x = 0; }
++    if (y < 0) { h += y; y = 0; }
++    if (x + w > FB_WIDTH)  w = FB_WIDTH - x;
++    if (y + h > FB_HEIGHT) h = FB_HEIGHT - y;
++    if (w <= 0 || h <= 0) return;
++    for (int r = 0; r < h; r++) {
++        uint16_t *p = &framebuffer[(y + r) * FB_WIDTH + x];
++        for (int cx = 0; cx < w; cx++) p[cx] = colour;
++    }
++}
++
++void video_set_pixel(int x, int y, uint16_t colour) {
++    if ((unsigned)x < FB_WIDTH && (unsigned)y < FB_HEIGHT)
++        framebuffer[y * FB_WIDTH + x] = colour;
++}
++
++#endif  // CJ_PICODVI
+diff --git a/src/main.cpp b/src/main.cpp
+index f43ae8c..1d3653c 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -36,6 +36,11 @@
+ #include "hw/usb_host.h"
+ #include "hw/usb_msc.h"
+ #include "hw/cart_reader.h"
++#if !ENABLE_CART_READER
++// Without the reader (the PiZero, whose SD card uses its SPI pins) nothing
++// fills this in, but the copy-to-SD path still names it.
++CartReadStatus cart_status = {};
++#endif
+ #include "hw/hdmi_audio.h"
+ #include "hw/sfx.h"
+ #include "hw/psram.h"
+@@ -918,10 +923,12 @@ int main(void) {
+     //
+     // Doing it here also means the ports are powered even with the host
+     // compiled out, so "do the jack LEDs light?" can be tested on its own.
++#if PIN_USB_HOST_5V_EN >= 0
+     gpio_init(PIN_USB_HOST_5V_EN);
+     gpio_set_dir(PIN_USB_HOST_5V_EN, GPIO_OUT);
+     gpio_put(PIN_USB_HOST_5V_EN, USB_HOST_5V_ACTIVE_HIGH ? 1 : 0);
+     sleep_ms(250);              // generous: the hub is slow to enumerate
++#endif
+ 
+     stdio_init_all();
+ 

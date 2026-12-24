@@ -1,0 +1,142 @@
+# pico-bootLoader-extra
+
+**English** · [Español](README.es.md)
+
+More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), on RP2350 boards.
+
+**Thank you, Frank.** All of this stands on the work of Frank Hoedemakers: the boot loader, pico_shared, pico_lib, the menus, the sound and the emulators that these programs grew from. He did the hard part first and shared it with everyone. The credit is his. These are separate programs, with their own names and settings, so nothing here replaces one of his. If you like them, go and see [his projects](https://github.com/PicoPlus-devel) first.
+
+**No ROMs, BIOS files or laserdiscs are included, and none are offered.** You need your own, and holding the rights to them is your responsibility.
+
+> **Overclock.** On the RP2350-PiZero (HW_CONFIG 7) nearly all the arcade programs, the CPC and MSX run the chip at 504 MHz and 1.70 V, and at 384 MHz and 1.35 V on the other boards. That is far above its specification. Not every board has to stand it, and it is at your own risk. picoKonami and picoLaserdisc do not do it.
+
+## The programs
+
+298 arcade and laserdisc games in 26 programs, and three computers. [GAMES.txt](GAMES.txt) lists every game with its folder and its MAME sets.
+
+| Program | Games of | How many | PSRAM |
+|---|---|---|---|
+| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no |
+| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no |
+| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | yes |
+| `picoCapcom` | Capcom 1984-1987 | 12 | yes |
+| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | yes |
+| `picoKonami2` | Konami 1983-1986 | 7 | yes |
+| `picoKonami87` | Konami 1986-1988 | 7 | yes |
+| `picoKonami88` | Konami 1987-1991 | 16 | yes |
+| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | yes |
+| `picoDataEast` | Data East 1987-1990 | 6 | yes |
+| `picoDataEast2` | Data East 1984-1988 | 20 | yes |
+| `picoNamco86` | Namco 1984-1987 | 11 | yes |
+| `picoSegaSys1` | Sega System 1/2 | 14 | yes |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | yes |
+| `picoIremM62` | Irem M62 | 9 | yes |
+| `picoIremM72` | Irem M72 | 13 | yes |
+| `picoTecmo` | Tecmo 1986-1988 | 3 | yes |
+| `picoTechnos` | Tecmo, Technos | 12 | yes |
+| `picoSNK` | SNK 1985-1990 | 15 | yes |
+| `picoTaito` | Taito 1986-1990 | 12 | yes |
+| `picoTaito82` | Taito 1982-1986, Irem | 14 | yes |
+| `picoMidway` | Williams, Midway | 16 | yes |
+| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | yes |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | yes |
+| `picoToaplan1` | Toaplan 1985-1991 | 8 | yes |
+| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | no |
+| `picoCPC` | Amstrad CPC 6128 | | yes |
+| `picoMSX` | MSX and MSX2 | | yes |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum at 60 and 50 Hz, by fruit-bat. Board 7 only | | no |
+
+## Boards
+
+| HW_CONFIG | Board | Programs |
+|---|---|---|
+| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | 28 |
+| 5 | Adafruit Metro RP2350 | 28 |
+| 7 | Waveshare RP2350-PiZero | 28 + 2 ZX Spectrum |
+| 8 | Adafruit Fruit Jam | 28 |
+| 13 | Murmulator M2, PicoSNES PCB | 28 |
+| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | 28 |
+| 15 | Olimex RP2040-PICO-PC + Pico 2 | 28 |
+| 17 | Pico Computer 3 | 28 |
+| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | 28 |
+| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | 28 |
+| 1, 6, 9 | Pimoroni Pico DV, RP2350-Zero, RP2350-USB-A | 2: picoKonami, picoLaserdisc |
+
+**Only the RP2350-PiZero has been tried on real hardware**, and not with every program: see [What was tried](#what-was-tried). For the other boards the programs compile, and nothing more is known. If you try one, please open an issue and say how it went. There is nothing for the PicoPocket (HW_CONFIG 20).
+
+## Installing
+
+1. Set up the card with [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) first.
+2. From this project's Releases page take `pico-extra_common.zip` and `pico-extra_board_<N>.zip`, where `<N>` is the HW_CONFIG of your board. Unpack both onto the root of the card.
+3. On Windows, run `extra\Add_to_menu.bat` on the card. It adds the programs to the menu. By hand: add the lines in `README_extra.txt` to the index files.
+4. Copy your games. `extra\Copy_my_games.bat` asks for a folder with your own MAME zips, checks what is inside each one and copies those that fit to the right place. By hand: each game's zip goes into its folder below `/roms/arcade`, as [GAMES.txt](GAMES.txt) says. MAME's merged zips are fine as they are.
+
+What the others need:
+
+- **Laserdisc:** the game's MAME zip, and a `.pld` made on a PC from the disc with `extra\laserdisc\ld2pico.exe`. See [pico-laserdisc](pico-laserdisc).
+- **Amstrad CPC:** `cpc6128.rom` and `cpcados.rom` in `/bios/CPC`, disks in `/roms/CPC`.
+- **MSX:** its ROMs in `/bios/MSX`, games in `/roms/MSX`.
+
+### Cleaning the card
+
+`extra\Clean_SD.bat` shows what your board does not need, for any board of pico-bootLoader: the programs for other boards, the menu images and covers in the other format (`.444` or `.555`), and the game folders that no program of your board names. It asks before each group is deleted. `Clean_SD_look_only.bat` only looks: start with that one. It was tried on made-up cards for HW_CONFIG 7 and 8, not yet on a real one.
+
+## The sources
+
+| Folder | What it is |
+|---|---|
+| `pico-arcade` | 22 programs, 269 arcade games, from MAME's drivers |
+| `pico-laserdisc` | Eight laserdisc games on pico-dragonslair's player, and the PC converter |
+| `pico-computers` | Amstrad CPC and MSX/MSX2 |
+| `pico-gradius2` | Gradius II, Vulcan Venture, Devil World, Gradius III |
+| `patches` | The changes to pico_shared and pico_lib, and three programs that come as a patch: `pico-konami` (from pico-galagino), `pico-gradius` (from pico-salamander) and `pico-zxspectrum` (fruit-bat's) |
+| `pizero-ports` | 17 patches that make existing emulators run on the RP2350-PiZero |
+| `sd-extra` | The scripts for the card. `arcades.json` lists games, folders and sets |
+
+### Building
+
+```sh
+./prepare.sh
+cd pico-arcade && GAMES=tecmo ./buildAll.sh 8    # one program for one board
+```
+
+`prepare.sh` clones pico_shared, pico_lib and tusb_xinput at the commits used here (the newest on 24 December 2026), applies the changes, and fetches and patches the last three programs. After that every folder builds with its own `bld.sh`, as Frank's do. `PICO_SDK_PATH` and `PICO_PIO_USB_PATH` must be set. Used here: Pico SDK 2.3.1, Pico-PIO-USB `506fd82`, arm-none-eabi-gcc 13.2.1.
+
+### Existing emulators on the RP2350-PiZero
+
+These emulators have no official build for HW_CONFIG 7, as they were written for HSTX. The patches run them on PicoDVI: Mega Drive, Super Nintendo, Neo Geo, ColecoVision, CPS1, System 16, Namco System 1, Toaplan, OutRun, Salamander, Contra, Double Dragon, Rastan, RoboCop, RoboCop 2, TMNT and Bubble Bobble. The programs belong to Frank and to their original authors; here are only the changes.
+
+```sh
+pizero-ports/apply.sh pico-neogeo work    # clones it at the right commit and applies the patches
+cd work/pico-neogeo && ./bld.sh -2 -b -c 7
+```
+
+The same overclock applies to nearly all of them.
+
+### The changes to pico_shared and pico_lib
+
+They are meant to change nothing for a program or a board that does not ask for them:
+
+- PicoDVI can run at 504 MHz with the TMDS clock divided by two, and can give core1 to a program (`FRENS_PICODVI_CORE1_TASK`): the picture is encoded from an interrupt. That leaves room for a sound board, as on HSTX.
+- The PicoDVI framebuffer can hold RGB555, and rows wider than 320 pixels are narrowed, so programs written for HSTX run there.
+- flashstore works with PicoDVI.
+- Scanlines do not lose rows when a picture is taller than 240 rows. This one also shows on boards that change nothing else.
+- `FF_USE_FASTSEEK` can be set by the program. The laserdisc player uses it: without it, a jump back walks the FAT from its start.
+- Settings types `CPC` and `MSX`. `bld.sh` keeps a `PROJECT` that is set already.
+
+## What was tried
+
+- **On the board (HW_CONFIG 7):** one or more games of the programs of up to 23 December. The newest have not run on a real board yet: Sega System 16, Konami 1989-1992, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki and Toaplan, and Space Ace after its last fix.
+- **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
+- **On other boards:** nothing. Memory and speed have to be looked at there.
+- **Not measured for speed:** Quartet, Wrestle War, Flying Shark, and Data East's games with an 8751.
+
+## Thanks
+
+To **Frank Hoedemakers**, for all that this stands on. Also to MAME and its authors, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum and GalaginoPlus, Matt Ownby and the Hypseus team, and the authors named in each folder's licence.
+
+By Jose ([SolverTwins](https://github.com/SolverTwins)). The programs were written with Anthropic Claude.
+
+## Licence
+
+GPL v3, see [LICENSE](LICENSE). Parts keep the licences of their authors, named in the files and folders, and each patch follows the licence of the project it is for. The games, their names and their pictures belong to their owners.
