@@ -1,0 +1,33 @@
+# Existing emulators on the RP2350-PiZero (HW_CONFIG 7)
+
+These programs were written for boards with HSTX video, and have no official build for the RP2350-PiZero, whose HDMI connector is not on the HSTX pins. The patches run them on PicoDVI. **The programs are not ours:** they belong to Frank Hoedemakers and to their original authors, and ColecoJam to Dan Cogliano. Here are only the changes.
+
+| Patch | Program | PSRAM |
+|---|---|---|
+| `pico-genesisPlus` | Mega Drive / Genesis | optional |
+| `pico-snesPlus` | Super Nintendo | needed |
+| `pico-neogeo` | Neo Geo | needed |
+| `Adafruit_ColecoJam` | ColecoVision | needed |
+| `pico-cps1` | Capcom CPS1 | needed |
+| `pico-namcos1` | Namco System 1 | needed |
+| `pico-outrun` | OutRun | needed |
+| `pico-system16` | Sega System 16 | optional |
+| `pico-toaplan` | Zero Wing, Hellfire, Out Zone, Truxton | optional |
+| `pico-salamander` | Salamander, Lifeforce | optional |
+| `pico-contra`, `pico-ddragon`, `pico-rastan`, `pico-robocop`, `pico-robocop2`, `pico-tmnt`, `pico-bublbobl` | the games of their names | optional |
+
+    ./apply.sh pico-neogeo work
+    cd work/pico-neogeo && ./bld.sh -2 -b -c 7
+
+`apply.sh` clones the project at the commit in `commits.txt`, applies its patch, and those of `../patches` to its pico_shared and pico_lib. All 17 patches were applied and 16 programs built on 24 December 2026; ColecoJam was built a few days before and has its own way of building (see its readme).
+
+**Overclock:** nearly all of them run at 504 MHz and 1.70 V. At your own risk.
+
+## How it works
+
+- PicoDVI needs a clock tied to the pixel clock. At 504 MHz, twice 252, the serialiser runs at a whole divider, so the picture stays a standard 640x480 at 60 Hz and the emulator has the speed it needs.
+- The programs draw in RGB555, as for HSTX, and core1 converts each row to what PicoDVI wants.
+- `picodvi_shim.h`, in each program, gives the HSTX calls on top of PicoDVI.
+- Core1 encodes the picture from an interrupt, and the rest of its time runs the sound.
+
+The clock and the memory layout are under HW_CONFIG 7 in each program's `CMakeLists.txt` and `main.cpp`. For another PicoDVI board that is what has to be opened up.

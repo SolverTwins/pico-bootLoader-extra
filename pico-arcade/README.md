@@ -1,11 +1,44 @@
 # pico-arcade
 
-22 programs with 269 arcade games of 1982-1992 for RP2350 boards with 8 MB of PSRAM. The games are MAME 0.264's own drivers, compiled with few changes on a small version of MAME's framework. The menu, the display, the controllers, the settings and the sound output are Frank Hoedemakers' pico_shared and pico_lib; `main.cpp` started as his.
+22 programs with 269 arcade games, most of the 1980s, for RP2350 boards with 8 MB of PSRAM. The games are MAME 0.264's own drivers, compiled with few changes on a small version of MAME's framework. The menu, the display, the controllers, the settings and the sound output are Frank Hoedemakers' pico_shared and pico_lib; `main.cpp` started as his.
+
+![One game of each program](docs/programs.png)
+
+*One game of each program, taken on a PC with the same code.*
+
+**Overclock:** 504 MHz at 1.70 V on the RP2350-PiZero, 384 MHz at 1.35 V on the other boards.
 
 - `mm/`: the small MAME: devices, address maps, tilemaps, palettes, timers, input ports and DIP switches. The picture is drawn in strips of 16 rows on core1, while core0 runs the machine. The sound chips are played on core1 from the list of what was written to them.
 - `mame/`: the drivers. `games_<name>.cpp` has the games of a program, their folders in `/roms/arcade` and their sets.
 - `core/`: CPUs and sound chips. `compat/`: headers a driver of MAME asks for.
 - `games.cmake`: the sources and the memory of each program.
+
+## Controls
+
+- SELECT inserts a coin, START starts. SELECT + START opens the settings: DIP switches, picture, sound, and leaving the game.
+- On a NES pad B is button 1 and A is button 2.
+- START + A shows the pictures per second.
+
+## Speed
+
+Measured on a model of the board (HW_CONFIG 7, 504 MHz), in milliseconds for a picture. 16.7 is the limit for 60 a second. These are not measurements of a real board.
+
+| Game | ms | Game | ms | Game | ms | Game | ms |
+|---|---|---|---|---|---|---|---|
+| Ajax | 16 | Bad Dudes | 12 | Lightning Fighters | 9 | Turtles in Time | 8 |
+| Ultraman | 13 | Alien Syndrome | 11 | Punk Shot | 9 | Oscar | 7 |
+| Cotton | 12 | E-Swat | 10 | R-Type | 9 | Rygar | 7 |
+| Riot City | 12 | Rainbow Islands | 10 | The Simpsons | 9 | Snow Bros. | 7 |
+| Combat School | 12 | Fantasy Zone | 9 | Tapper | 9 | Super Pang | 6 |
+| Rolling Thunder | 12 | Shinobi | 8 | Sunset Riders | 8 | Ghosts'n Goblins | 4 |
+
+Not measured: Quartet, Wrestle War, Flying Shark, and Data East's games with an 8751 (Karnov, Chelnov, Shackled...).
+
+## Known differences
+
+- Argus, Valtric and Psychic 5: the transparencies and the mosaic are simplified.
+- Elevator Action, Front Line and Wild Western take two seconds to start, as the real board resets itself once.
+- Mutant Night and Atomic Robo-Kid show their options for half a minute at the start, as the originals do.
 
 ## Building
 

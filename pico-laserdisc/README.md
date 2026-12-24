@@ -2,6 +2,10 @@
 
 Laserdisc arcade games for RP2350 boards with DVI/HDMI output, on Frank Hoedemakers' pico_shared framework. It grew out of his picoDragonsLair, whose laserdisc player it uses.
 
+![Four of the games](../docs/images/laserdisc.png)
+
+*Taken on a PC with the same code.*
+
 | Game | Folder in `/roms/arcade` | MAME set | Disc, from Daphne's framefile |
 | --- | --- | --- | --- |
 | Cliff Hanger (Stern, 1983) | `CLIFFHGR` | `cliffhgr.zip` | `cliff.pld`, `cliff.txt` |

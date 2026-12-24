@@ -6,6 +6,10 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 **Gracias, Frank.** Todo esto se apoya en el trabajo de Frank Hoedemakers: el cargador, pico_shared, pico_lib, los menús, el sonido y los emuladores de los que han nacido estos programas. Él hizo primero lo difícil y lo compartió con todos. El mérito es suyo. Son programas aparte, con su nombre y sus ajustes, así que ninguno sustituye a uno suyo. Si te gustan, visita antes [sus proyectos](https://github.com/PicoPlus-devel).
 
+![Doce de los juegos de arcade](docs/images/arcade.png)
+
+*Todas las imágenes de juegos se han tomado en un PC, con el mismo código que corre en la placa.*
+
 **No se incluyen ROMs, BIOS ni laserdiscs, y tampoco se ofrecen.** Necesitas los tuyos, y tener derecho a usarlos es responsabilidad tuya.
 
 > **Overclock.** En la RP2350-PiZero (HW_CONFIG 7), casi todos los programas de arcade, el CPC y el MSX ponen el chip a 504 MHz y 1,70 V; en las demás placas, a 384 MHz y 1,35 V. Es mucho más de lo que indica el fabricante. No todas las placas tienen por qué aguantarlo, y lo haces por tu cuenta y riesgo. picoKonami y picoLaserdisc no lo hacen.
@@ -46,6 +50,20 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 | `picoMSX` | MSX y MSX2 | | sí |
 | `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no |
 
+![Los dibujos del menú](docs/images/menu.png)
+
+*Cada programa tiene su propio dibujo en el menú del cargador.*
+
+### Laserdisc
+
+![Juegos de laserdisc](docs/images/laserdisc.png)
+
+### Amstrad CPC y MSX
+
+![Juegos de Amstrad CPC](docs/images/cpc.png)
+
+![Juegos de MSX](docs/images/msx.png)
+
 ## Placas
 
 | HW_CONFIG | Placa | Archivo | Programas |
@@ -79,6 +97,16 @@ Lo que necesitan los demás:
 - **Amstrad CPC:** `cpc6128.rom` y `cpcados.rom` en `/bios/CPC`, y los discos en `/roms/CPC`.
 - **MSX:** sus ROM en `/bios/MSX`, y los juegos en `/roms/MSX`.
 
+### Mandos
+
+| Botones | Arcade y laserdisc | Amstrad CPC y MSX |
+|---|---|---|
+| SELECT | Moneda | Teclado en pantalla |
+| START | Empezar | Una tecla, a elegir en los ajustes |
+| SELECT + START | Ajustes: interruptores DIP, imagen, sonido, salir | Ajustes |
+| SELECT + ARRIBA / ABAJO | En laserdisc: empezar 2 jugadores / servicio | Cargar / guardar estado |
+| START + A | Imágenes por segundo | Imágenes por segundo |
+
 ### Limpiar la tarjeta
 
 `extra\Limpiar_SD.bat` enseña lo que no necesita tu placa, sea cual sea de las de pico-bootLoader: los programas de otras placas, las imágenes del menú y las carátulas en el otro formato (`.444` o `.555`) y las carpetas de juegos que ningún programa de tu placa nombra. Pregunta antes de borrar cada grupo. `Solo_mirar_SD.bat` solo mira: empieza por ese. Se ha probado con tarjetas de prueba para HW_CONFIG 7 y 8, todavía no con una real.
@@ -89,16 +117,16 @@ Todas las fuentes están en este repositorio, una carpeta por programa. Los arch
 
 | Carpeta | Qué es |
 |---|---|
-| `pico-arcade` | 22 programas, 269 juegos de arcade, a partir de los drivers de MAME |
-| `pico-laserdisc` | Ocho juegos de laserdisc sobre el reproductor de pico-dragonslair, y el conversor para PC |
-| `pico-computers` | Amstrad CPC y MSX/MSX2 |
-| `pico-gradius2` | Gradius II, Vulcan Venture, Devil World, Gradius III |
-| `pico-konami` | Los Konami de la época de Green Beret, a partir de pico-galagino, de Frank |
-| `pico-gradius` | Los Gradius, Nemesis y TwinBee, a partir de pico-salamander, de Frank |
-| `pico-zxspectrum` | El ZX Spectrum de fruit-bat, para la RP2350-PiZero y el cargador |
-| `patches` | Los cambios en pico_shared y pico_lib |
-| `pizero-ports` | 17 parches para que emuladores que ya existían funcionen en la RP2350-PiZero |
-| `sd-extra` | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
+| [`pico-arcade`](pico-arcade) | 22 programas, 269 juegos de arcade, a partir de los drivers de MAME |
+| [`pico-laserdisc`](pico-laserdisc) | Ocho juegos de laserdisc sobre el reproductor de pico-dragonslair, y el conversor para PC |
+| [`pico-computers`](pico-computers) | Amstrad CPC y MSX/MSX2 |
+| [`pico-gradius2`](pico-gradius2) | Gradius II, Vulcan Venture, Devil World, Gradius III |
+| [`pico-konami`](pico-konami) | Los Konami de la época de Green Beret, a partir de pico-galagino, de Frank |
+| [`pico-gradius`](pico-gradius) | Los Gradius, Nemesis y TwinBee, a partir de pico-salamander, de Frank |
+| [`pico-zxspectrum`](pico-zxspectrum) | El ZX Spectrum de fruit-bat, para la RP2350-PiZero y el cargador |
+| [`patches`](patches) | Los cambios en pico_shared y pico_lib |
+| [`pizero-ports`](pizero-ports) | 17 parches para que emuladores que ya existían funcionen en la RP2350-PiZero |
+| [`sd-extra`](sd-extra) | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
 
 ### Compilar
 
@@ -133,8 +161,9 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 
 ## Qué se ha probado
 
-- **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre. Los más nuevos aún no se han visto en una placa real: Sega System 16, Konami 1989-1992, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan, y Space Ace después de su último arreglo.
+- **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre y, de los más nuevos, Sunset Riders y Space Ace, que van perfectos. Aún no se han visto en una placa real: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan.
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
+- **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.
 - **Sin medir la velocidad:** Quartet, Wrestle War, Flying Shark y los juegos de Data East con un 8751.
 

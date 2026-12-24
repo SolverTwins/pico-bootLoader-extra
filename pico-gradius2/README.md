@@ -4,7 +4,7 @@ Konami's arcade games **Gradius II - GOFER no Yabou**, **Vulcan Venture** and **
 
 Emulated: the two 68000s (Musashi, taking turns on one core), the Z80, YM2151, K007232 and uPD7759, the Twin16 sprites and scroll layers, and Gradius III's K052109/K051962, K051960/K051937 and character RAM. The code follows MAME's `twin16.cpp` and `gradius3.cpp`.
 
-**State.** Compared with MAME 0.264 on a PC, and played on a Waveshare RP2350-PiZero with PSRAM. It is written for HW_CONFIG 7; it compiles for HW_CONFIG 8 and has not been run there.
+**State.** Compared with MAME 0.264 on a PC, and played on a Waveshare RP2350-PiZero with PSRAM. It was written for HW_CONFIG 7. It compiles for 2, 5, 8, 13, 14, 15, 17, 18 and 19 as well, and has not been run there. **Overclock:** 504 MHz at 1.70 V on the RP2350-PiZero, 384 MHz at 1.35 V on the others.
 
 ## ROM sets
 
