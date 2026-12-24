@@ -8,9 +8,9 @@ __pycache__/
 pico_shared/
 pico_lib/
 tusb_xinput/
-/pico-konami/
-/pico-gradius/
-/pico-zxspectrum/
+/pico-zxspectrum/*/
+!/pico-zxspectrum/pico-zxspectrum/
+!/pico-zxspectrum/patches/
 # never: ROMs, BIOS files, discs
 *.zip
 *.7z

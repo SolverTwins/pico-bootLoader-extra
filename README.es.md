@@ -48,26 +48,28 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 ## Placas
 
-| HW_CONFIG | Placa | Programas |
-|---|---|---|
-| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | 28 |
-| 5 | Adafruit Metro RP2350 | 28 |
-| 7 | Waveshare RP2350-PiZero | 28 + 2 ZX Spectrum |
-| 8 | Adafruit Fruit Jam | 28 |
-| 13 | Murmulator M2, PicoSNES PCB | 28 |
-| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | 28 |
-| 15 | Olimex RP2040-PICO-PC + Pico 2 | 28 |
-| 17 | Pico Computer 3 | 28 |
-| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | 28 |
-| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | 28 |
-| 1, 6, 9 | Pimoroni Pico DV, RP2350-Zero, RP2350-USB-A | 2: picoKonami, picoLaserdisc |
+| HW_CONFIG | Placa | Archivo | Programas |
+|---|---|---|---|
+| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | `pico-extra_AdafruitDVISD_pico2_arm.zip` | 28 |
+| 5 | Adafruit Metro RP2350 | `pico-extra_AdafruitMetroRP2350_arm.zip` | 28 |
+| 7 | Waveshare RP2350-PiZero | `pico-extra_WaveShareRP2350PiZero_arm_piousb.zip` | 28 + 2 ZX Spectrum |
+| 8 | Adafruit Fruit Jam | `pico-extra_AdafruitFruitJam_arm_piousb.zip` | 28 |
+| 13 | Murmulator M2, PicoSNES PCB | `pico-extra_MurmulatorM2_arm.zip` | 28 |
+| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | `pico-extra_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.zip` | 28 |
+| 15 | Olimex RP2040-PICO-PC + Pico 2 | `pico-extra_OlimexPicoPC_arm.zip` | 28 |
+| 17 | Pico Computer 3 | `pico-extra_PicoComputer3_arm.zip` | 28 |
+| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | `pico-extra_WaveShareRP2350PiZeroLiuPCB_arm_piousb.zip` | 28 |
+| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | `pico-extra_AdafruitFruitJamTouchDeck_arm_piousb.zip` | 28 |
+| 1 | Pimoroni Pico DV Demo Base | `pico-extra_PimoroniDVI_pico2_arm.zip` | 2: picoKonami, picoLaserdisc |
+| 6 | Waveshare RP2350-Zero, PicoNES Mini PCB | `pico-extra_WaveShareRP2350ZeroWithPCB_arm.zip` | 2: picoKonami, picoLaserdisc |
+| 9 | Waveshare RP2350-USB-A, PicoNES Micro PCB | `pico-extra_WaveShare2350USBA_arm_piousb.zip` | 2: picoKonami, picoLaserdisc |
 
 **Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada.
 
 ## Instalación
 
 1. Prepara antes la tarjeta con [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader).
-2. En la página Releases de este proyecto descarga `pico-extra_common.zip` y `pico-extra_board_<N>.zip`, donde `<N>` es el HW_CONFIG de tu placa. Descomprime los dos en la raíz de la tarjeta.
+2. En la [página de Releases](https://github.com/SolverTwins/pico-bootLoader-extra/releases) descarga `pico-extra_sdcard.zip`, que es el mismo para todas las placas, y el archivo de la tuya, según la tabla de arriba. Su nombre termina igual que el del pico-bootLoader que grabaste. Descomprime los dos en la raíz de la tarjeta.
 3. En Windows, ejecuta `extra\Poner_en_el_menu.bat` en la tarjeta: añade los programas al menú. A mano: añade a los índices las líneas de `LEEME_extra.txt`.
 4. Copia tus juegos. `extra\Copiar_mis_juegos.bat` te pide una carpeta con tus propios zip de MAME, mira qué lleva dentro cada uno y copia a su sitio los que valen. A mano: el zip de cada juego va en su carpeta de `/roms/arcade`, como dice [GAMES.txt](GAMES.txt). Los zip "merged" de MAME valen tal cual.
 
@@ -83,13 +85,18 @@ Lo que necesitan los demás:
 
 ## Las fuentes
 
+Todas las fuentes están en este repositorio, una carpeta por programa. Los archivos *Source code* de cada release son lo mismo.
+
 | Carpeta | Qué es |
 |---|---|
 | `pico-arcade` | 22 programas, 269 juegos de arcade, a partir de los drivers de MAME |
 | `pico-laserdisc` | Ocho juegos de laserdisc sobre el reproductor de pico-dragonslair, y el conversor para PC |
 | `pico-computers` | Amstrad CPC y MSX/MSX2 |
 | `pico-gradius2` | Gradius II, Vulcan Venture, Devil World, Gradius III |
-| `patches` | Los cambios en pico_shared y pico_lib, y tres programas que van como parche: `pico-konami` (de pico-galagino), `pico-gradius` (de pico-salamander) y `pico-zxspectrum` (el de fruit-bat) |
+| `pico-konami` | Los Konami de la época de Green Beret, a partir de pico-galagino, de Frank |
+| `pico-gradius` | Los Gradius, Nemesis y TwinBee, a partir de pico-salamander, de Frank |
+| `pico-zxspectrum` | El ZX Spectrum de fruit-bat, para la RP2350-PiZero y el cargador |
+| `patches` | Los cambios en pico_shared y pico_lib |
 | `pizero-ports` | 17 parches para que emuladores que ya existían funcionen en la RP2350-PiZero |
 | `sd-extra` | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
 
@@ -100,7 +107,7 @@ Lo que necesitan los demás:
 cd pico-arcade && GAMES=tecmo ./buildAll.sh 8    # un programa para una placa
 ```
 
-`prepare.sh` descarga pico_shared, pico_lib y tusb_xinput en las versiones usadas aquí (las últimas a 24 de diciembre de 2026), aplica los cambios, y descarga y parchea los tres últimos programas. Después, cada carpeta se compila con su `bld.sh`, como los de Frank. Hay que definir `PICO_SDK_PATH` y `PICO_PIO_USB_PATH`. Aquí se ha usado Pico SDK 2.3.1, Pico-PIO-USB `506fd82` y arm-none-eabi-gcc 13.2.1.
+`prepare.sh` descarga pico_shared, pico_lib y tusb_xinput en las versiones usadas aquí (las últimas a 24 de diciembre de 2026), aplica los cambios y los pone en cada programa. Después, cada carpeta se compila con su `bld.sh`, como los de Frank. Hay que definir `PICO_SDK_PATH` y `PICO_PIO_USB_PATH`. Aquí se ha usado Pico SDK 2.3.1, Pico-PIO-USB `506fd82` y arm-none-eabi-gcc 13.2.1. El ZX Spectrum tiene el suyo, `pico-zxspectrum/build.sh`.
 
 ### Emuladores que ya existían, en la RP2350-PiZero
 
@@ -130,6 +137,8 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.
 - **Sin medir la velocidad:** Quartet, Wrestle War, Flying Shark y los juegos de Data East con un 8751.
+
+Mira también el [CHANGELOG](CHANGELOG.md).
 
 ## Agradecimientos
 

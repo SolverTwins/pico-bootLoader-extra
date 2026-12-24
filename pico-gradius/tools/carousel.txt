@@ -1,0 +1,5 @@
+nemesis   nemesis.ppm   0 0 320 240
+gradius   nemesis.ppm   0 0 320 240
+twinbee   twinbee.ppm   68 0 252 240 vertical
+gwarrior  gwarrior.ppm  0 0 320 240
+blkpnthr  blkpnthr.ppm  0 0 320 240

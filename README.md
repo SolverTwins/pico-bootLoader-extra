@@ -48,26 +48,28 @@ More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for
 
 ## Boards
 
-| HW_CONFIG | Board | Programs |
-|---|---|---|
-| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | 28 |
-| 5 | Adafruit Metro RP2350 | 28 |
-| 7 | Waveshare RP2350-PiZero | 28 + 2 ZX Spectrum |
-| 8 | Adafruit Fruit Jam | 28 |
-| 13 | Murmulator M2, PicoSNES PCB | 28 |
-| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | 28 |
-| 15 | Olimex RP2040-PICO-PC + Pico 2 | 28 |
-| 17 | Pico Computer 3 | 28 |
-| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | 28 |
-| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | 28 |
-| 1, 6, 9 | Pimoroni Pico DV, RP2350-Zero, RP2350-USB-A | 2: picoKonami, picoLaserdisc |
+| HW_CONFIG | Board | File | Programs |
+|---|---|---|---|
+| 2 | Adafruit DVI + microSD breakout, PicoNES PCB | `pico-extra_AdafruitDVISD_pico2_arm.zip` | 28 |
+| 5 | Adafruit Metro RP2350 | `pico-extra_AdafruitMetroRP2350_arm.zip` | 28 |
+| 7 | Waveshare RP2350-PiZero | `pico-extra_WaveShareRP2350PiZero_arm_piousb.zip` | 28 + 2 ZX Spectrum |
+| 8 | Adafruit Fruit Jam | `pico-extra_AdafruitFruitJam_arm_piousb.zip` | 28 |
+| 13 | Murmulator M2, PicoSNES PCB | `pico-extra_MurmulatorM2_arm.zip` | 28 |
+| 14 | Adafruit Feather RP2350 + TLV320DAC3100 | `pico-extra_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.zip` | 28 |
+| 15 | Olimex RP2040-PICO-PC + Pico 2 | `pico-extra_OlimexPicoPC_arm.zip` | 28 |
+| 17 | Pico Computer 3 | `pico-extra_PicoComputer3_arm.zip` | 28 |
+| 18 | Waveshare RP2350-PiZero, Liu Szuping PCB | `pico-extra_WaveShareRP2350PiZeroLiuPCB_arm_piousb.zip` | 28 |
+| 19 | Adafruit Fruit Jam + Touch Deck 2.8" | `pico-extra_AdafruitFruitJamTouchDeck_arm_piousb.zip` | 28 |
+| 1 | Pimoroni Pico DV Demo Base | `pico-extra_PimoroniDVI_pico2_arm.zip` | 2: picoKonami, picoLaserdisc |
+| 6 | Waveshare RP2350-Zero, PicoNES Mini PCB | `pico-extra_WaveShareRP2350ZeroWithPCB_arm.zip` | 2: picoKonami, picoLaserdisc |
+| 9 | Waveshare RP2350-USB-A, PicoNES Micro PCB | `pico-extra_WaveShare2350USBA_arm_piousb.zip` | 2: picoKonami, picoLaserdisc |
 
 **Only the RP2350-PiZero has been tried on real hardware**, and not with every program: see [What was tried](#what-was-tried). For the other boards the programs compile, and nothing more is known. If you try one, please open an issue and say how it went. There is nothing for the PicoPocket (HW_CONFIG 20).
 
 ## Installing
 
 1. Set up the card with [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader) first.
-2. From this project's Releases page take `pico-extra_common.zip` and `pico-extra_board_<N>.zip`, where `<N>` is the HW_CONFIG of your board. Unpack both onto the root of the card.
+2. From the [Releases page](https://github.com/SolverTwins/pico-bootLoader-extra/releases) take `pico-extra_sdcard.zip`, which is the same for all boards, and the file of your board from the table above. Its name ends like that of the pico-bootLoader you flashed. Unpack both onto the root of the card.
 3. On Windows, run `extra\Add_to_menu.bat` on the card. It adds the programs to the menu. By hand: add the lines in `README_extra.txt` to the index files.
 4. Copy your games. `extra\Copy_my_games.bat` asks for a folder with your own MAME zips, checks what is inside each one and copies those that fit to the right place. By hand: each game's zip goes into its folder below `/roms/arcade`, as [GAMES.txt](GAMES.txt) says. MAME's merged zips are fine as they are.
 
@@ -83,13 +85,18 @@ What the others need:
 
 ## The sources
 
+All the sources are in this repository, one folder for each program. The *Source code* files of each release are the same.
+
 | Folder | What it is |
 |---|---|
 | `pico-arcade` | 22 programs, 269 arcade games, from MAME's drivers |
 | `pico-laserdisc` | Eight laserdisc games on pico-dragonslair's player, and the PC converter |
 | `pico-computers` | Amstrad CPC and MSX/MSX2 |
 | `pico-gradius2` | Gradius II, Vulcan Venture, Devil World, Gradius III |
-| `patches` | The changes to pico_shared and pico_lib, and three programs that come as a patch: `pico-konami` (from pico-galagino), `pico-gradius` (from pico-salamander) and `pico-zxspectrum` (fruit-bat's) |
+| `pico-konami` | Konami's games of Green Beret's time, made from Frank's pico-galagino |
+| `pico-gradius` | The Gradius, Nemesis and TwinBee games, made from Frank's pico-salamander |
+| `pico-zxspectrum` | fruit-bat's ZX Spectrum, for the RP2350-PiZero and the boot loader |
+| `patches` | The changes to pico_shared and pico_lib |
 | `pizero-ports` | 17 patches that make existing emulators run on the RP2350-PiZero |
 | `sd-extra` | The scripts for the card. `arcades.json` lists games, folders and sets |
 
@@ -100,7 +107,7 @@ What the others need:
 cd pico-arcade && GAMES=tecmo ./buildAll.sh 8    # one program for one board
 ```
 
-`prepare.sh` clones pico_shared, pico_lib and tusb_xinput at the commits used here (the newest on 24 December 2026), applies the changes, and fetches and patches the last three programs. After that every folder builds with its own `bld.sh`, as Frank's do. `PICO_SDK_PATH` and `PICO_PIO_USB_PATH` must be set. Used here: Pico SDK 2.3.1, Pico-PIO-USB `506fd82`, arm-none-eabi-gcc 13.2.1.
+`prepare.sh` clones pico_shared, pico_lib and tusb_xinput at the commits used here (the newest on 24 December 2026), applies the changes and puts them into every program. After that every folder builds with its own `bld.sh`, as Frank's do. `PICO_SDK_PATH` and `PICO_PIO_USB_PATH` must be set. Used here: Pico SDK 2.3.1, Pico-PIO-USB `506fd82`, arm-none-eabi-gcc 13.2.1. The ZX Spectrum has its own `pico-zxspectrum/build.sh`.
 
 ### Existing emulators on the RP2350-PiZero
 
@@ -130,6 +137,8 @@ They are meant to change nothing for a program or a board that does not ask for 
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
 - **On other boards:** nothing. Memory and speed have to be looked at there.
 - **Not measured for speed:** Quartet, Wrestle War, Flying Shark, and Data East's games with an 8751.
+
+See also the [CHANGELOG](CHANGELOG.md).
 
 ## Thanks
 
