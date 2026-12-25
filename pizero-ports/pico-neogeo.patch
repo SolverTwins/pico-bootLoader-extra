@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 072f419..2df5fec 100644
+index 072f419..ee753e2 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -40,6 +40,12 @@ if(NOT BUILD_FOR_BOOTLOADER)
@@ -24,7 +24,17 @@ index 072f419..2df5fec 100644
      message(FATAL_ERROR
          "picoNeoGeo needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
  endif()
-@@ -321,8 +327,13 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -159,7 +165,8 @@ set_source_files_properties(${NG_CORE_SRC} ${NG_M68K_SRC} PROPERTIES
+ target_compile_definitions(${projectname} PRIVATE NG_Z80_SPLIT=1)
+ # The SPI LCD (HW_CONFIG 19) reads the framebuffer at any moment: rows are
+ # drawn into a buffer and copied whole (ng_video.c)
+-if(FRENS_LCD)
++# (HW_CONFIG 7 may find one at boot, pico_shared/drivers/lcd_auto)
++if(FRENS_LCD OR HW_CONFIG EQUAL 7)
+     target_compile_definitions(${projectname} PRIVATE NG_ROW_BUFFER=1)
+ endif()
+ 
+@@ -321,8 +328,13 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -40,18 +50,21 @@ index 072f419..2df5fec 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
 diff --git a/main.cpp b/main.cpp
-index 796b15c..935b15e 100644
+index 796b15c..541b895 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -54,6 +54,7 @@
+@@ -54,6 +54,10 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
 +#include "picodvi_shim.h"
  #include "FrensFonts.h"
  #include "gamepad.h"
  #include "menu.h"
-@@ -81,7 +82,7 @@
+@@ -81,7 +85,7 @@
  #include "ngo.h"
  #include "sdstream.h"
  
@@ -60,7 +73,7 @@ index 796b15c..935b15e 100644
  #error "picoNeoGeo needs a display with a framebuffer: HDMI through HSTX, or the Touch Deck LCD"
  #endif
  
-@@ -98,10 +99,20 @@
+@@ -98,10 +102,20 @@
  // valid instruction as undefined, 2026-12-11), as pico-snesPlus notes for
  // heavy scenes below 1.70 V; 480 MHz at 1.50 V failed within a second.
  // 1.70 V is far above the RP2350's rating and can damage the chip.
@@ -81,7 +94,7 @@ index 796b15c..935b15e 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -168,6 +179,164 @@ enum class State
+@@ -168,6 +182,164 @@ enum class State
  };
  static State state = State::NoGames;
  
@@ -246,7 +259,7 @@ index 796b15c..935b15e 100644
  static bool sdOk = false;
  static bool biosOk = false;
  static bool arcadeMode = false; // the UniBIOS's mode chosen in the settings: arcade, else console
-@@ -4404,6 +4573,7 @@ static void __not_in_flash_func(core1Draw)()
+@@ -4404,6 +4576,7 @@ static void __not_in_flash_func(core1Draw)()
  
  static void __not_in_flash_func(soundTask)()
  {
@@ -254,7 +267,7 @@ index 796b15c..935b15e 100644
      if (core1Hold)
      {
          core1Held = true; // see holdCore1()
-@@ -4545,6 +4715,7 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+@@ -4545,6 +4718,7 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
              video_output_set_background_task(nullptr);
              hdmiByCore1 = false;
              soundOnCore1 = false;
@@ -262,7 +275,7 @@ index 796b15c..935b15e 100644
              drawInline();
              soundDone = soundPosted;
              break;
-@@ -4996,11 +5167,13 @@ static void drawOnCore1Start()
+@@ -4996,11 +5170,13 @@ static void drawOnCore1Start()
      ng_set_draw_async(drawWait);
      __dmb();
      drawOnCore1 = true;
@@ -276,7 +289,7 @@ index 796b15c..935b15e 100644
      __dmb();
      ng_set_draw_async(nullptr);
      ng_set_row_hook(rowHook);
-@@ -5090,6 +5263,7 @@ static void __not_in_flash_func(pushFrameSound)()
+@@ -5090,6 +5266,7 @@ static void __not_in_flash_func(pushFrameSound)()
  // At the start of a game frame: its display frame, and whether it is drawn.
  static void paceFrame(bool init)
  {
@@ -284,7 +297,17 @@ index 796b15c..935b15e 100644
      if (init)
      {
          // a display frame's start seen exactly: the game's frame begins with it
-@@ -6284,6 +6458,10 @@ int main()
+@@ -6060,6 +6237,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -6284,6 +6464,10 @@ int main()
      dummyRom[0] = 0;
      clearRestartMark();
      sdOk = Frens::initAll(dummyRom, clockKHz, 0, 0, AUDIOBUFFERSIZE, false, true);
@@ -295,7 +318,7 @@ index 796b15c..935b15e 100644
  
      if (sdOk)
      {
-@@ -6315,6 +6493,7 @@ int main()
+@@ -6315,6 +6499,7 @@ int main()
      video_output_set_background_task(soundTask);
      ng_synth_set_yield(synthYield);
      soundOnCore1 = true;
@@ -303,7 +326,7 @@ index 796b15c..935b15e 100644
      printf("Sound on core1\n");
  
      ng_set_framebuffer(fbLine(PIC_Y), SCREENWIDTH);
-@@ -6357,5 +6536,8 @@ int main()
+@@ -6357,5 +6542,8 @@ int main()
  
      lastFrameUs = Frens::time_us();
      while (true)

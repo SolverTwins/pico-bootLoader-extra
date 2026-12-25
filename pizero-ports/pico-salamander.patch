@@ -29,10 +29,21 @@ index 63b586d..3db0551 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
 diff --git a/main.cpp b/main.cpp
-index 53d356f..053dc64 100644
+index 53d356f..b2d4df9 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -56,15 +56,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
+@@ -37,6 +37,10 @@
+ #include "tusb.h"
+ 
+ #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
+ #include "pico/rand.h"
+ // pico-bootLoader attract mode may start this application with a random one of these sets
+ // (bootloader builds only, see pico_shared/attract.h).
+@@ -56,15 +60,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
  #include "sal_input.h"
  #include "sal_store.h"
  
@@ -60,7 +71,7 @@ index 53d356f..053dc64 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -223,12 +234,20 @@ const uint8_t g_available_screen_modes_sal[] = {
+@@ -223,12 +238,20 @@ const uint8_t g_available_screen_modes_sal[] = {
  // ---------------------------------------------------------------------------
  static inline uint16_t *fbLine(int line)
  {
@@ -81,7 +92,7 @@ index 53d356f..053dc64 100644
  }
  
  // ---------------------------------------------------------------------------
-@@ -1050,11 +1069,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -1050,11 +1073,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
  
      if (!ext)
      {
@@ -101,7 +112,7 @@ index 53d356f..053dc64 100644
          for (int i = 0; i < n; i++)
          {
              const int16_t l = mute ? 0 : buf[2 * i], r = mute ? 0 : buf[2 * i + 1];
-@@ -1062,7 +1089,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -1062,7 +1093,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
              if (settings.flags.enableVUMeter)
                  addSampleToVUMeter((int16_t)((l + r) / 2));
  #endif
@@ -113,7 +124,7 @@ index 53d356f..053dc64 100644
          }
          return;
      }
-@@ -1154,7 +1185,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+@@ -1154,7 +1189,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
          if (Frens::time_us() - t0 > 100000)
          {
              printf("Sound on core1 does not answer: on core0 from now on\n");
@@ -123,7 +134,23 @@ index 53d356f..053dc64 100644
              soundOnCore1 = false;
              soundDone = soundPosted;
              break;
-@@ -1386,7 +1419,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
+@@ -1361,6 +1398,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+             for (int i = 0; i < DRAW_BAND; i++)
+                 memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * SAL_W, SAL_W * sizeof(uint16_t));
+ #else
++#if FRENS_LCD_AUTO
++            if (uint16_t *const bandBuf = lcd_auto_band())
++            {
++            sal_render_rows(bandBuf, SAL_W, y, y + DRAW_BAND);
++            for (int i = 0; i < DRAW_BAND; i++)
++                memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * SAL_W, SAL_W * sizeof(uint16_t));
++            }
++            else
++#endif
+             sal_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
+ #endif
+             if (y == 0)
+@@ -1386,7 +1432,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
          // overwritten by the next frame's band before it shows. The border is
          // four cells wide, so the count moves to column 0 at 100 and stops at
          // 999; the serial log gives the exact total with each resync.
@@ -132,7 +159,7 @@ index 53d356f..053dc64 100644
          int n = get_video_output_resync_count();
          if (n > 999)
              n = 999;
-@@ -1524,7 +1557,7 @@ static void wiipadPoll()
+@@ -1524,7 +1570,7 @@ static void wiipadPoll()
  // ---------------------------------------------------------------------------
  static inline uint32_t displayFrameCounter()
  {
@@ -141,7 +168,17 @@ index 53d356f..053dc64 100644
  }
  
  static void paceFrame(bool init)
-@@ -1742,7 +1775,7 @@ int main()
+@@ -1588,6 +1634,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -1742,7 +1791,7 @@ int main()
      statsStartCounter();
  #endif
      FrensSettings::initSettings(FrensSettings::ARCADE);
@@ -150,7 +187,7 @@ index 53d356f..053dc64 100644
  
      // No ROM is ever selected through the browser; the sets are read below.
      // A set waiting to be copied into flash is copied inside initAll(), before
-@@ -1784,9 +1817,13 @@ int main()
+@@ -1784,9 +1833,13 @@ int main()
          wiipad_begin();
  #endif
  

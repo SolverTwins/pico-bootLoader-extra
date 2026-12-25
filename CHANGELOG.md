@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v0.9 (25 December 2026)
+
+- RP2350-PiZero: every program, the boot loader and the ZX Spectrum show their picture on an SPI ILI9341 when one is connected, and on HDMI when not, with the same `.uf2`. Sound on an I2S amplifier, touch screen as buttons and keyboard. See [docs/SCREEN.md](docs/SCREEN.md).
+- The same for 12 more programs of Frank Hoedemakers (NES, Game Boy, Master System, PC Engine, C64...): `pizero-ports/` now covers 29 programs and pico-bootLoader.
+- Laserdisc: with no game on the card it wrote past the screen and stopped at boot.
+- pico-bootLoader: of two files with the same program the newer one counts, and up to 100 files in the folder.
+
+## v0.9 (25 de diciembre de 2026)
+
+- RP2350-PiZero: todos los programas, el bootloader y el ZX Spectrum sacan la imagen por una ILI9341 si hay una conectada, y por HDMI si no, con el mismo `.uf2`. Sonido en un amplificador I2S y táctil como botones y teclado. Ver [docs/SCREEN.es.md](docs/SCREEN.es.md).
+- Lo mismo para 12 programas más de Frank Hoedemakers (NES, Game Boy, Master System, PC Engine, C64...): `pizero-ports/` abarca ahora 29 programas y pico-bootLoader.
+- Laserdisc: sin ningún juego en la tarjeta escribía fuera de la pantalla y se paraba al arrancar.
+- pico-bootLoader: de dos archivos con el mismo programa cuenta el más nuevo, y caben 100 archivos en la carpeta.
+
 ## v0.8.1 (24 December 2026)
 
 First version, with everything made so far.

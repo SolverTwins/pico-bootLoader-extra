@@ -65,6 +65,9 @@ extern "C" {
 #include "ZxSpectrumFileSettings.h"
 #include "ZxSpectrumAudioDriver.h"
 #include "ZxSpectrumVideoDriver.h"
+#ifdef ZX_PANEL
+#include "ZxPanelRenderLoop.h"
+#endif
 
 #define UART_ID uart0
 #define BAUD_RATE 115200
@@ -235,6 +238,13 @@ void __not_in_flash_func(process_joystick)() {
   static uint32_t old = 0;
   static bool wait = false;
   joystick.poll();
+#ifdef ZX_PANEL
+  int32_t row, col;
+  if (ZxPanelKeyTap(row, col) && showMenu && !toggleMenu) {
+    picoRootWin.tapKey(row, col);
+    return;
+  }
+#endif
   const uint32_t pads = joystick.pads();
   if (padMap.takeKeyboard() && !showMenu && !toggleMenu) {
     picoRootWin.showKeyboard();
@@ -426,6 +436,10 @@ int main() {
   // The picture first and the card later, with a line on the screen for every
   // step: there is one video driver, so nothing on the card can change it.
   zxSpectrumSettings.defaults(&settings);
+#ifdef ZX_PANEL
+  // An ILI9341 when one answers, DVI if not
+  if (ZxPanelDetect()) settings.videoDriverDefault = zx_spectrum_video_driver_lcd_index;
+#endif
 #else
   zxSpectrumSettings.load(&settings);
 #endif
@@ -439,6 +453,9 @@ int main() {
 
   // Not that the following sets the system clock
   ZxSpectrumVideoInit();
+#ifdef ZX_PANEL
+  if (ZxPanelActive() && sdCard0.mount()) ZxPanelOptions();
+#endif
 
   setup_default_uart();
 

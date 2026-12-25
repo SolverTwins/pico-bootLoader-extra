@@ -1055,6 +1055,8 @@ set (picoZXSpectrum_defines
   ZX_PAD_MAP
   ZX_BOOTLOADER
   ZX_NO_LED
+  ZX_PANEL
+  FRENS_LCD_AUTO=1
   # GPIO 29, where a Pico measures VSYS, is D- of the PIO-USB port: reading it
   # disconnects the USB, and Pico-PIO-USB then waits forever for a packet's end
   ZX_NO_VSYS
@@ -1080,14 +1082,21 @@ foreach(mode 50Hz 60Hz)
     ${CMAKE_SOURCE_DIR}/src/ZxPadMap.cpp
     ${CMAKE_SOURCE_DIR}/src/ZxSpectrumPadJoystick.cpp
     ${CMAKE_SOURCE_DIR}/src/pio_usb_frame.c
+    # One program for DVI and for an SPI ILI9341, which is looked for at the start
+    ${CMAKE_SOURCE_DIR}/src/ZxPanelRenderLoop.cpp
+    ${CMAKE_SOURCE_DIR}/src/panel/lcd_auto/lcd_auto.c
+    ${CMAKE_SOURCE_DIR}/src/panel/ili9341/ili9341.c
+    ${CMAKE_SOURCE_DIR}/src/panel/ili9341/ili9341_tick.c
   )
   target_link_libraries(${target}
     ${zxspectrum_common_libs}
     ${zxspectrum_hdmi_libs}
     tinyusb_pico_pio_usb
+    hardware_spi hardware_dma hardware_pwm hardware_pio
   )
+  pico_generate_pio_header(${target} ${CMAKE_SOURCE_DIR}/src/panel/lcd_auto/lcd_auto_i2s.pio)
   if (mode STREQUAL "50Hz")
-    target_compile_definitions(${target} PRIVATE ${picoZXSpectrum_defines} ${zxspectrum_hdmi_720x576x50Hz_defines})
+    target_compile_definitions(${target} PRIVATE ${picoZXSpectrum_defines} ZX_PANEL_FRAME_US=20000 ${zxspectrum_hdmi_720x576x50Hz_defines})
   else()
     target_compile_definitions(${target} PRIVATE ${picoZXSpectrum_defines} ${zxspectrum_hdmi_640x480x60Hz_defines})
   endif()

@@ -19,7 +19,9 @@ These programs were written for boards with HSTX video, and have no official bui
     ./apply.sh pico-neogeo work
     cd work/pico-neogeo && ./bld.sh -2 -b -c 7
 
-`apply.sh` clones the project at the commit in `commits.txt`, applies its patch, and those of `../patches` to its pico_shared and pico_lib. All 17 patches were applied and 16 programs built on 24 December 2026; ColecoJam was built a few days before and has its own way of building (see its readme).
+`apply.sh` clones the project at the commit in `commits.txt`, applies its patch, and those of `../patches` to its pico_shared and pico_lib. ColecoJam is built with its own `pizero-build-forbootloader.sh`.
+
+Other programs have an official build for this board; what is here for them is the choice between HDMI and an ILI9341 ([docs/SCREEN.md](../docs/SCREEN.md)): `pico-infonesPlus`, `pico-smsplus`, `pico-peanutGB`, `pico-pcePlus`, `pico-pacPlus`, `pico-c64`, `pico-994A`, `pico-1943`, `pico-galagino`, `pico-phoenix`, `pico-mooncresta`, `pico-dragonslair`, and `pico-bootLoader` itself (`./bld.sh -2 -c 7`, without `-b`). Most of their patch files are empty: the change is all in pico_shared and pico_lib.
 
 **Overclock:** nearly all of them run at 504 MHz and 1.70 V. At your own risk.
 

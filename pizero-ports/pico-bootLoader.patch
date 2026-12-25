@@ -1,0 +1,269 @@
+diff --git a/main.cpp b/main.cpp
+index 949535e..ec4e7e5 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -50,6 +50,10 @@
+ #include "hardware/flash.h"
+ 
+ #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
+ #include "usb_msc.h"         // C++ linkage (namespace Frens); FRENS_USB_MSC gates it
+ #include "RomLister.h"
+ #include "menu.h"
+@@ -212,7 +216,7 @@ struct Uf2File {
+ };
+ 
+ char  g_emuDir[80];                   // "<BASEDIR>/<HW_CONFIG>"
+-Uf2File g_uf2[64];                    // every readable .uf2 in g_emuDir
++Uf2File g_uf2[100];                   // every readable .uf2 in g_emuDir
+ int   g_uf2_count = 0;
+ static char g_attract_pool[ATTRACT_POOL_BYTES]; // the attract features of g_uf2[], one after another
+ static unsigned g_attract_used = 0;
+@@ -804,6 +808,103 @@ bool anyKeyDown()
+     }
+ }
+ 
++#if FRENS_LCD_AUTO
++// --- Touch calibration --------------------------------------------------------
++//
++// The touch screen of an ILI9341 module has to learn where its corners are. It is asked for at
++// the first touch, and again when a finger stays on the glass for five seconds. The result goes
++// to /touch.txt, which every program reads.
++void idleFor(int ms);
++static void drawCross(int cx, int cy, bool ready)
++{
++    uint16_t *fb = getActiveFramebuffer();
++    if (!fb) return;
++    const uint16_t c = ready ? ERRPX_RED : 0x0888;
++    for (int i = -12; i <= 12; i++) {
++        fb[cy * 320 + cx + i] = c;
++        fb[(cy + i) * 320 + cx] = c;
++    }
++}
++
++static void calibrateTouch()
++{
++    static const int16_t TX[3] = {24, 295, 24}, TY[3] = {24, 24, 215};
++    int32_t u[3], v[3];
++    LOG("Touch calibration");
++    for (int k = 0; k < 3; k++) {
++        ClearScreen(COL_BG);
++        centerText(12, "TOUCH SCREEN", COL_FG, COL_BG);
++        centerText(14, "Press the middle of the red cross", COL_FG, COL_BG);
++        centerText(16, k == 0 ? "1 of 3" : k == 1 ? "2 of 3" : "3 of 3", COL_FG, COL_BG);
++        DrawScreen(-1);
++        int a, b, n = 0, up = 0, idle = 0;
++        int32_t su = 0, sv = 0;
++        while (n < 24) {
++            Frens::PaceFrames60fps(false, true);
++            tuh_task();
++            const bool down = lcd_auto_touch_raw(&a, &b);
++            if (!down && up < 20) up++;          // the finger of the point before has to go first
++            if (!down && ++idle > 60 * 15) {
++                LOG("Touch calibration: given up");
++                return;
++            }
++            drawCross(TX[k], TY[k], up >= 20);
++            if (up < 20) continue;
++            if (!down) { n = 0; su = sv = 0; }
++            else if (++n > 8) { su += a; sv += b; idle = 0; }   // not the first, light ones
++        }
++        u[k] = su / 16;
++        v[k] = sv / 16;
++        LOG("  point %d: %ld %ld", k, (long)u[k], (long)v[k]);
++    }
++    const double U1 = u[1] - u[0], V1 = v[1] - v[0], U2 = u[2] - u[0], V2 = v[2] - v[0];
++    const double den = U1 * V2 - U2 * V1;
++    if (den > -400000.0 && den < 400000.0) {
++        showMessage("Those points do not fit.", "Touch the screen to try again.", nullptr);
++        idleFor(2500);
++        return;
++    }
++    // where the crosses are on a screen that is not turned
++    const bool t = lcd_auto_turned();
++    const double x0 = t ? 319 - TX[0] : TX[0], y0 = t ? 239 - TY[0] : TY[0];
++    const double w = (TX[1] - TX[0]) * (t ? -65536.0 : 65536.0), h = (TY[2] - TY[0]) * (t ? -65536.0 : 65536.0);
++    int32_t c[6];
++    c[0] = (int32_t)(w * V2 / den);
++    c[1] = (int32_t)(-w * U2 / den);
++    c[2] = (int32_t)(x0 * 65536.0) - c[0] * u[0] - c[1] * v[0];
++    c[3] = (int32_t)(-h * V1 / den);
++    c[4] = (int32_t)(h * U1 / den);
++    c[5] = (int32_t)(y0 * 65536.0) - c[3] * u[0] - c[4] * v[0];
++    lcd_auto_touch_calibrate(c);
++    static FIL f;
++    bool ok = f_open(&f, "/touch.txt", FA_WRITE | FA_CREATE_ALWAYS) == FR_OK;
++    if (ok) {
++        char line[90];
++        UINT done;
++        const int n = snprintf(line, sizeof(line), "%ld %ld %ld %ld %ld %ld\n", (long)c[0], (long)c[1], (long)c[2],
++                               (long)c[3], (long)c[4], (long)c[5]);
++        ok = f_write(&f, line, n, &done) == FR_OK && (int)done == n;
++        ok = f_close(&f) == FR_OK && ok;
++    }
++    showMessage(ok ? "Touch screen ready." : "Could not write /touch.txt", nullptr, nullptr);
++    idleFor(1200);
++}
++
++static void watchTouch()
++{
++    static int held = 0;
++    static bool busy = false;
++    int a, b;
++    if (busy || !Frens::lcdOutput()) return;
++    held = lcd_auto_touch_raw(&a, &b) ? held + 1 : 0;
++    if (held < (lcd_auto_touch_calibrated() ? 300 : 20)) return;
++    busy = true;
++    calibrateTouch();
++    busy = false;
++    held = 0;
++}
++#endif
++
+ // One frame's worth of input, merged from every source the board has, in
+ // io::GamePadState::Button bits. Paces to 60 fps, pumps USB, blinks the
+ // onboard LED, and hot-plug-probes the Wii pad -- i.e. this is the whole
+@@ -825,6 +926,9 @@ uint32_t readPads(bool pace = true)
+     using Btn = io::GamePadState::Button;
+ 
+     if (pace) Frens::PaceFrames60fps(false, true);
++#if FRENS_LCD_AUTO
++    if (pace) watchTouch();   // not in USB drive mode: the card is the PC's then
++#endif
+ #if NES_PIN_CLK != -1
+     nespad_read_start();
+ #endif
+@@ -1058,6 +1162,9 @@ void drawHelpScreen(bool graphical_mode, const char *index_file, bool cfg_save_f
+ // idempotent and safe, exactly as the picker's own text mode already does.
+ void showHelpScreen(bool graphical_mode, const char *index_file, bool cfg_save_failed)
+ {
++#if FRENS_LCD_AUTO
++    const LcdTouchScope touchAsMenu(LCD_TOUCH_MENU);
++#endif
+     using Btn = io::GamePadState::Button;
+ 
+     drawHelpScreen(graphical_mode, index_file, cfg_save_failed);
+@@ -1583,6 +1690,11 @@ void drawAboutScreen(const SysInfo *si)
+     putText(SYS_BOARD_COL, row++, line, COL_FG, COL_BG);
+ 
+     putText(SYS_LABEL_COL, row, "Video", COL_FG, COL_BG);
++    #if defined(FRENS_LCD_AUTO) && FRENS_LCD_AUTO
++    if (Frens::lcdOutput())
++        putText(SYS_BOARD_COL, row, "ILI9341", COL_FG, COL_BG);
++    else
++#endif
+     putText(SYS_BOARD_COL, row, FRENS_LCD ? "LCD" : HSTX ? "HSTX" : "PicoDVI", COL_FG, COL_BG);
+ 
+     drawSysInfo(si, ABOUT_SYSTEM_ROW);
+@@ -1762,6 +1874,9 @@ static void setDisplayMode(sd_boot_ini_t *ini, bool dvi, bool *cfg_save_failed)
+ OptionsResult showOptionsScreen(sd_boot_ini_t *ini, bool *cfg_save_failed,
+                                 bool graphical_mode)
+ {
++#if FRENS_LCD_AUTO
++    const LcdTouchScope touchAsMenu(LCD_TOUCH_MENU);
++#endif
+     using Btn = io::GamePadState::Button;
+ 
+     OptionId ids[OPT_MAX_ENTRIES];
+@@ -2134,6 +2249,9 @@ void drawUf2ErrorScreen(const char *filename, const uf2_diag_t *d, bool isAux)
+ // showHelpScreen(): pure charcell, so redrawing every frame is idempotent.
+ void showUf2ErrorScreen(const char *filename, const uf2_diag_t *d, bool isAux)
+ {
++#if FRENS_LCD_AUTO
++    const LcdTouchScope touchAsMenu(LCD_TOUCH_MENU);
++#endif
+     using Btn = io::GamePadState::Button;
+ 
+     drawUf2ErrorScreen(filename, d, isAux);
+@@ -2427,6 +2545,23 @@ void scanUf2Dir()
+         LOG("No valid image currently in flash.");
+     }
+ 
++    // The same program twice (an older build under another name): the newer file counts.
++    for (int i = 0; i < g_uf2_count; i++) {
++        for (int j = i + 1; j < g_uf2_count; ) {
++            if (strcasecmp(g_uf2[i].prog_name, g_uf2[j].prog_name) != 0) { j++; continue; }
++            static FILINFO a, b;
++            char pa[ROMLISTER_MAXPATH + 90], pb[ROMLISTER_MAXPATH + 90];
++            snprintf(pa, sizeof(pa), "%s/%s", g_emuDir, g_uf2[i].filename);
++            snprintf(pb, sizeof(pb), "%s/%s", g_emuDir, g_uf2[j].filename);
++            const bool newer = f_stat(pa, &a) == FR_OK && f_stat(pb, &b) == FR_OK &&
++                               ((uint32_t)b.fdate << 16 | b.ftime) > ((uint32_t)a.fdate << 16 | a.ftime);
++            LOG("%s is there twice: %s and %s; using %s", g_uf2[i].prog_name, g_uf2[i].filename,
++                g_uf2[j].filename, newer ? g_uf2[j].filename : g_uf2[i].filename);
++            if (newer) g_uf2[i] = g_uf2[j];
++            g_uf2[j] = g_uf2[--g_uf2_count];
++        }
++    }
++
+     // If the in-flash image corresponds to a file on the card, CRC32-compare
+     // the two to detect "user dropped a new build on the card". If the bytes
+     // differ, set g_flash_drift so the picker reflashes on launch. Keyed on
+@@ -3106,7 +3241,15 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
+         line3 = "WAD + emulator...";
+     }
+ 
+-#if HSTX
++#if HSTX || (defined(FRENS_LCD_AUTO) && FRENS_LCD_AUTO)
++#if !HSTX
++    // An ILI9341 instead of HDMI (pico_shared/drivers/lcd_auto): like HSTX, core1 sends the
++    // picture from SRAM and keeps running while the flash is written.
++    const bool screenStays = Frens::lcdOutput();
++#else
++    const bool screenStays = true;
++#endif
++    if (screenStays) {
+     // HSTX path: hardware-accelerated TMDS encoding gives microsecond IRQs
+     // on core1, so it keeps running cleanly through every flash erase/write
+     // window. The live progress bar updates in real time and the audit in
+@@ -3121,7 +3264,10 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
+     progress_bar_draw(0, 100, PB_COL_FILL, PB_COL_EMPTY, PB_COL_BORDER);
+ 
+     LOG("Pre-flight OK. core1 left running; beginning flash sequence.");
+-#else
++    } else
++#endif
++#if !HSTX
++    {
+     // picoDVI path: software TMDS encoding on core1 (PIO encoder) is too
+     // timing-sensitive to survive multi-second flash ops -- the DVI
+     // receiver drops sync inside the first sector erase even with a full
+@@ -3141,6 +3287,7 @@ void flashAndLaunch(int idx, bool flashEmu, bool flashAux, const uf2_fingerprint
+ 
+     LOG("Pre-flight OK. picoDVI: stopping core1 before flash sequence.");
+     multicore_reset_core1();
++    }
+ #endif
+ 
+     // Aux blob first (small, and we want it in place before the emulator
+@@ -4063,6 +4210,27 @@ int main()
+         int      &cursor  = (level == LVL_CATEGORIES) ? cat_sel : sel;
+         int      &scroll  = (level == LVL_CATEGORIES) ? cat_top : top;
+ 
++#if FRENS_LCD_AUTO
++        // A tap on a line of the list chooses it, a tap on the chosen one starts it.
++        const bool aList = !(graphical_mode && buffers_ready);
++        lcd_touch_mode(aList ? LCD_TOUCH_LIST : LCD_TOUCH_MENU);
++        if (aList && Frens::lcdOutput()) {
++            static bool was = false;
++            int x, y;
++            const bool now = lcd_auto_touch(&x, &y);
++            const int line = y / 8 - STARTROW;
++            if (now && !was && y >= 24 && line >= 0 && line < visible && scroll + line < count) {
++                if (scroll + line == cursor) pushed |= Btn::A;
++                else {
++                    cursor = scroll + line;
++                    pos_dirty = true; pos_settle = POS_SETTLE_FRAMES;
++                }
++                idle_frames = 0;
++            }
++            was = now;
++        }
++#endif
++
+         if (graphical_mode && buffers_ready) {
+             if (slide_dir == 0) {
+                 // Idle: a fresh LEFT/RIGHT picks the neighbour.

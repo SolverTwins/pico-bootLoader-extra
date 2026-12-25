@@ -3,6 +3,9 @@
 #include "pico/stdlib.h"
 #include "tusb.h"
 #include "hid_host_joy.h"
+#ifdef ZX_PANEL
+#include "ZxPanelRenderLoop.h"
+#endif
 
 // NES or SNES pads wired to GPIO, on the pins of pico_shared's HW_CONFIG 7
 #ifdef PAD_WIRED_CLK
@@ -172,5 +175,8 @@ void ZxSpectrumPadJoystick::poll() {
   const uint32_t n = tuh_hid_get_simple_joysticks(j, 2);
   for (uint32_t i = 0; i < 2; ++i) _pads[i] = i < n ? usbPad(i, j[i]) : 0;
   pollWired();
+#ifdef ZX_PANEL
+  _pads[0] |= ZxPanelPad();
+#endif
   _map->pads(_pads[0] | _wired[0], _pads[1] | _wired[1]);
 }

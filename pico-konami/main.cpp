@@ -37,6 +37,9 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#if FRENS_LCD_AUTO
+#include "drivers/lcd_auto/lcd_touch.h"
+#endif
 #include "display_sync.h"
 // pico-bootLoader attract mode may start this application when there are arcade sets; Galagino picks the game
 // (bootloader builds only, see pico_shared/attract.h).
@@ -1491,6 +1494,9 @@ static void processPerFrame()
     nespad_read_start();
     uint32_t count = Frens::Video::frameCount();
     Frens::blinkLed((count >> 5) & 1);
+#if FRENS_LCD_AUTO
+    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
+#endif
     nespad_read_finish();
 
     tuh_task();

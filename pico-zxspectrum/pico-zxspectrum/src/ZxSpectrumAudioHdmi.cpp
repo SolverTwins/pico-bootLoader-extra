@@ -33,6 +33,9 @@ bool __not_in_flash_func(hdmi_audio_ready)()
 #include "ZxSpectrumAudio16BitStereo.h"
 
 #include "dvi.h"
+#ifdef ZX_PANEL
+#include "ZxPanelRenderLoop.h"
+#endif
 
 extern struct dvi_inst dvi0;
 extern bool dvi_running;
@@ -74,6 +77,14 @@ uint32_t hdmi_audio_freq() {
 
 void __not_in_flash_func(hdmi_audio_handler)(uint32_t vA, uint32_t vB, uint32_t vC, int32_t s, uint32_t buzzer, bool mute)
 {
+#ifdef ZX_PANEL
+  if (ZxPanelActive()) {
+    uint32_t ll, rr;
+    audio_handler_16bit_helper(vA, vB, vC, s, buzzer, mute, ll, rr);
+    ZxPanelAudioPut(ll, rr);
+    return;
+  }
+#endif
   if (dvi_running) {
     uint32_t ll, rr;
     audio_handler_16bit_helper(vA, vB, vC, s, buzzer, mute, ll, rr);
@@ -86,6 +97,9 @@ void __not_in_flash_func(hdmi_audio_handler)(uint32_t vA, uint32_t vB, uint32_t 
 
 bool __not_in_flash_func(hdmi_audio_ready)()
 {
+#ifdef ZX_PANEL
+  if (ZxPanelActive()) return ZxPanelAudioReady();
+#endif
   return !dvi_running || get_write_size(&dvi0.audio_ring, true) > 0;
 }
 

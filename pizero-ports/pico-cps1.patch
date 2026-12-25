@@ -40,18 +40,22 @@ index a240baa..78e5a2a 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
 diff --git a/main.cpp b/main.cpp
-index 8476c7e..5530c93 100644
+index 8476c7e..21e62c0 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,11 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
 +#include "picodvi_shim.h"
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h); not on a board without PSRAM, where the loader also leaves it out of
  // its menu.
-@@ -63,15 +64,23 @@
+@@ -63,15 +68,23 @@
  #include "cps1.h"
  #include "cps_input.h"
  
@@ -76,7 +80,33 @@ index 8476c7e..5530c93 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -2860,6 +2869,9 @@ int main()
+@@ -2219,6 +2232,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+                 for (int i = 0; i < n; i++)
+                     memcpy(fbLine(y + i), bandBuf + i * CPS_W, CPS_W * sizeof(uint16_t));
+ #else
++#if FRENS_LCD_AUTO
++                if (uint16_t *const bandBuf = lcd_auto_band())
++                {
++                cps_render_rows(bandBuf, CPS_W, y, y + n);
++                for (int i = 0; i < n; i++)
++                    memcpy(fbLine(y + i), bandBuf + i * CPS_W, CPS_W * sizeof(uint16_t));
++                }
++                else
++#endif
+                 cps_render_rows(fbLine(y), CPS_W, y, y + n);
+ #endif
+             }
+@@ -2636,6 +2658,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -2860,6 +2885,9 @@ int main()
      dummyRom[0] = 0;
      clearRestartMark();
      sdOk = Frens::initAll(dummyRom, CPS_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);

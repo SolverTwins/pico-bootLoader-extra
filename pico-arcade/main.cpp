@@ -24,6 +24,10 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#if FRENS_LCD_AUTO
+#include "drivers/lcd_auto/lcd_auto.h"
+#include "drivers/lcd_auto/lcd_touch.h"
+#endif
 #include "pico/rand.h"
 // pico-bootLoader attract mode may start this application with a random one of these sets
 // (bootloader builds only, see pico_shared/attract.h).
@@ -1177,6 +1181,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
             for (int i = 0; i < rows; i++)
                 memcpy(fbLine(y + i), bandBuf + i * fbWidth, fbWidth * sizeof(uint16_t));
 #else
+#if FRENS_LCD_AUTO
+            if (uint16_t *const bandBuf = lcd_auto_band())
+            {
+            mm_render_rows(bandBuf, fbWidth, y, y + rows);
+            for (int i = 0; i < rows; i++)
+                memcpy(fbLine(y + i), bandBuf + i * fbWidth, fbWidth * sizeof(uint16_t));
+            }
+            else
+#endif
             mm_render_rows(fbLine(y), fbWidth, y, y + rows);
 #endif
             if (y == 0)
@@ -1393,6 +1406,9 @@ static void processPerFrame()
 
     nespad_read_start();
     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
+#if FRENS_LCD_AUTO
+    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
+#endif
     nespad_read_finish();
 
     tuh_task();

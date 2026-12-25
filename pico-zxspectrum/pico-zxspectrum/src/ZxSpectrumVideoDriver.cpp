@@ -2,7 +2,12 @@
 // Copyright (c) 2026 fruit-bat
 #include "ZxSpectrumVideoDriver.h"
 
-#if defined(PICO_ST7789_LCD)
+#if defined(ZX_PANEL)
+#include "ZxPanelRenderLoop.h"
+#define ZxSt7789LcdRenderLoopInit ZxPanelRenderLoopInit
+#define ZxSt7789LcdRenderLoop ZxPanelRenderLoop
+#define ZxSt7789LcdRenderAudioDefault ZxPanelAudioDefault
+#elif defined(PICO_ST7789_LCD)
 #include "ZxSt7789LcdRenderLoop.h"
 #ifndef DEFAULT_VIDEO_DRIVER
 #define DEFAULT_VIDEO_DRIVER zx_spectrum_video_driver_lcd_index

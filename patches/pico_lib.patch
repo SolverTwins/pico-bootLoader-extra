@@ -1,5 +1,34 @@
+diff --git a/dvi/dma.cpp b/dvi/dma.cpp
+index cf45a83..85aab97 100644
+--- a/dvi/dma.cpp
++++ b/dvi/dma.cpp
+@@ -45,8 +45,10 @@ namespace dvi
+         };
+     }
+ 
+-    DMA::DMA(const Timing &timing, PIO pio)
++    DMA::DMA(const Timing &timing, PIO pio, bool noOutput)
+     {
++        if (noOutput)
++            return;
+         for (int i = 0; i < N_TMDS_LANES; ++i)
+         {
+             auto sm = i;
+diff --git a/dvi/dma.h b/dvi/dma.h
+index 33b3000..c47deaa 100644
+--- a/dvi/dma.h
++++ b/dvi/dma.h
+@@ -19,7 +19,7 @@ namespace dvi
+     class DMA
+     {
+     public:
+-        DMA(const Timing &timing, PIO pio);
++        DMA(const Timing &timing, PIO pio, bool noOutput = false);
+ 
+         void start();
+         void stop();
 diff --git a/dvi/dvi.cpp b/dvi/dvi.cpp
-index 61d9a24..280ba3a 100644
+index 61d9a24..fd8b65e 100644
 --- a/dvi/dvi.cpp
 +++ b/dvi/dvi.cpp
 @@ -10,8 +10,27 @@
@@ -30,7 +59,33 @@ index 61d9a24..280ba3a 100644
  #include <hardware/structs/padsbank0.h>
  #include <stdio.h>
  #include <assert.h>
-@@ -135,6 +154,8 @@ namespace dvi
+@@ -25,10 +44,13 @@ namespace dvi
+         DVI *dmaIRQInst_{};
+     }
+ 
+-    DVI::DVI(PIO pio, const Config *cfg, const Timing *timing)
+-        : pio_(pio), config_(cfg), timing_(timing),
+-          dma_(*timing, pio)
++    DVI::DVI(PIO pio, const Config *cfg, const Timing *timing, bool noOutput, bool noLines)
++        : pio_(pio), noOutput_(noOutput), noLines_(noLines), config_(cfg), timing_(timing),
++          dma_(*timing, pio, noOutput)
+     {
++        if (noOutput)
++            return;
++
+         assert(pio_);
+         assert(config_);
+         assert(timing_);
+@@ -108,6 +130,8 @@ namespace dvi
+     void
+     DVI::enableDataIsland()
+     {
++        if (noOutput_)
++            return;
+         enableDataIsland_ = true;
+         dma_.setupInternalDataPacketStream();
+     }
+@@ -135,6 +159,8 @@ namespace dvi
          if (auto p = releaseTMDSBuffer_[1])
          {
              freeTMDSQueue_.enque(std::move(p));
@@ -39,7 +94,7 @@ index 61d9a24..280ba3a 100644
          }
          releaseTMDSBuffer_[1] = releaseTMDSBuffer_[0];
          releaseTMDSBuffer_[0] = nullptr;
-@@ -175,6 +196,8 @@ namespace dvi
+@@ -175,6 +201,8 @@ namespace dvi
                  {
                      // Never handed to the DMA, so it can go straight back.
                      freeTMDSQueue_.enque(validTMDSQueue_.deque().buffer);
@@ -48,7 +103,7 @@ index 61d9a24..280ba3a 100644
                  }
              }
              else
-@@ -187,6 +210,7 @@ namespace dvi
+@@ -187,6 +215,7 @@ namespace dvi
                          if (next.first == lineCounter_)
                          {
                              curLast_ = next.first + next.count - 1;
@@ -56,7 +111,7 @@ index 61d9a24..280ba3a 100644
                              curTMDSBuffer_ = validTMDSQueue_.deque().buffer;
                          }
                      }
-@@ -197,15 +221,20 @@ namespace dvi
+@@ -197,15 +226,20 @@ namespace dvi
                      ++missedLines_;
                  }
  
@@ -82,7 +137,7 @@ index 61d9a24..280ba3a 100644
                  }
              }
          }
-@@ -218,7 +247,7 @@ namespace dvi
+@@ -218,7 +252,7 @@ namespace dvi
  
          if (prevState != lineState_ && lineState_ == LineState::SYNC)
          {
@@ -91,7 +146,15 @@ index 61d9a24..280ba3a 100644
          }
      }
  
-@@ -368,6 +397,16 @@ namespace dvi
+@@ -305,6 +339,7 @@ namespace dvi
+                 freeTMDSQueue_.enque(&v);
+             }
+         }
++        if (!noLines_)
+         {
+             // alignment が4なのを期待する…
+             for (auto &v : lineBuffers_)
+@@ -368,6 +403,16 @@ namespace dvi
              gpio_set_outover(gpio, invert ? GPIO_OVERRIDE_INVERT : GPIO_OVERRIDE_NORMAL);
          };
  
@@ -108,7 +171,7 @@ index 61d9a24..280ba3a 100644
          auto prgOfs = pio_add_program(pio_, &dvi_serialiser_program);
          for (int i = 0; i < N_TMDS_LANES; ++i)
          {
-@@ -375,7 +414,7 @@ namespace dvi
+@@ -375,7 +420,7 @@ namespace dvi
              pio_sm_claim(pio_, sm);
  
              auto pin = config_->pinTMDS[i];
@@ -117,7 +180,7 @@ index 61d9a24..280ba3a 100644
  
              configurePad(pin, config_->invert);
              configurePad(pin + 1, config_->invert);
-@@ -389,6 +428,7 @@ namespace dvi
+@@ -389,6 +434,7 @@ namespace dvi
              auto cfg = pwm_get_default_config();
              pwm_config_set_output_polarity(&cfg, true, false);
              pwm_config_set_wrap(&cfg, 9);
@@ -125,7 +188,7 @@ index 61d9a24..280ba3a 100644
              pwm_init(slice, &cfg, false);
              pwm_set_both_levels(slice, 5, 5);
  
-@@ -409,6 +449,8 @@ namespace dvi
+@@ -409,6 +455,8 @@ namespace dvi
          {
              int sm = i;
              mask |= 1u << (sm + PIO_CTRL_SM_ENABLE_LSB);
@@ -135,10 +198,24 @@ index 61d9a24..280ba3a 100644
          if (enable)
          {
 diff --git a/dvi/dvi.h b/dvi/dvi.h
-index b357a5b..cc208c2 100644
+index b357a5b..d3ab3c4 100644
 --- a/dvi/dvi.h
 +++ b/dvi/dvi.h
-@@ -43,6 +43,13 @@ namespace dvi
+@@ -25,7 +25,12 @@ namespace dvi
+         using AudioSample = std::array<int16_t, 2>;
+ 
+     public:
+-        DVI(PIO pio, const Config *cfg, const Timing *timing);
++        // noLines: the application only shows a framebuffer and never asks for a line
++        // buffer (getLineBuffer()), so none is allocated: 6.4 KB.
++        // noOutput: another display shows the picture. Nothing is claimed or sent: only
++        // the audio ring and the frame counter, which that display's driver works, remain.
++        DVI(PIO pio, const Config *cfg, const Timing *timing, bool noOutput = false, bool noLines = false);
++        void tickFrame() { frameCounter_ = frameCounter_ + 1; }
+         void registerIRQThisCore();
+         void unregisterIRQThisCore();
+ 
+@@ -43,6 +48,13 @@ namespace dvi
          // One row of `width` pixels (a multiple of 4), pixel doubled and centred
          // between black borders, shown on the `count` output lines from `first`.
          void __not_in_flash_func(convertScanBuffer12bppRows)(int first, int count, const uint16_t *src, int width);
@@ -152,16 +229,18 @@ index b357a5b..cc208c2 100644
          uint32_t getFrameCounter() const
          {
              return frameCounter_;
-@@ -78,6 +85,8 @@ namespace dvi
+@@ -78,6 +90,10 @@ namespace dvi
  
      private:
          PIO pio_;
++        bool noOutput_ = false;
++        bool noLines_ = false;
 +        uint32_t bitClkDiv_ = 1; // clk_sys / TMDS bit rate (see initSerialiser)
 +        int freeBufferIRQ_ = -1;  // see setFreeBufferIRQ()
          const Config *config_{};
          const Timing *timing_{};
          BlankSettings blankSettings_;
-@@ -90,7 +99,9 @@ namespace dvi
+@@ -90,7 +106,9 @@ namespace dvi
  
          DMA dma_;
  
@@ -172,7 +251,7 @@ index b357a5b..cc208c2 100644
  
          template <class T>
          struct ResultBuffer
-@@ -161,6 +172,7 @@ namespace dvi
+@@ -161,6 +179,7 @@ namespace dvi
          util::Queue<TMDSBuffer *> freeTMDSQueue_{N_BUFFERS};
          TMDSBuffer *curTMDSBuffer_{};
          int curLast_ = 0; // the last output line of curTMDSBuffer_

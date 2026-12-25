@@ -23,6 +23,10 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#if FRENS_LCD_AUTO
+#include "drivers/lcd_auto/lcd_auto.h"
+#include "drivers/lcd_auto/lcd_touch.h"
+#endif
 // pico-bootLoader attract mode may start this application with a random game from here
 FRENS_ATTRACT_DIRS("/roms/" HC_FOLDER);
 #include "FrensFonts.h"
@@ -237,7 +241,28 @@ static void savePath(char *buf, size_t n, const char *game, const char *ext)
 }
 
 static uint16_t hostRgb(uint8_t r, uint8_t g, uint8_t b) { return rgb(r, g, b); }
+#if FRENS_LCD_AUTO
+// With a panel, which reads the framebuffer at any moment, a line is made beside it and copied
+// whole when the next one starts; not over the keyboard on the screen.
+static int bandLine = -1, bandEnd = 1 << 20;
+static void bandFlush()
+{
+    if (bandLine >= 0 && bandLine < bandEnd)
+        memcpy(fbLine(bandLine), lcd_auto_band(), fbWidth * sizeof(uint16_t));
+}
+static uint16_t *hostLine(int y)
+{
+    uint16_t *band = lcd_auto_band();
+    if (!band || fbWidth > 384)
+        return fbLine(y);
+    bandFlush();
+    memcpy(band, fbLine(y), fbWidth * sizeof(uint16_t));
+    bandLine = y;
+    return band;
+}
+#else
 static uint16_t *hostLine(int y) { return fbLine(y); }
+#endif
 static const hc_host_t hcHost = {psramAlloc, psramFree, loadFile, hostRgb, hostLine};
 
 // ---------------------------------------------------------------------------
@@ -802,8 +827,63 @@ static int oskRows()
     return n;
 }
 
+// Where the keys are. For a finger (a calibrated touch screen) they are as big as fits.
+static bool oskTouch()
+{
+#if FRENS_LCD_AUTO
+    return Frens::lcdOutput() && lcd_auto_touch_calibrated();
+#else
+    return false;
+#endif
+}
+static int oskHigh() { return oskTouch() ? (fbHeight * 5 / 8) / oskRows() : 11; }
+static int oskTop() { return fbHeight - oskRows() * oskHigh() - 4; }
+static int oskLeft(int r, int *extra)
+{
+    const uint8_t *p = oskLine(r);
+    const int n = oskCount(r);
+    int w = 0;
+    for (int i = 0; i < n; i++)
+        w += (int)strlen(hc_keylist[p[i]].name) * 8 + 6;
+    *extra = oskTouch() ? (fbWidth - 6 - w) / n : 0;
+    if (*extra < 0)
+        *extra = 0;
+    return (fbWidth - w - *extra * n) / 2 + 1;
+}
+
 static void oskInput(uint32_t p)
 {
+#if FRENS_LCD_AUTO
+    // a finger on a key is that key chosen and A held on it
+    static bool finger = false;
+    int tx, ty;
+    const bool touch = Frens::lcdOutput() && lcd_auto_touch_fb(&tx, &ty) && ty >= oskTop();
+    if (touch && !finger)
+    {
+        const int r = (ty - oskTop()) / oskHigh();
+        if (r < oskRows())
+        {
+            int extra, x = oskLeft(r, &extra);
+            const uint8_t *k = oskLine(r);
+            for (int i = 0; i < oskCount(r); i++)
+            {
+                const int wide = (int)strlen(hc_keylist[k[i]].name) * 8 + 6 + extra;
+                if (tx >= x && tx < x + wide)
+                {
+                    oskRow = r;
+                    oskCol = i;
+                    finger = true;
+                    oskPrev &= ~(uint32_t)Btn::A;
+                }
+                x += wide;
+            }
+        }
+    }
+    else if (!touch)
+        finger = false;
+    if (finger)
+        p |= Btn::A;
+#endif
     uint32_t push = p & ~oskPrev;
     const uint32_t dirs = Btn::UP | Btn::DOWN | Btn::LEFT | Btn::RIGHT;
     if (p & dirs && p == oskPrev)
@@ -845,8 +925,23 @@ static void oskInput(uint32_t p)
 
 static void oskDraw()
 {
+#if FRENS_LCD_AUTO
+    if (lcd_auto_band())
+    { // nothing draws over it there: only when it changes
+        static uint32_t last, when;
+        const uint32_t now = oskRow | oskCol << 8 | oskShift << 16 | (uint32_t)fbHeight << 17, t = Frens::Video::frameCount();
+        const bool same = now == last && t - when < 30;
+        last = now;
+        if (same)
+        {
+            when = t;
+            return;
+        }
+        when = t;
+    }
+#endif
     const uint16_t fg = rgb(230, 230, 230), bg = rgb(24, 24, 48), key = rgb(60, 60, 100), on = rgb(255, 200, 0), black = 0;
-    const int rows = oskRows(), rh = 11, top = fbHeight - rows * rh - 4;
+    const int rows = oskRows(), rh = oskHigh(), top = oskTop(), text = (rh - 9) / 2;
     for (int y = top - 2; y < fbHeight; y++)
     {
         uint16_t *d = fbLine(y);
@@ -857,14 +952,11 @@ static void oskDraw()
     {
         const uint8_t *p = oskLine(r);
         const int n = oskCount(r);
-        int w = 0;
-        for (int i = 0; i < n; i++)
-            w += (int)strlen(hc_keylist[p[i]].name) * 8 + 6;
-        int x = (fbWidth - w) / 2 + 1;
+        int extra, x = oskLeft(r, &extra);
         for (int i = 0; i < n; i++)
         {
             const char *s = hc_keylist[p[i]].name;
-            const int l = strlen(s), wide = l * 8 + 4;
+            const int l = strlen(s), wide = l * 8 + 4 + extra;
             const bool sel = r == oskRow && i == oskCol, lit = sel || (oskShift && p[i] == hc_osk_shift);
             const uint16_t b = lit ? on : key, f = lit ? black : fg;
             for (int yy = 0; yy < rh - 1; yy++)
@@ -872,13 +964,13 @@ static void oskDraw()
                 uint16_t *d = fbLine(top + r * rh + yy) + x;
                 for (int q = 0; q < wide; q++)
                     d[q] = b;
-                if (yy >= 1 && yy < 9)
+                if (yy >= text && yy < text + 8)
                     for (int c = 0; c < l; c++)
                     {
-                        char slice = getcharslicefrom8x8font(s[c], yy - 1);
+                        char slice = getcharslicefrom8x8font(s[c], yy - text);
                         for (int bit = 0; bit < 8; bit++, slice >>= 1)
                             if (slice & 1)
-                                d[2 + c * 8 + bit] = f;
+                                d[2 + extra / 2 + c * 8 + bit] = f;
                     }
             }
             x += wide + 2;
@@ -948,6 +1040,9 @@ static bool play()
         Frens::pollHeadPhoneJack();
         nespad_read_start();
         Frens::blinkLed(hc_disk_led() ? 1 : 0);
+#if FRENS_LCD_AUTO
+        lcd_touch_mode(osk ? LCD_TOUCH_KEYS : LCD_TOUCH_GAME);
+#endif
         nespad_read_finish();
         tuh_task();
 #if WII_PIN_SDA >= 0 and WII_PIN_SCL >= 0
@@ -1012,7 +1107,14 @@ static bool play()
         int w, h;
         hc_canvas(&w, &h);
         setCanvas(w, h);
+#if FRENS_LCD_AUTO
+        bandEnd = osk ? oskTop() - 2 : 1 << 20;
+#endif
         const int n = hc_frame(!skipDraw, audioBuf);
+#if FRENS_LCD_AUTO
+        if (lcd_auto_band())
+            bandFlush();
+#endif
         if (!skipDraw)
         {
             if (osk)

@@ -1,0 +1,43 @@
+# HDMI or an ILI9341, with the same program
+
+*En español: [SCREEN.es.md](SCREEN.es.md)*
+
+On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program asks at boot for the ID of an ILI9341. When a panel answers, the picture goes there and the sound to an I2S amplifier. When none does, everything comes out of the mini HDMI connector as before. One `.uf2` for both.
+
+**State:** tested in two simulators of the RP2350, one of them with a model of the panel at the level of its SPI pins. Not yet seen on a real panel.
+
+## Wiring
+
+| Panel | GPIO | | Touch, optional | GPIO | | MAX98357A, optional | GPIO |
+|---|---|---|---|---|---|---|---|
+| CS | 17 | | T_CLK | 18 | | DIN | 25 |
+| RESET | 21 | | T_DIN | 19 | | BCLK | 26 |
+| DC | 20 | | T_DO | 16 | | LRC | 27 |
+| SDI / MOSI | 19 | | T_CS | 23 | | | |
+| SCK | 18 | | T_IRQ | 24 | | | |
+| LED | 22 | | | | | | |
+| SDO / MISO | 16, needed: the panel answers here | | | | | | |
+
+NES and SNES pads stay on 5, 6, 9 and 10, 12, 11. At boot the panel pins are driven for some 70 ms while the program looks for it; mind that if you have something else there.
+
+## `/lcd.txt`, optional
+
+    SPEED=31     MHz, for long wires; 63 is the default
+    ROTATE=1     turned by 180 degrees
+    HDMI=1       leave the panel alone
+
+The ZX Spectrum takes SPEED and ROTATE, ColecoJam only ROTATE.
+
+## Touch
+
+The boot loader calibrates the panel at the first touch (three crosses) and writes `/touch.txt`; five seconds with a finger on the glass does it again. The touch screen then works as buttons of the first wired pad: top left SELECT + START (settings), top right SELECT (coin), bottom right START, bottom left B. In menus and in the laserdisc games the rest of the screen is a d-pad with A in the middle. The CPC, the MSX and the Spectrum have a keyboard on the screen whose keys can be tapped.
+
+## How it works
+
+- `pico_shared/drivers/lcd_auto` (in `patches/pico_shared.patch`) looks for the panel, sends the framebuffer by DMA from interrupts of core1, gives the program its 60.000 Hz vertical sync and empties the audio ring into an I2S state machine. The panel layer and the tick are Frank Hoedemakers' own `drivers/ili9341`.
+- `dvi::DVI` gets a `noOutput` flag: the object is there, with its audio ring and its frame counter, but claims no PIO, no DMA and no TMDS buffers. The programs do not notice.
+- A frame is written column by column, in the direction of the panel's refresh, and starts where the refresh cannot cross it.
+- 320x240 at 63 MHz takes 19.6 ms, 51 frames a second. Black borders are found every frame and left out, so a 256x224 game reaches 60.
+- HDMI reads a row just after it was drawn; the panel is read at any moment. With a panel the arcade programs draw each band of 16 rows beside the framebuffer and copy it whole (`lcd_auto_band()`), as Frank does on his boards with a screen, so nothing is seen half drawn.
+- All the code of the interrupts is in SRAM, so the picture stays while the flash is written: the boot loader shows its progress bar on the panel.
+- The ZX Spectrum has its own video library; there the same engine shows a framebuffer that `ZxPanelRenderLoop.cpp` draws.

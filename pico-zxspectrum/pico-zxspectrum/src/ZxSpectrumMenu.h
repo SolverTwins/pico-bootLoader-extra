@@ -193,6 +193,7 @@ public:
   void padMap(ZxPadMap *map) { _padMap = map; }
   // The on-screen keyboard, for a button that asks for it while a game runs
   void showKeyboard();
+  void tapKey(int32_t row, int32_t col) { _keyboard.tap(row, col); }
   void onClose(std::function<void()> listener) { _closeListener = listener; }
   // Once a frame while the Spectrum runs
   void frame();

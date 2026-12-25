@@ -15,3 +15,16 @@ pico-tmnt https://github.com/PicoPlus-devel/pico-tmnt.git 49d896a155e1595a5e7dd8
 pico-toaplan https://github.com/PicoPlus-devel/pico-toaplan.git 1f81d16aba68335d827267d258b23872a4790875
 pico-genesisPlus https://github.com/PicoPlus-devel/pico-genesisPlus.git a37d525bf24aae1cff51fc34ef4b220bbf98a182
 Adafruit_ColecoJam https://github.com/cogliano/Adafruit_ColecoJam.git 08a510e5b9a47ca7c98dbc2d4e0204a27a7aee59
+pico-1943 https://github.com/PicoPlus-devel/pico-1943.git b6b79e7e983e22febcaec0926a7b28582d9fa4c0
+pico-994A https://github.com/PicoPlus-devel/pico-994A.git 57b61eae45f45c5f2f50cceefd12babee9fd66de
+pico-c64 https://github.com/PicoPlus-devel/pico-c64.git ce78064db129c095e499bf39d15d22020d50ecb6
+pico-dragonslair https://github.com/PicoPlus-devel/pico-dragonslair.git 0f9943c5a8d1a857610b7046a8db1df3e40e6d5a
+pico-galagino https://github.com/PicoPlus-devel/pico-galagino.git 3da73f897380f2e3777ecdee50df792c40702c30
+pico-infonesPlus https://github.com/PicoPlus-devel/pico-infonesPlus.git 9be9fbf3babef69373e4054bfe3d29edd8fc9c73
+pico-mooncresta https://github.com/PicoPlus-devel/pico-mooncresta.git d51331e5e4e08270f33a8f1543f551e69cc65157
+pico-pacPlus https://github.com/PicoPlus-devel/pico-pacPlus.git 1cad81710bed9c2027f8009229073c304f5f3b2e
+pico-pcePlus https://github.com/PicoPlus-devel/pico-pcePlus.git ed163d9f6a87385bcf252ffa658ff8a32fcec49b
+pico-peanutGB https://github.com/PicoPlus-devel/pico-peanutGB.git 449874c854d444d7b74e4c674bc440083e99efdb
+pico-phoenix https://github.com/PicoPlus-devel/pico-phoenix.git b1a93a7236717e4f06924351d1f1a4b611b8a517
+pico-smsplus https://github.com/PicoPlus-devel/pico-smsplus.git 7f8edb3c2308073c23c2113aeda1cb276368dc31
+pico-bootLoader https://github.com/PicoPlus-devel/pico-bootLoader.git 1853f988bb26b81e238559a11a2653ac201a46b2

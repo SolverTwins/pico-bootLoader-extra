@@ -84,6 +84,10 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 **Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada.
 
+## HDMI o una pantalla pequeña
+
+En la RP2350-PiZero los mismos programas, y el bootloader, usan una pantalla ILI9341 en vez del HDMI si la encuentran, con el sonido en un amplificador I2S y el táctil como botones y teclado: [docs/SCREEN.es.md](docs/SCREEN.es.md).
+
 ## Instalación
 
 1. Prepara antes la tarjeta con [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader).

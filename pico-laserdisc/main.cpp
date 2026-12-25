@@ -33,6 +33,9 @@
 #endif
 
 #include "FrensHelpers.h"
+#if FRENS_LCD_AUTO
+#include "drivers/lcd_auto/lcd_touch.h"
+#endif
 // pico-bootLoader attract mode may start this application when one of its games
 // is on the card (bootloader builds only, see pico_shared/attract.h).
 FRENS_ATTRACT_DIRS("/roms/arcade/CLIFFHGR|/roms/arcade/COBRAM3|/roms/arcade/DLAIR2|/roms/arcade/MACH3|/roms/arcade/SUPERDQ|/roms/arcade/USVSTHEM");
@@ -238,6 +241,8 @@ static void screenText(int col, int row, const char *s, uint16_t fg, uint16_t bg
 {
     const int cols = SCREENWIDTH / FONT_CHAR_WIDTH;
     const int len = (int)strlen(s);
+    if (row < 0 || row >= SCREENHEIGHT / FONT_CHAR_HEIGHT)
+        return;
     if (col < 0)
         col = (len < cols) ? (cols - len) / 2 : 0;
     for (int i = 0; i < len && col + i < cols; i++)
@@ -316,14 +321,13 @@ static void drawErrorScreen(const ld_game_t *g)
         return;
     }
     screenText(1, row++, "No game found on the card.", SCR_HI, SCR_BG);
+    screenText(1, row++, "Each in its folder of " ROMROOT ":", SCR_FG, SCR_BG);
     row++;
     for (int i = 0; i < ld_ngames; i++)
     {
-        screenText(1, row++, ld_games[i]->title, SCR_FILE, SCR_BG);
-        snprintf(buf, sizeof(buf), " " ROMROOT "/%s", ld_games[i]->folder);
-        screenText(1, row++, buf, SCR_FG, SCR_BG);
-        snprintf(buf, sizeof(buf), "   %s + %s", ld_games[i]->zip, ld_games[i]->disc);
-        screenText(1, row++, buf, SCR_FG, SCR_BG);
+        // one line each: with three they ran off the bottom of the screen, over other data
+        snprintf(buf, sizeof(buf), "%-8s %s + %s", ld_games[i]->folder, ld_games[i]->zip, ld_games[i]->disc);
+        screenText(1, row++, buf, SCR_FILE, SCR_BG);
     }
     row++;
     screenText(1, row++, "The .pld is made on a PC by ld2pico", SCR_FG, SCR_BG);
@@ -1295,6 +1299,9 @@ static void processPerFrame()
 
     nespad_read_start();
     Frens::blinkLed((frameCounter() >> 5) & 1);
+#if FRENS_LCD_AUTO
+    lcd_touch_mode(state == State::Game ? LCD_TOUCH_CROSS : LCD_TOUCH_MENU);
+#endif
     nespad_read_finish();
 
     tuh_task();

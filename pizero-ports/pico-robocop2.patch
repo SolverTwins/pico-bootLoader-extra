@@ -40,18 +40,22 @@ index a0abf6c..3a91b5d 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
 diff --git a/main.cpp b/main.cpp
-index 46da39d..db85637 100644
+index 46da39d..d28a83e 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -38,6 +38,7 @@
+@@ -38,6 +38,11 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
 +#include "picodvi_shim.h"
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h), also on a board without PSRAM, where the games run from flash (see
  // "The flash store"); a set too large for the board's flash is never picked, and with none
-@@ -56,15 +57,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/ROBOCOP2");
+@@ -56,15 +61,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/ROBOCOP2");
  #include "r2.h"
  #include "r2_input.h"
  
@@ -76,7 +80,33 @@ index 46da39d..db85637 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -2324,6 +2333,9 @@ int main()
+@@ -1787,6 +1800,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+             for (int i = 0; i < DRAW_BAND; i++)
+                 memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * R2_W, R2_W * sizeof(uint16_t));
+ #else
++#if FRENS_LCD_AUTO
++            if (uint16_t *const bandBuf = lcd_auto_band())
++            {
++            r2_render_rows(bandBuf, R2_W, y, y + DRAW_BAND);
++            for (int i = 0; i < DRAW_BAND; i++)
++                memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * R2_W, R2_W * sizeof(uint16_t));
++            }
++            else
++#endif
+             r2_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
+ #endif
+ #if R2_FRAME_STATS
+@@ -2104,6 +2126,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -2324,6 +2349,9 @@ int main()
      dummyRom[0] = 0;
      clearRestartMark();
      sdOk = Frens::initAll(dummyRom, R2_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);

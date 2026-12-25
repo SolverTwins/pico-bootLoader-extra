@@ -40,18 +40,22 @@ index 71f74dd..19e3fad 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
 diff --git a/main.cpp b/main.cpp
-index 1ed4e78..5ec69ca 100644
+index 1ed4e78..79370eb 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -45,6 +45,7 @@
+@@ -45,6 +45,11 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
 +#include "picodvi_shim.h"
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h); not on a board without PSRAM, where the loader also leaves it out of
  // its menu.
-@@ -64,15 +65,23 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
+@@ -64,15 +69,23 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
  #include "ns1.h"
  #include "ns1_input.h"
  
@@ -76,7 +80,50 @@ index 1ed4e78..5ec69ca 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -2414,6 +2423,9 @@ int main()
+@@ -83,13 +96,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
+ // the middle of the canvas.
+ #define DRAW_BAND 16
+ 
+-#if FRENS_LCD
++#if FRENS_LCD || FRENS_LCD_AUTO
+ // HDMI reads a row just after it has been drawn; the SPI LCD (FRENS_LCD) reads
+ // the framebuffer at any moment, a column at a time. A band drawn straight into
+ // the framebuffer, layer by layer, would show half drawn there (little blocks
+ // without the layers in front), so on the LCD a band is drawn here and copied
+ // into the framebuffer in whole rows.
++#if FRENS_LCD
+ static uint16_t __attribute__((aligned(4))) bandBuf[DRAW_BAND * (NS1_PIC_W > NS1_PIC_H ? NS1_PIC_W : NS1_PIC_H)];
++#endif
+ // core1 (drawPicture) runs from RAM, as core0 may be writing flash; GCC would
+ // make a copy loop a call to memcpy, which is in flash: volatile stops that.
+ // dst and src 4-byte aligned, n even.
+@@ -1831,6 +1846,15 @@ static void __not_in_flash_func(drawPicture)()
+         for (int i = 0; i < DRAW_BAND && y + i < picH; i++)
+             copyRow(fbLine(picY + y + i) + picX, bandBuf + i * picW, picW);
+ #else
++#if FRENS_LCD_AUTO
++        if (uint16_t *const bandBuf = lcd_auto_band())
++        {
++        ns1_render_rows(drawBuf, bandBuf, picW, y, y + DRAW_BAND);
++        for (int i = 0; i < DRAW_BAND && y + i < picH; i++)
++            copyRow(fbLine(picY + y + i) + picX, bandBuf + i * picW, picW);
++        }
++        else
++#endif
+         ns1_render_rows(drawBuf, fbLine(picY + y) + picX, fbWidth, y, y + DRAW_BAND);
+ #endif
+         if (time_us_32() - frameStartUs > rowSentUs(y))
+@@ -2198,6 +2222,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -2414,6 +2441,9 @@ int main()
      dummyRom[0] = 0;
      clearRestartMark();
      sdOk = Frens::initAll(dummyRom, NS1_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);

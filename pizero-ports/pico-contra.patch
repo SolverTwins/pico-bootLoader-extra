@@ -39,19 +39,51 @@ index 460131a..0479075 100644
  )
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
+diff --git a/contra/ct_video.c b/contra/ct_video.c
+index 6df9eec..cabad9e 100644
+--- a/contra/ct_video.c
++++ b/contra/ct_video.c
+@@ -474,16 +474,21 @@ static void CT_HOT(render_rect)(const view_t *v, int xa, int xb, int ya, int yb)
+  * strip drawn layer by layer would show half drawn there (little blocks
+  * without the layers in front). There it is drawn here, with the canvas's
+  * stride, and copied into the canvas in whole rows. */
+-#if FRENS_LCD
++#if FRENS_LCD || FRENS_LCD_AUTO
+ #define STRIP_ROWS 8
++#if FRENS_LCD
+ static uint16_t __attribute__((aligned(4))) strip[STRIP_ROWS * CT_CANVAS_W];
++#else
++#include "drivers/lcd_auto/lcd_auto.h" /* NULL with HDMI */
++#define strip lcd_auto_band()
++#endif
+ #endif
+ 
+ static void CT_HOT(render_strip)(const view_t *v, uint16_t *fb, int stride, int r0, int c0, int n, int xa, int xb,
+                                  int ya, int yb)
+ {
+-#if FRENS_LCD
+-    if (stride <= CT_CANVAS_W)
++#if FRENS_LCD || FRENS_LCD_AUTO
++    if (strip && stride <= CT_CANVAS_W)
+     {
+         /* the same view, shifted up by r0 canvas rows into the strip */
+         const view_t s = {strip + (v->base - (fb + r0 * stride)), v->xs, v->ys};
 diff --git a/main.cpp b/main.cpp
-index 3d8625d..d74222e 100644
+index 3d8625d..e60b2e3 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -40,6 +40,7 @@
+@@ -40,6 +40,10 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
 +#include "picodvi_shim.h"
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h), also on a board without PSRAM, where the game runs from flash (see
  // "The flash store"); when it does not fit the board's flash the application hands back to the
-@@ -58,15 +59,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/CONTRA");
+@@ -58,15 +62,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/CONTRA");
  #include "ct.h"
  #include "ct_input.h"
  
@@ -76,7 +108,17 @@ index 3d8625d..d74222e 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -1674,6 +1683,9 @@ int main()
+@@ -1535,6 +1547,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -1674,6 +1689,9 @@ int main()
      dummyRom[0] = 0;
      clearRestartMark();
      sdOk = Frens::initAll(dummyRom, CT_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);

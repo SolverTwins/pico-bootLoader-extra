@@ -1,0 +1,24 @@
+diff --git a/main.cpp b/main.cpp
+index ae34f89..7f58ee0 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -38,6 +38,9 @@
+ #include "tusb.h"
+ 
+ #include "FrensHelpers.h"
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_touch.h"
++#endif
+ #include "pico/rand.h"
+ // pico-bootLoader attract mode may start this application with a random one of these sets
+ // (bootloader builds only, see pico_shared/attract.h).
+@@ -1459,6 +1462,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();

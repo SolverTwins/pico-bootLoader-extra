@@ -97,5 +97,14 @@ public:
     _press = press; 
   }
 
+  // As if chosen and pressed (a touch screen)
+  void tap(int32_t r, int32_t c) {
+    _y = r;
+    _x = c;
+    repaint();
+    const ZxSpectrumKeyContact *k = &Line[r][c].contact;
+    _press(k->line, k->key);
+  }
+
   void paintRow(PicoPen *pen, int32_t ox, uint8_t r);
 };

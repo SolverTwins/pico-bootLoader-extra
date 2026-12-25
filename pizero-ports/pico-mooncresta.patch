@@ -1,0 +1,35 @@
+diff --git a/mooncresta/mooncresta.c b/mooncresta/mooncresta.c
+index 2507e3f..54dd9ba 100644
+--- a/mooncresta/mooncresta.c
++++ b/mooncresta/mooncresta.c
+@@ -746,18 +746,28 @@ void mcr_render_borders(const mcr_gfx_t *g, mcr_orient_t orient, uint16_t *fb, i
+     }
+ }
+ 
+-#if FRENS_LCD
++#if FRENS_LCD || FRENS_LCD_AUTO
+ /* The upright picture paints a canvas row in layers (black, stars, tiles,
+  * sprites, bullets). HDMI reads a row only as it shows it; the SPI LCD
+  * (FRENS_LCD) reads the canvas at any moment, a column at a time, and could
+  * catch a row half painted (dashes without the layers in front). There a row
+  * is painted here and copied into the canvas whole. */
++#if FRENS_LCD
+ static uint16_t __attribute__((aligned(4))) col_buf[MCR_RAW_HEIGHT];
++#else
++#include "drivers/lcd_auto/lcd_auto.h" /* NULL with HDMI */
++#define col_buf lcd_auto_band()
++#endif
+ 
+ static inline void put_raw_column(const mcr_gfx_t *g, const mcr_video_t *v, int x, uint16_t *dst)
+ {
++    if (!col_buf)
++    {
++        render_raw_column(g, v, x, dst);
++        return;
++    }
+     render_raw_column(g, v, x, col_buf);
+-    copy_words(dst, col_buf, sizeof(col_buf));
++    copy_words(dst, col_buf, MCR_RAW_HEIGHT * sizeof(uint16_t));
+ }
+ #else
+ #define put_raw_column render_raw_column
