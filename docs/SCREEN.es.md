@@ -4,7 +4,7 @@
 
 En la Waveshare RP2350-PiZero (HW_CONFIG 7) cada programa pregunta al arrancar si hay una ILI9341. Si contesta, la imagen va a ella y el sonido a un amplificador I2S. Si no, todo sale por el mini HDMI, como antes. Un solo `.uf2` para las dos cosas.
 
-**Estado:** probado en dos simuladores del RP2350, uno de ellos con un modelo de la pantalla a nivel de sus pines SPI. Un programa de prueba con el mismo código de pantalla ya ha corrido en una placa y un módulo reales (Navidad de 2026): 63 MHz sin errores, colores correctos y 60,08 Hz medidos en la propia pantalla. Los programas, el sonido y el táctil solo se han visto en simuladores.
+**Estado:** funciona en una RP2350-PiZero real con un módulo rojo de 2,8" (25 de diciembre de 2026): 63 MHz sin errores, colores correctos y 60,08 Hz medidos en la propia pantalla. No se han probado ahí todos los programas, y el sonido I2S y el táctil, por ahora, solo se han visto en simuladores.
 
 ## Cables
 

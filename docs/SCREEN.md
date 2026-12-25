@@ -4,7 +4,7 @@
 
 On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program looks at boot for an ILI9341. When a panel answers, the picture goes there and the sound to an I2S amplifier. When none does, everything comes out of the mini HDMI connector as before. One `.uf2` for both.
 
-**State:** a test program with the same panel code has run on a real board and module (Christmas Day 2026): 63 MHz without errors, right colours, 60.08 Hz measured from the panel itself. The programs, the sound and the touch screen have only been seen in simulators so far.
+**State:** works on a real RP2350-PiZero with a red 2.8" module (25 December 2026): 63 MHz without errors, right colours, 60.08 Hz measured from the panel itself. Not every program has been tried there, and the I2S sound and the touch screen have only been seen in simulators so far.
 
 ## Wiring
 

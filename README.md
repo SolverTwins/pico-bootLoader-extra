@@ -27,11 +27,11 @@ On the Waveshare RP2350-PiZero the same `.uf2` now works with a television and w
 
 ![Eight programs as sent to the panel](docs/images/screen-shots.png)
 
-*What the programs send to the panel, taken in a simulator of the board.* **On a real panel only the test program has run so far:**
+*What the programs send to the panel, taken in a simulator of the board.* **It works on a real board and panel too.** This was the first picture:
 
 ![The test program on a real panel](docs/images/screen-real.jpg)
 
-*The first picture on a real module, on Christmas Day: 63 MHz, and 60.08 Hz measured from the panel.*
+*The test program on Christmas Day 2026: 63 MHz, and 60.08 Hz measured from the panel.*
 
 ### Wiring
 
@@ -206,7 +206,7 @@ They are meant to change nothing for a program or a board that does not ask for 
 
 - **On the board (HW_CONFIG 7):** one or more games of the programs of up to 23 December, and of the newest Sunset Riders and Space Ace, which run perfectly. Not yet on a real board: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki and Toaplan.
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
-- **The ILI9341, new in v0.9:** only in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games. On a real module a test program with the same panel code has run, with the right colours at 63 MHz; the programs themselves not yet.
+- **The ILI9341, new in v0.9:** on a real RP2350-PiZero with a red 2.8" module it works, tried by Jose on 25 December 2026; not with every program. The I2S sound and the touch screen are still to be tried there. Before that, in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games.
 - **Speed:** on a model of the board, one or more games of each program: see [pico-arcade](pico-arcade/README.md#speed).
 - **The cases and the battery:** nothing. They have not been printed or built.
 - **On other boards:** nothing. Memory and speed have to be looked at there.
