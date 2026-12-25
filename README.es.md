@@ -14,6 +14,31 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 > **Overclock.** En la RP2350-PiZero (HW_CONFIG 7), casi todos los programas de arcade, el CPC y el MSX ponen el chip a 504 MHz y 1,70 V; en las demás placas, a 384 MHz y 1,35 V. Es mucho más de lo que indica el fabricante. No todas las placas tienen por qué aguantarlo, y lo haces por tu cuenta y riesgo. picoKonami y picoLaserdisc no lo hacen.
 
+## Nuevo en la v0.9: HDMI o una pantalla pequeña
+
+En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y para una pantalla ILI9341. Cada programa, y el bootloader, busca la pantalla al arrancar. Si contesta, la imagen va a ella; si no, todo sale por el mini HDMI, como siempre. No hay que elegir nada.
+
+![Cómo lo decide](docs/images/screen-how.es.png)
+
+- **Pantalla:** una ILI9341 SPI de 320x240, la típica placa roja de 2,8". La mayoría de los juegos llegan a 60 imágenes por segundo; los que llenan toda la pantalla se quedan en unas 51.
+- **Sonido:** un amplificador I2S MAX98357A, opcional.
+- **Táctil:** opcional. Da los ajustes, la moneda y el START en los juegos, mueve los menús, sirve para jugar a los laserdisc y saca un teclado en el Amstrad CPC, el MSX y el ZX Spectrum.
+- **Programas:** los 30 de esta placa, el bootloader y [otros 29](#emuladores-que-ya-existían-en-la-rp2350-pizero) que se pueden compilar con los parches de aquí, entre ellos NES, Game Boy, Master System, Mega Drive, Super Nintendo, Neo Geo y C64.
+
+![Ocho programas, tal como van a la pantalla](docs/images/screen-shots.png)
+
+*Lo que los programas mandan a la pantalla, tomado en un simulador de la placa.* **Todavía no se ha visto en una pantalla real.**
+
+### Conexiones
+
+![Esquema de conexiones](docs/images/screen-wiring.es.png)
+
+### Dónde se toca
+
+![Zonas del táctil](docs/images/screen-touch.es.png)
+
+Hay más detalles, con las opciones para cables largos y para girar la imagen, en [docs/SCREEN.es.md](docs/SCREEN.es.md). Todos los cambios están en el [CHANGELOG](CHANGELOG.md).
+
 ## Los programas
 
 298 juegos de arcade y laserdisc en 26 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
@@ -82,11 +107,7 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 | 6 | Waveshare RP2350-Zero, PicoNES Mini PCB | `pico-extra_WaveShareRP2350ZeroWithPCB_arm.zip` | 2: picoKonami, picoLaserdisc |
 | 9 | Waveshare RP2350-USB-A, PicoNES Micro PCB | `pico-extra_WaveShare2350USBA_arm_piousb.zip` | 2: picoKonami, picoLaserdisc |
 
-**Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada.
-
-## HDMI o una pantalla pequeña
-
-En la RP2350-PiZero los mismos programas, y el bootloader, usan una pantalla ILI9341 en vez del HDMI si la encuentran, con el sonido en un amplificador I2S y el táctil como botones y teclado: [docs/SCREEN.es.md](docs/SCREEN.es.md).
+**Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada. La elección entre HDMI e ILI9341 es solo para HW_CONFIG 7.
 
 ## Instalación
 
@@ -94,6 +115,8 @@ En la RP2350-PiZero los mismos programas, y el bootloader, usan una pantalla ILI
 2. En la [página de Releases](https://github.com/SolverTwins/pico-bootLoader-extra/releases) descarga `pico-extra_sdcard.zip`, que es el mismo para todas las placas, y el archivo de la tuya, según la tabla de arriba. Su nombre termina igual que el del pico-bootLoader que grabaste. Descomprime los dos en la raíz de la tarjeta.
 3. En Windows, ejecuta `extra\Poner_en_el_menu.bat` en la tarjeta: añade los programas al menú. A mano: añade a los índices las líneas de `LEEME_extra.txt`.
 4. Copia tus juegos. `extra\Copiar_mis_juegos.bat` te pide una carpeta con tus propios zip de MAME, mira qué lleva dentro cada uno y copia a su sitio los que valen. A mano: el zip de cada juego va en su carpeta de `/roms/arcade`, como dice [GAMES.txt](GAMES.txt). Los zip "merged" de MAME valen tal cual.
+
+**Si usas una ILI9341**, el menú también tiene que conocerla: conecta la RP2350-PiZero al PC con BOOT pulsado y copia `pico-bootLoader_LCD_WaveShareRP2350PiZero.uf2`, de la misma página, en la unidad que aparece. Es el v0.14 de Frank con la pantalla y el táctil añadidos, y sigue funcionando por HDMI. Conecta la pantalla como en el [esquema](#conexiones).
 
 Lo que necesitan los demás:
 
@@ -129,7 +152,7 @@ Todas las fuentes están en este repositorio, una carpeta por programa. Los arch
 | [`pico-gradius`](pico-gradius) | Los Gradius, Nemesis y TwinBee, a partir de pico-salamander, de Frank |
 | [`pico-zxspectrum`](pico-zxspectrum) | El ZX Spectrum de fruit-bat, para la RP2350-PiZero y el cargador |
 | [`patches`](patches) | Los cambios en pico_shared y pico_lib |
-| [`pizero-ports`](pizero-ports) | 17 parches para que emuladores que ya existían funcionen en la RP2350-PiZero |
+| [`pizero-ports`](pizero-ports) | Parches para 29 programas que ya existían y para pico-bootLoader, en la RP2350-PiZero |
 | [`sd-extra`](sd-extra) | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
 
 ### Compilar
@@ -152,6 +175,8 @@ cd work/pico-neogeo && ./bld.sh -2 -b -c 7
 
 Casi todos llevan el mismo overclock.
 
+Otros doce sí tienen versión oficial para esta placa, y aquí ganan la elección entre HDMI e ILI9341: NES, Master System y Game Gear, Game Boy, PC Engine, Pac-Man, Commodore 64, TI-99/4A, 1943, Galagino, Phoenix, Moon Cresta y Dragon's Lair. Lo mismo pasa con pico-bootLoader. Mira [pizero-ports](pizero-ports) (en inglés).
+
 ### Los cambios en pico_shared y pico_lib
 
 Están pensados para no cambiar nada en un programa o una placa que no los pida:
@@ -161,12 +186,14 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 - flashstore funciona con PicoDVI.
 - Las scanlines no pierden filas cuando la imagen tiene más de 240. Este cambio también se nota en placas que no cambian nada más.
 - El programa puede activar `FF_USE_FASTSEEK`. Lo usa el reproductor de laserdisc: sin él, un salto hacia atrás recorre la FAT desde el principio.
+- `drivers/lcd_auto` busca una ILI9341 al arrancar en HW_CONFIG 7 y ocupa el sitio de PicoDVI, con sonido I2S y táctil: [cómo funciona](docs/SCREEN.md#how-it-works) (en inglés).
 - Tipos de ajustes `CPC` y `MSX`. `bld.sh` respeta un `PROJECT` ya definido.
 
 ## Qué se ha probado
 
 - **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre y, de los más nuevos, Sunset Riders y Space Ace, que van perfectos. Aún no se han visto en una placa real: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan.
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
+- **La ILI9341, nueva en la v0.9:** solo en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc. En una pantalla real, todavía no.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.
 - **Sin medir la velocidad:** Quartet, Wrestle War, Flying Shark y los juegos de Data East con un 8751.

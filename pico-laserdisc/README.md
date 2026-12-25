@@ -2,6 +2,8 @@
 
 Laserdisc arcade games for RP2350 boards with DVI/HDMI output, on Frank Hoedemakers' pico_shared framework. It grew out of his picoDragonsLair, whose laserdisc player it uses.
 
+On the RP2350-PiZero the picture goes to an ILI9341 panel when one is connected, and to HDMI when not, since v0.9: [wiring and touch](../docs/SCREEN.md).
+
 ![Four of the games](../docs/images/laserdisc.png)
 
 *Taken on a PC with the same code.*

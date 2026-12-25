@@ -2,6 +2,8 @@
 
 Two programs on pico_shared, for boards with PSRAM: **picoCPC** (Amstrad CPC 6128) and **picoMSX** (MSX and MSX2).
 
+On the RP2350-PiZero the picture goes to an ILI9341 panel when one is connected, and to HDMI when not, since v0.9: [wiring and touch](../docs/SCREEN.md).
+
 ![Amstrad CPC](../docs/images/cpc.png)
 
 ![MSX](../docs/images/msx.png)

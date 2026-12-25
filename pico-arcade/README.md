@@ -2,6 +2,8 @@
 
 22 programs with 269 arcade games, most of the 1980s, for RP2350 boards with 8 MB of PSRAM. The games are MAME 0.264's own drivers, compiled with few changes on a small version of MAME's framework. The menu, the display, the controllers, the settings and the sound output are Frank Hoedemakers' pico_shared and pico_lib; `main.cpp` started as his.
 
+On the RP2350-PiZero the picture goes to an ILI9341 panel when one is connected, and to HDMI when not, since v0.9: [wiring and touch](../docs/SCREEN.md).
+
 ![One game of each program](docs/programs.png)
 
 *One game of each program, taken on a PC with the same code.*
