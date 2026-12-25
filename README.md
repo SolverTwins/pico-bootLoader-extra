@@ -39,6 +39,14 @@ On the Waveshare RP2350-PiZero the same `.uf2` now works with a television and w
 
 More about it, with the options for long wires and for turning the picture, in [docs/SCREEN.md](docs/SCREEN.md). All the changes are in the [CHANGELOG](CHANGELOG.md).
 
+### Two prototype cases, with a battery
+
+![The handheld prototype](docs/images/case-handheld.png)
+
+[`cases`](cases) has two designs to print in 3D: a folding handheld with the screen, the speaker and a flat LiPo battery of up to 80 x 50 x 6 mm (about 3000 mAh), which the board charges by its own USB-C, and a small box for the television with a LOLIN D32 for Bluetooth pads. **They are prototypes: neither has been printed yet.** Read [the part about the battery](cases/README.md#the-battery) before you connect one; the wrong polarity destroys the board.
+
+![Power with a battery](docs/images/case-battery.png)
+
 ## The programs
 
 298 arcade and laserdisc games in 26 programs, and three computers. [GAMES.txt](GAMES.txt) lists every game with its folder and its MAME sets.
@@ -153,6 +161,7 @@ All the sources are in this repository, one folder for each program. The *Source
 | [`pico-zxspectrum`](pico-zxspectrum) | fruit-bat's ZX Spectrum, for the RP2350-PiZero and the boot loader |
 | [`patches`](patches) | The changes to pico_shared and pico_lib |
 | [`pizero-ports`](pizero-ports) | Patches for 29 existing programs and pico-bootLoader on the RP2350-PiZero |
+| [`cases`](cases) | Two prototype cases to print in 3D, and how to connect the battery |
 | [`sd-extra`](sd-extra) | The scripts for the card. `arcades.json` lists games, folders and sets |
 
 ### Building
@@ -195,6 +204,7 @@ They are meant to change nothing for a program or a board that does not ask for 
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
 - **The ILI9341, new in v0.9:** only in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games. Not on a real panel yet.
 - **Speed:** on a model of the board, one or more games of each program: see [pico-arcade](pico-arcade/README.md#speed).
+- **The cases and the battery:** nothing. They have not been printed or built.
 - **On other boards:** nothing. Memory and speed have to be looked at there.
 - **Not measured for speed:** Quartet, Wrestle War, Flying Shark, and Data East's games with an 8751.
 

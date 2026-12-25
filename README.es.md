@@ -39,6 +39,14 @@ En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y
 
 Hay más detalles, con las opciones para cables largos y para girar la imagen, en [docs/SCREEN.es.md](docs/SCREEN.es.md). Todos los cambios están en el [CHANGELOG](CHANGELOG.md).
 
+### Dos cajas prototipo, con batería
+
+![El prototipo de la portátil](docs/images/case-handheld.es.png)
+
+En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una portátil plegable con la pantalla, el altavoz y una batería LiPo plana de hasta 80 x 50 x 6 mm (unos 3000 mAh), que la placa carga por su propio USB-C, y una caja pequeña para la televisión con un LOLIN D32 para mandos Bluetooth. **Son prototipos: ninguna se ha impreso todavía.** Lee [la parte de la batería](cases/README.es.md#la-batería) antes de conectar una; con la polaridad al revés se quema la placa.
+
+![Alimentación con batería](docs/images/case-battery.es.png)
+
 ## Los programas
 
 298 juegos de arcade y laserdisc en 26 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
@@ -153,6 +161,7 @@ Todas las fuentes están en este repositorio, una carpeta por programa. Los arch
 | [`pico-zxspectrum`](pico-zxspectrum) | El ZX Spectrum de fruit-bat, para la RP2350-PiZero y el cargador |
 | [`patches`](patches) | Los cambios en pico_shared y pico_lib |
 | [`pizero-ports`](pizero-ports) | Parches para 29 programas que ya existían y para pico-bootLoader, en la RP2350-PiZero |
+| [`cases`](cases/README.es.md) | Dos cajas prototipo para imprimir en 3D, y cómo conectar la batería |
 | [`sd-extra`](sd-extra) | Los scripts para la tarjeta. `arcades.json` tiene los juegos, las carpetas y los sets |
 
 ### Compilar
@@ -195,6 +204,7 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
 - **La ILI9341, nueva en la v0.9:** solo en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc. En una pantalla real, todavía no.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
+- **Las cajas y la batería:** nada. No se han impreso ni montado.
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.
 - **Sin medir la velocidad:** Quartet, Wrestle War, Flying Shark y los juegos de Data East con un 8751.
 
