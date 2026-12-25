@@ -22,6 +22,8 @@ En la Waveshare RP2350-PiZero (HW_CONFIG 7) cada programa pregunta al arrancar s
 
 Los mandos de NES y SNES siguen en 5, 6, 9 y 10, 12, 11. Al arrancar, el programa usa los pines de la pantalla unos 70 ms para buscarla; tenlo en cuenta si tienes otra cosa ahí.
 
+El amplificador tiene que tener entrada I2S. Los PAM8403 y parecidos son analógicos y no sirven aquí.
+
 ## `/lcd.txt`, opcional
 
     SPEED=31     MHz, para cables largos; lo normal es 63

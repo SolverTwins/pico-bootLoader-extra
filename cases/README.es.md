@@ -15,7 +15,7 @@ Mejor PETG que PLA, sobre todo si va a estar en el coche en verano.
 
 ![La portátil](../docs/images/case-handheld.es.png)
 
-Componentes: la RP2350-PiZero, el módulo rojo ILI9341 de 2,8", un amplificador MAX98357A con un altavoz pequeño (redondo de 28 mm o de 30 x 20 mm, hasta 14 mm de alto), un interruptor KCD11, una batería LiPo plana y, si quieres mandos inalámbricos, un LOLIN D32 con [BlueRetro](https://github.com/darthcloud/BlueRetro).
+Componentes: la RP2350-PiZero, el módulo rojo ILI9341 de 2,8", un amplificador MAX98357A con un altavoz plano en su cajita de 25 x 35 x 6 mm (se vende como 2535; coge el de 8 ohmios y 2 W), un interruptor KCD11, una batería LiPo plana y, si quieres mandos inalámbricos, un LOLIN D32 con [BlueRetro](https://github.com/darthcloud/BlueRetro).
 
 | Archivo | Pieza |
 |---|---|
@@ -34,6 +34,8 @@ Tornillos: 8 M3x8 (6 avellanados: cuatro del marco y dos de la cubierta; 2 norma
 3. Saca el cable de la batería por la ventana de la bandeja y atornilla la bandeja.
 4. El interruptor entra desde fuera, por la izquierda. El altavoz y el amplificador van debajo de la cubierta. Suelda los cables al amplificador: con la clema no cabe.
 5. Dobla los pines de la pantalla sobre su espalda, con cinta aislante debajo.
+
+Para un altavoz redondo de 28 mm, o de 30 x 20 mm, de hasta 14 mm de alto, pon `altavoz = "redondo"` en el `.scad` y vuelve a sacar `cubierta`; lo demás no cambia.
 
 Las señales son las del [esquema de conexiones](../docs/SCREEN.es.md#cables), táctil incluido. El LOLIN D32 ocupa el sitio del mando de cable: su patilla 5 va al GPIO 5, la 19 al GPIO 6 y la 32 al GPIO 9.
 

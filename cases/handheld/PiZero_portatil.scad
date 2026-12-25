@@ -22,8 +22,10 @@ agujero_y = 44;    // separacion entre los dos agujeros
 /* [Bateria y altavoz] */
 bat_l = 80; bat_a = 50; bat_g = 6;
 bat_alto = 7;      // alto del sitio de la bateria: deja 1 mm de aire por lo menos
-alt_l = 30.6; alt_a = 28.8; // marco del altavoz: redondo de 28 o rectangular de 30 x 20
-alt_h = 12;                 // caben hasta 14 de alto
+altavoz = "caja";  // [caja, redondo]  caja: 25 x 35 x 6 (2535, 8 ohmios 2 W); redondo: de 28, o de 30 x 20
+cajita = altavoz == "caja";
+alt_l = cajita ? 35.6 : 30.6; alt_a = cajita ? 25.6 : 28.8; // hueco del altavoz
+alt_h = cajita ? 6 : 12;    // alto del altavoz: hasta 7 el de caja, hasta 14 el redondo
 
 /* [Interruptor de balancin KCD11] */
 int_a = 13.6; int_h = 8.8;
@@ -44,7 +46,7 @@ z_ban = suelo + bat_alto; g_ban = 1;        // bandeja
 z_pl = z_ban + g_ban + torre;               // cara de abajo de las placas
 pz_x = ix - 1 - 65; pz_y = iy - 1 - 30;     // PiZero (65 x 30), conectores hacia atras
 d32_x = -ix + 1; d32_y = -iy + 2;           // D32 (57 x 25,4), USB a la izquierda
-alt_x = 27.5; alt_y = -14;
+alt_x = cajita ? 25.8 : 27.5; alt_y = cajita ? -12.6 : -14;
 amp_x = -33; amp_y = 14;
 bis = ix - 9.7;                             // centro de cada bisagra
 pan_x = -ix + 3.4;                          // borde izquierdo de la pantalla
@@ -144,10 +146,12 @@ module cubierta() {
     difference() {
         placa_lisa(esq_b);
         // rejilla del altavoz
-        translate([alt_x, alt_y, -1]) for (r = [0:4.5:9]) for (a = [0:360/max(1, floor(r*1.3)):359]) rotate(a) translate([r, 0, 0]) cylinder(d = 2.4, h = 9, $fn = 16);
+        if (cajita) { translate([alt_x, alt_y, -1]) for (i = [-3:3], j = [-2:2]) if (abs(i) + abs(j) < 5) translate([i*4.2, j*4.2, 0]) cylinder(d = 2.4, h = 9, $fn = 16); }
+        else translate([alt_x, alt_y, -1]) for (r = [0:4.5:9]) for (a = [0:360/max(1, floor(r*1.3)):359]) rotate(a) translate([r, 0, 0]) cylinder(d = 2.4, h = 9, $fn = 16);
     }
     // aro del altavoz y marco del amplificador, por debajo
-    difference() { translate([alt_x - alt_l/2 - 1.4, alt_y - alt_a/2 - 1.4, -4]) cube([alt_l + 2.8, alt_a + 2.8, 4.1]); translate([alt_x - alt_l/2, alt_y - alt_a/2, -5]) cube([alt_l, alt_a, 6]); translate([ix - 4, -iy + 4, -5]) cylinder(r = 4.7, h = 5.01); }
+    difference() { translate([alt_x - alt_l/2 - 1.4, alt_y - alt_a/2 - 1.4, -4]) cube([alt_l + 2.8, alt_a + 2.8, 4.1]); translate([alt_x - alt_l/2, alt_y - alt_a/2, -5]) cube([alt_l, alt_a, 6]); translate([ix - 4, -iy + 4, -5]) cylinder(r = 4.7, h = 5.01);
+        if (cajita) translate([alt_x - alt_l/2 - 3, alt_y - 4, -5]) cube([4, 8, 5.01]); } // salida del cable
     translate([amp_x, amp_y, -2]) difference() { translate([-12, -11.5, 0]) cube([24, 23, 2.1]); translate([-10.2, -9.7, -1]) cube([20.4, 19.4, 4]); translate([-6, -20, -1]) cube([12, 40, 4]); }
 }
 
@@ -200,7 +204,7 @@ module comp_base() {
     color("#ddd") translate([pz_x + 51, pz_y + 7, z_pl + 1.6]) cube([14, 14, 1.5]);
     color("#3f62c8") translate([d32_x, d32_y, z_pl + 0.02]) cube([57, 25.4, 1.6]);
     color("#bbb") translate([d32_x + 31, d32_y + 4, z_pl + 1.6]) cube([25, 18, 3]);
-    color("#444") translate([alt_x, alt_y, alto_base - placa - alt_h - 0.05]) { cylinder(d = 20, h = alt_h - 4); translate([0, 0, alt_h - 4]) cylinder(d = 28, h = 4); }
+    color("#444") translate([alt_x, alt_y, alto_base - placa - alt_h - 0.05]) if (cajita) translate([-17.5, -12.5, 0]) cube([35, 25, alt_h]); else { cylinder(d = 20, h = alt_h - 4); translate([0, 0, alt_h - 4]) cylinder(d = 28, h = 4); }
     color("#7a3fa0") translate([amp_x - 9.7, amp_y - 8.9, alto_base - placa - 1.65]) cube([19.4, 17.8, 1.6]);
     color("#111") translate([-ancho/2 - 1.5, 10, z_pl - 0.6]) cube([1.5, 14, 10]);
     color("#111") translate([-ancho/2, 17 - 6.5, z_pl + 0.3]) cube([22, 13, 8.2]);
@@ -243,6 +247,8 @@ else if (pieza == "tapa") p_tapa();
 else if (pieza == "marco") p_marco();
 else if (pieza == "plantilla") p_plantilla();
 else if (pieza == "interior") { color("#5b6674") base(); color("#7d8794") translate([0, 0, z_ban]) bandeja(); comp_base(); }
+else if (pieza == "v_altavoz") translate([alt_x - (cajita ? 17.5 : 14), alt_y - (cajita ? 12.5 : 14), alto_base - placa - alt_h - 0.05]) cube([cajita ? 35 : 28, cajita ? 25 : 28, alt_h]);
+else if (pieza == "v_base") base();
 else if (pieza == "c_base") comp_base();
 else if (pieza == "c_tapa") en_sitio(0) conj_tapa(true);
 else if (pieza == "v_tapa") en_sitio(0) { tapa(); }

@@ -15,7 +15,7 @@ The names of the pieces and the notes in the `.scad` files are in Spanish. PETG 
 
 ![The handheld](../docs/images/case-handheld.png)
 
-Parts: the RP2350-PiZero, the red 2.8" ILI9341 module, a MAX98357A amplifier with a small speaker (28 mm round or 30 x 20 mm, up to 14 mm high), a KCD11 switch, a flat LiPo battery and, if you want wireless pads, a LOLIN D32 with [BlueRetro](https://github.com/darthcloud/BlueRetro).
+Parts: the RP2350-PiZero, the red 2.8" ILI9341 module, a MAX98357A amplifier with a flat boxed speaker of 25 x 35 x 6 mm (sold as 2535; take the one of 8 ohm and 2 W), a KCD11 switch, a flat LiPo battery and, if you want wireless pads, a LOLIN D32 with [BlueRetro](https://github.com/darthcloud/BlueRetro).
 
 | File | Piece |
 |---|---|
@@ -34,6 +34,8 @@ Screws: 8 M3x8 (6 countersunk: four in the frame, two in the cover; 2 plain ones
 3. Bring the wire of the battery through the window of the tray and screw the tray down.
 4. The switch goes in from outside, on the left. Speaker and amplifier go under the cover. Solder the wires to the amplifier: with its terminal block it does not fit.
 5. Bend the pins of the screen over its back, with insulating tape below.
+
+For a speaker of 28 mm round or 30 x 20 mm, up to 14 mm high, set `altavoz = "redondo"` in the `.scad` and make `cubierta` again; nothing else changes.
 
 The signals are those of the [wiring diagram](../docs/SCREEN.md#wiring), touch included. The LOLIN D32 takes the place of the wired pad: its pin 5 goes to GPIO 5, 19 to GPIO 6 and 32 to GPIO 9.
 

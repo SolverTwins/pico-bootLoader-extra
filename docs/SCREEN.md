@@ -22,6 +22,8 @@ On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program looks at boot for an 
 
 NES and SNES pads stay on 5, 6, 9 and 10, 12, 11. At boot the panel pins are driven for some 70 ms while the program looks for it; mind that if you have something else there.
 
+The amplifier must have an I2S input. The PAM8403 and the like are analogue and do not work here.
+
 ## `/lcd.txt`, optional
 
     SPEED=31     MHz, for long wires; 63 is the default
