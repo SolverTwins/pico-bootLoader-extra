@@ -27,7 +27,11 @@ En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y
 
 ![Ocho programas, tal como van a la pantalla](docs/images/screen-shots.png)
 
-*Lo que los programas mandan a la pantalla, tomado en un simulador de la placa.* **Todavía no se ha visto en una pantalla real.**
+*Lo que los programas mandan a la pantalla, tomado en un simulador de la placa.* **En una pantalla real, por ahora, solo ha corrido el programa de prueba:**
+
+![El programa de prueba en una pantalla real](docs/images/screen-real.jpg)
+
+*La primera imagen en un módulo de verdad, el día de Navidad: 63 MHz, y 60,08 Hz medidos en la propia pantalla.*
 
 ### Conexiones
 
@@ -202,7 +206,7 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 
 - **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre y, de los más nuevos, Sunset Riders y Space Ace, que van perfectos. Aún no se han visto en una placa real: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan.
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
-- **La ILI9341, nueva en la v0.9:** solo en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc. En una pantalla real, todavía no.
+- **La ILI9341, nueva en la v0.9:** solo en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc. En un módulo real ha corrido un programa de prueba con el mismo código de pantalla, a 63 MHz y con los colores correctos; los programas, todavía no.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
 - **Las cajas y la batería:** nada. No se han impreso ni montado.
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.

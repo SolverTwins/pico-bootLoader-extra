@@ -545,10 +545,10 @@ index b5d6d78..cf5d268 100644
  #define CAROUSEL_PIC(name) carousel_##name##_444
 diff --git a/drivers/lcd_auto/lcd_auto.c b/drivers/lcd_auto/lcd_auto.c
 new file mode 100644
-index 0000000..4d677a4
+index 0000000..d81dfec
 --- /dev/null
 +++ b/drivers/lcd_auto/lcd_auto.c
-@@ -0,0 +1,701 @@
+@@ -0,0 +1,720 @@
 +// See lcd_auto.h.
 +//
 +// The panel is written column by column of the landscape picture, in the direction it refreshes
@@ -629,26 +629,32 @@ index 0000000..4d677a4
 +    }
 +}
 +
++static uint32_t bb_read(uint8_t command, int bits)
++{
++    gpio_put(LCD_AUTO_CS, 0);
++    gpio_put(LCD_AUTO_DC, 0);
++    bb_out(command);
++    gpio_put(LCD_AUTO_DC, 1);
++    uint32_t v = 0;
++    for (int i = 0; i < bits; i++)
++    {
++        busy_wait_us(1);
++        gpio_put(LCD_AUTO_SCK, 1);
++        busy_wait_us(1);
++        v = v << 1 | gpio_get(LCD_AUTO_MISO);
++        gpio_put(LCD_AUTO_SCK, 0);
++    }
++    gpio_put(LCD_AUTO_CS, 1);
++    busy_wait_us(10);
++    return v;
++}
++
 +static bool ask(void)
 +{
 +    int good = 0;
 +    for (int t = 0; t < 3; t++)
 +    {
-+        gpio_put(LCD_AUTO_CS, 0);
-+        gpio_put(LCD_AUTO_DC, 0);
-+        bb_out(0xD3);
-+        gpio_put(LCD_AUTO_DC, 1);
-+        uint32_t v = 0;
-+        for (int i = 0; i < 32; i++)
-+        {
-+            busy_wait_us(1);
-+            gpio_put(LCD_AUTO_SCK, 1);
-+            busy_wait_us(1);
-+            v = v << 1 | gpio_get(LCD_AUTO_MISO);
-+            gpio_put(LCD_AUTO_SCK, 0);
-+        }
-+        gpio_put(LCD_AUTO_CS, 1);
-+        busy_wait_us(10);
++        const uint32_t v = bb_read(0xD3, 32);
 +        // some modules answer a few bits early or late
 +        for (int s = 0; s < 16; s++)
 +            if (((v >> s) & 0xffff) == 0x9341)
@@ -657,7 +663,20 @@ index 0000000..4d677a4
 +                break;
 +            }
 +    }
-+    return good >= 2;
++    if (good >= 2)
++        return true;
++    // Many modules carry a compatible chip that leaves D3 without an answer and does all the
++    // rest. After a reset they say 08 to 0A (display power mode), against a pull-down as well
++    // as against a pull-up, which a pin with nothing on it cannot do.
++    int same = 0;
++    for (int t = 0; t < 6; t++)
++    {
++        gpio_set_pulls(LCD_AUTO_MISO, t & 1, !(t & 1));
++        busy_wait_us(20);
++        same += bb_read(0x0A, 8) == 0x08;
++    }
++    gpio_pull_down(LCD_AUTO_MISO);
++    return same == 6;
 +}
 +
 +bool lcd_auto_detect(void)

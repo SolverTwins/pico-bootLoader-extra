@@ -4,7 +4,7 @@
 
 En la Waveshare RP2350-PiZero (HW_CONFIG 7) cada programa pregunta al arrancar si hay una ILI9341. Si contesta, la imagen va a ella y el sonido a un amplificador I2S. Si no, todo sale por el mini HDMI, como antes. Un solo `.uf2` para las dos cosas.
 
-**Estado:** probado en dos simuladores del RP2350, uno de ellos con un modelo de la pantalla a nivel de sus pines SPI. Todavía no se ha visto en una pantalla de verdad.
+**Estado:** probado en dos simuladores del RP2350, uno de ellos con un modelo de la pantalla a nivel de sus pines SPI. Un programa de prueba con el mismo código de pantalla ya ha corrido en una placa y un módulo reales (Navidad de 2026): 63 MHz sin errores, colores correctos y 60,08 Hz medidos en la propia pantalla. Los programas, el sonido y el táctil solo se han visto en simuladores.
 
 ## Cables
 
@@ -29,6 +29,10 @@ Los mandos de NES y SNES siguen en 5, 6, 9 y 10, 12, 11. Al arrancar, el program
     HDMI=1       no usar la pantalla
 
 El ZX Spectrum hace caso de SPEED y ROTATE; ColecoJam, solo de ROTATE.
+
+## Si la imagen sigue saliendo por HDMI
+
+La pantalla no contesta. Mira primero SDO (MISO), en el GPIO 16, y cuenta los pines desde VCC: un cable corrido mueve todos los demás. Si está iluminada en blanco, le llega corriente pero no imagen; si está apagada, falta LED, VCC o GND. También se reconocen los módulos cuyo chip no da el número 9341: contestan a la orden 0A.
 
 ## Táctil
 

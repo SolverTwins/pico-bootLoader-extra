@@ -2,9 +2,9 @@
 
 *En español: [SCREEN.es.md](SCREEN.es.md)*
 
-On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program asks at boot for the ID of an ILI9341. When a panel answers, the picture goes there and the sound to an I2S amplifier. When none does, everything comes out of the mini HDMI connector as before. One `.uf2` for both.
+On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program looks at boot for an ILI9341. When a panel answers, the picture goes there and the sound to an I2S amplifier. When none does, everything comes out of the mini HDMI connector as before. One `.uf2` for both.
 
-**State:** tested in two simulators of the RP2350, one of them with a model of the panel at the level of its SPI pins. Not yet seen on a real panel.
+**State:** a test program with the same panel code has run on a real board and module (Christmas Day 2026): 63 MHz without errors, right colours, 60.08 Hz measured from the panel itself. The programs, the sound and the touch screen have only been seen in simulators so far.
 
 ## Wiring
 
@@ -29,6 +29,10 @@ NES and SNES pads stay on 5, 6, 9 and 10, 12, 11. At boot the panel pins are dri
     HDMI=1       leave the panel alone
 
 The ZX Spectrum takes SPEED and ROTATE, ColecoJam only ROTATE.
+
+## If the picture stays on HDMI
+
+The panel does not answer. Look at SDO (MISO) on GPIO 16 first, and count the pins from VCC: one wire out of place moves all the others. A panel that is lit white has power but no picture; a dark one lacks LED, VCC or GND. Modules whose chip does not give the number 9341 are found as well: they are known by their answer to the command 0A.
 
 ## Touch
 
