@@ -69,7 +69,7 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 | `picoKonami88` | Konami 1987-1991 | 16 | sí | RP2350-PiZero (7) |
 | `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | sí | RP2350-PiZero (7) |
 | `picoDataEast` | Data East 1987-1990 | 6 | sí | RP2350-PiZero (7) |
-| `picoDataEast2` | Data East 1984-1988 | 20 | sí | todavía no |
+| `picoDataEast2` | Data East 1984-1988 | 20 | sí | RP2350-PiZero (7) |
 | `picoNamco86` | Namco 1984-1987 | 11 | sí | RP2350-PiZero (7) |
 | `picoSegaSys1` | Sega System 1/2 | 14 | sí | RP2350-PiZero (7) |
 | `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí | RP2350-PiZero (7) |
@@ -79,15 +79,15 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 | `picoTechnos` | Tecmo, Technos | 12 | sí | RP2350-PiZero (7) |
 | `picoSNK` | SNK 1985-1990 | 15 | sí | RP2350-PiZero (7) |
 | `picoTaito` | Taito 1986-1990 | 12 | sí | RP2350-PiZero (7) |
-| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí | todavía no |
+| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí | RP2350-PiZero (7) |
 | `picoMidway` | Williams, Midway | 16 | sí | RP2350-PiZero (7) |
-| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí | todavía no |
+| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí | RP2350-PiZero (7) |
 | `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí | RP2350-PiZero (7) |
-| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí | todavía no |
+| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí | RP2350-PiZero (7) |
 | `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos | RP2350-PiZero (7) |
-| `picoCPC` | Amstrad CPC 6128 | | sí | todavía no |
+| `picoCPC` | Amstrad CPC 6128 | | sí | RP2350-PiZero (7) |
 | `picoMSX` | MSX y MSX2 | | sí | RP2350-PiZero (7) |
-| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no | todavía no |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no | RP2350-PiZero (7) |
 
 **RP2350-PiZero (7)** en la última columna quiere decir que se ha jugado al menos a un juego de ese programa en esa placa, no a todos. En las demás placas no se ha probado nada todavía: esta tabla se completa con lo que [cuentes de la tuya](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose).
 
@@ -125,7 +125,7 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 | 6 | Waveshare RP2350-Zero, PicoNES Mini PCB | `pico-extra_WaveShareRP2350ZeroWithPCB_arm.zip` | 2: picoKonami, picoLaserdisc |
 | 9 | Waveshare RP2350-USB-A, PicoNES Micro PCB | `pico-extra_WaveShare2350USBA_arm_piousb.zip` | 2: picoKonami, picoLaserdisc |
 
-**Solo se ha probado de verdad en la RP2350-PiZero**, y no con todos los programas: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada. La elección entre HDMI e ILI9341 es solo para HW_CONFIG 7.
+**Solo se ha probado de verdad en la RP2350-PiZero**, con al menos un juego de cada programa: mira [Qué se ha probado](#qué-se-ha-probado). Para las demás placas los programas compilan, y no se sabe nada más. Si pruebas alguno, abre un issue y cuenta cómo ha ido. Para la PicoPocket (HW_CONFIG 20) no hay nada. La elección entre HDMI e ILI9341 es solo para HW_CONFIG 7.
 
 ## Instalación
 
@@ -210,7 +210,7 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 
 ## Qué se ha probado
 
-- **En la placa (HW_CONFIG 7):** la última columna de [la tabla de programas](#los-programas).
+- **En la placa (HW_CONFIG 7):** al menos un juego de cada programa, probado por Jose hasta el 26 de diciembre de 2026, y el teclado en pantalla del Amstrad CPC y del ZX Spectrum. No todos los juegos.
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
 - **La ILI9341, nueva en la v0.9:** en una RP2350-PiZero real con un módulo rojo de 2,8" funciona, probado por Jose el 25 de diciembre de 2026; no con todos los programas. Ahí faltan por probar el sonido I2S y el táctil. Antes, en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
