@@ -72,7 +72,7 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 | `picoDataEast2` | Data East 1984-1988 | 20 | sí | todavía no |
 | `picoNamco86` | Namco 1984-1987 | 11 | sí | RP2350-PiZero (7) |
 | `picoSegaSys1` | Sega System 1/2 | 14 | sí | RP2350-PiZero (7) |
-| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí | todavía no |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí | RP2350-PiZero (7) |
 | `picoIremM62` | Irem M62 | 9 | sí | RP2350-PiZero (7) |
 | `picoIremM72` | Irem M72 | 13 | sí | RP2350-PiZero (7) |
 | `picoTecmo` | Tecmo 1986-1988 | 3 | sí | RP2350-PiZero (7) |

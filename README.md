@@ -72,7 +72,7 @@ More about it, with the options for long wires and for turning the picture, in [
 | `picoDataEast2` | Data East 1984-1988 | 20 | yes | not yet |
 | `picoNamco86` | Namco 1984-1987 | 11 | yes | RP2350-PiZero (7) |
 | `picoSegaSys1` | Sega System 1/2 | 14 | yes | RP2350-PiZero (7) |
-| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | yes | not yet |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | yes | RP2350-PiZero (7) |
 | `picoIremM62` | Irem M62 | 9 | yes | RP2350-PiZero (7) |
 | `picoIremM72` | Irem M72 | 13 | yes | RP2350-PiZero (7) |
 | `picoTecmo` | Tecmo 1986-1988 | 3 | yes | RP2350-PiZero (7) |
