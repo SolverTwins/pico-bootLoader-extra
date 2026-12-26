@@ -82,11 +82,11 @@ More about it, with the options for long wires and for turning the picture, in [
 | `picoTaito82` | Taito 1982-1986, Irem | 14 | yes | not yet |
 | `picoMidway` | Williams, Midway | 16 | yes | RP2350-PiZero (7) |
 | `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | yes | not yet |
-| `picoToki` | Toki, Snow Bros, Cabal... | 13 | yes | not yet |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | yes | RP2350-PiZero (7) |
 | `picoToaplan1` | Toaplan 1985-1991 | 8 | yes | not yet |
 | `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 of them | RP2350-PiZero (7) |
 | `picoCPC` | Amstrad CPC 6128 | | yes | not yet |
-| `picoMSX` | MSX and MSX2 | | yes | not yet |
+| `picoMSX` | MSX and MSX2 | | yes | RP2350-PiZero (7) |
 | `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum at 60 and 50 Hz, by fruit-bat. Board 7 only | | no | not yet |
 
 **RP2350-PiZero (7)** in the last column means that at least one game of that program has been played on that board, not all of them. On the other boards nothing has been tried yet: your [board report](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose) is what fills this table.

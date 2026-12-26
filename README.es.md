@@ -82,11 +82,11 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 | `picoTaito82` | Taito 1982-1986, Irem | 14 | sí | todavía no |
 | `picoMidway` | Williams, Midway | 16 | sí | RP2350-PiZero (7) |
 | `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí | todavía no |
-| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí | todavía no |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí | RP2350-PiZero (7) |
 | `picoToaplan1` | Toaplan 1985-1991 | 8 | sí | todavía no |
 | `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos | RP2350-PiZero (7) |
 | `picoCPC` | Amstrad CPC 6128 | | sí | todavía no |
-| `picoMSX` | MSX y MSX2 | | sí | todavía no |
+| `picoMSX` | MSX y MSX2 | | sí | RP2350-PiZero (7) |
 | `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no | todavía no |
 
 **RP2350-PiZero (7)** en la última columna quiere decir que se ha jugado al menos a un juego de ese programa en esa placa, no a todos. En las demás placas no se ha probado nada todavía: esta tabla se completa con lo que [cuentes de la tuya](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose).
