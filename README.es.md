@@ -14,6 +14,8 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 > **Overclock.** En la RP2350-PiZero (HW_CONFIG 7), casi todos los programas de arcade, el CPC y el MSX ponen el chip a 504 MHz y 1,70 V; en las demás placas, a 384 MHz y 1,35 V. Es mucho más de lo que indica el fabricante. No todas las placas tienen por qué aguantarlo, y lo haces por tu cuenta y riesgo. picoKonami y picoLaserdisc no lo hacen.
 
+> **La imagen a 504 MHz.** En la RP2350-PiZero depende del monitor o de la televisión. En unos la imagen es estable; en otros baila o se corta, con la misma placa y el mismo programa. Si te pasa, no están rotos ni la placa ni el programa: prueba otra pantalla, o una [ILI9341](#nuevo-en-la-v09-hdmi-o-una-pantalla-pequeña), que no usa el HDMI.
+
 ## Nuevo en la v0.9: HDMI o una pantalla pequeña
 
 En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y para una pantalla ILI9341. Cada programa, y el bootloader, busca la pantalla al arrancar. Si contesta, la imagen va a ella; si no, todo sale por el mini HDMI, como siempre. No hay que elegir nada.
@@ -55,37 +57,41 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 
 298 juegos de arcade y laserdisc en 26 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
 
-| Programa | Juegos de | Cuántos | PSRAM |
-|---|---|---|---|
-| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no |
-| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no |
-| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | sí |
-| `picoCapcom` | Capcom 1984-1987 | 12 | sí |
-| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | sí |
-| `picoKonami2` | Konami 1983-1986 | 7 | sí |
-| `picoKonami87` | Konami 1986-1988 | 7 | sí |
-| `picoKonami88` | Konami 1987-1991 | 16 | sí |
-| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | sí |
-| `picoDataEast` | Data East 1987-1990 | 6 | sí |
-| `picoDataEast2` | Data East 1984-1988 | 20 | sí |
-| `picoNamco86` | Namco 1984-1987 | 11 | sí |
-| `picoSegaSys1` | Sega System 1/2 | 14 | sí |
-| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí |
-| `picoIremM62` | Irem M62 | 9 | sí |
-| `picoIremM72` | Irem M72 | 13 | sí |
-| `picoTecmo` | Tecmo 1986-1988 | 3 | sí |
-| `picoTechnos` | Tecmo, Technos | 12 | sí |
-| `picoSNK` | SNK 1985-1990 | 15 | sí |
-| `picoTaito` | Taito 1986-1990 | 12 | sí |
-| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí |
-| `picoMidway` | Williams, Midway | 16 | sí |
-| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí |
-| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí |
-| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí |
-| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos |
-| `picoCPC` | Amstrad CPC 6128 | | sí |
-| `picoMSX` | MSX y MSX2 | | sí |
-| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no |
+| Programa | Juegos de | Cuántos | PSRAM | Probado en una placa real |
+|---|---|---|---|---|
+| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no | RP2350-PiZero (7) |
+| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no | RP2350-PiZero (7) |
+| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | sí | RP2350-PiZero (7) |
+| `picoCapcom` | Capcom 1984-1987 | 12 | sí | RP2350-PiZero (7) |
+| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | sí | RP2350-PiZero (7) |
+| `picoKonami2` | Konami 1983-1986 | 7 | sí | RP2350-PiZero (7) |
+| `picoKonami87` | Konami 1986-1988 | 7 | sí | RP2350-PiZero (7) |
+| `picoKonami88` | Konami 1987-1991 | 16 | sí | RP2350-PiZero (7) |
+| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | sí | RP2350-PiZero (7) |
+| `picoDataEast` | Data East 1987-1990 | 6 | sí | RP2350-PiZero (7) |
+| `picoDataEast2` | Data East 1984-1988 | 20 | sí | todavía no |
+| `picoNamco86` | Namco 1984-1987 | 11 | sí | RP2350-PiZero (7) |
+| `picoSegaSys1` | Sega System 1/2 | 14 | sí | RP2350-PiZero (7) |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí | todavía no |
+| `picoIremM62` | Irem M62 | 9 | sí | RP2350-PiZero (7) |
+| `picoIremM72` | Irem M72 | 13 | sí | RP2350-PiZero (7) |
+| `picoTecmo` | Tecmo 1986-1988 | 3 | sí | RP2350-PiZero (7) |
+| `picoTechnos` | Tecmo, Technos | 12 | sí | RP2350-PiZero (7) |
+| `picoSNK` | SNK 1985-1990 | 15 | sí | RP2350-PiZero (7) |
+| `picoTaito` | Taito 1986-1990 | 12 | sí | RP2350-PiZero (7) |
+| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí | todavía no |
+| `picoMidway` | Williams, Midway | 16 | sí | RP2350-PiZero (7) |
+| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí | todavía no |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí | todavía no |
+| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí | todavía no |
+| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos | RP2350-PiZero (7) |
+| `picoCPC` | Amstrad CPC 6128 | | sí | todavía no |
+| `picoMSX` | MSX y MSX2 | | sí | todavía no |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no | todavía no |
+
+**RP2350-PiZero (7)** en la última columna quiere decir que se ha jugado al menos a un juego de ese programa en esa placa, no a todos. En las demás placas no se ha probado nada todavía: esta tabla se completa con lo que [cuentes de la tuya](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose).
+
+`picoKonami` y `picoGradius` van a pasar a los programas de Frank, [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) y [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander), para que todos esos juegos estén en un solo sitio. Se quedan aquí hasta que estén allí.
 
 ![Los dibujos del menú](docs/images/menu.png)
 
@@ -204,7 +210,7 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 
 ## Qué se ha probado
 
-- **En la placa (HW_CONFIG 7):** uno o más juegos de los programas hechos hasta el 23 de diciembre y, de los más nuevos, Sunset Riders y Space Ace, que van perfectos. Aún no se han visto en una placa real: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki y Toaplan.
+- **En la placa (HW_CONFIG 7):** la última columna de [la tabla de programas](#los-programas).
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
 - **La ILI9341, nueva en la v0.9:** en una RP2350-PiZero real con un módulo rojo de 2,8" funciona, probado por Jose el 25 de diciembre de 2026; no con todos los programas. Ahí faltan por probar el sonido I2S y el táctil. Antes, en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
@@ -216,7 +222,9 @@ Mira también el [CHANGELOG](CHANGELOG.md).
 
 ## Agradecimientos
 
-A **Frank Hoedemakers**, por todo lo que sostiene esto. También a MAME y sus autores, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum y GalaginoPlus, Matt Ownby y el equipo de Hypseus, y los autores que se nombran en la licencia de cada carpeta.
+A **Frank Hoedemakers** antes que a nadie. Suyos son el bootloader, el menú, los ajustes y el código común de todos los programas de aquí, y también los programas de los que salen varios de estos. Sin su trabajo, compartido con todos, nada de esto existiría; el mérito es suyo. Gracias, Frank.
+
+También a MAME y sus autores, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum y GalaginoPlus, Matt Ownby y el equipo de Hypseus, y los autores que se nombran en la licencia de cada carpeta.
 
 Por Jose ([SolverTwins](https://github.com/SolverTwins)). Los programas se han escrito con Claude, de Anthropic.
 

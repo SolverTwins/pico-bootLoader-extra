@@ -14,6 +14,8 @@ More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for
 
 > **Overclock.** On the RP2350-PiZero (HW_CONFIG 7) nearly all the arcade programs, the CPC and MSX run the chip at 504 MHz and 1.70 V, and at 384 MHz and 1.35 V on the other boards. That is far above its specification. Not every board has to stand it, and it is at your own risk. picoKonami and picoLaserdisc do not do it.
 
+> **The picture at 504 MHz.** On the RP2350-PiZero it depends on the monitor or television. On some the picture is steady; on others it is unstable or drops out, with the same board and the same program. If that happens, neither the board nor the program is broken: try another display, or an [ILI9341 screen](#new-in-v09-hdmi-or-a-small-screen), which does not use HDMI.
+
 ## New in v0.9: HDMI or a small screen
 
 On the Waveshare RP2350-PiZero the same `.uf2` now works with a television and with a small ILI9341 screen. Each program, and the boot loader, looks for the panel at boot. If it answers, the picture goes there; if not, everything comes out of the mini HDMI connector as before. There is nothing to choose.
@@ -55,37 +57,41 @@ More about it, with the options for long wires and for turning the picture, in [
 
 298 arcade and laserdisc games in 26 programs, and three computers. [GAMES.txt](GAMES.txt) lists every game with its folder and its MAME sets.
 
-| Program | Games of | How many | PSRAM |
-|---|---|---|---|
-| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no |
-| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no |
-| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | yes |
-| `picoCapcom` | Capcom 1984-1987 | 12 | yes |
-| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | yes |
-| `picoKonami2` | Konami 1983-1986 | 7 | yes |
-| `picoKonami87` | Konami 1986-1988 | 7 | yes |
-| `picoKonami88` | Konami 1987-1991 | 16 | yes |
-| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | yes |
-| `picoDataEast` | Data East 1987-1990 | 6 | yes |
-| `picoDataEast2` | Data East 1984-1988 | 20 | yes |
-| `picoNamco86` | Namco 1984-1987 | 11 | yes |
-| `picoSegaSys1` | Sega System 1/2 | 14 | yes |
-| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | yes |
-| `picoIremM62` | Irem M62 | 9 | yes |
-| `picoIremM72` | Irem M72 | 13 | yes |
-| `picoTecmo` | Tecmo 1986-1988 | 3 | yes |
-| `picoTechnos` | Tecmo, Technos | 12 | yes |
-| `picoSNK` | SNK 1985-1990 | 15 | yes |
-| `picoTaito` | Taito 1986-1990 | 12 | yes |
-| `picoTaito82` | Taito 1982-1986, Irem | 14 | yes |
-| `picoMidway` | Williams, Midway | 16 | yes |
-| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | yes |
-| `picoToki` | Toki, Snow Bros, Cabal... | 13 | yes |
-| `picoToaplan1` | Toaplan 1985-1991 | 8 | yes |
-| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 of them |
-| `picoCPC` | Amstrad CPC 6128 | | yes |
-| `picoMSX` | MSX and MSX2 | | yes |
-| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum at 60 and 50 Hz, by fruit-bat. Board 7 only | | no |
+| Program | Games of | How many | PSRAM | Tried on a real board |
+|---|---|---|---|---|
+| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no | RP2350-PiZero (7) |
+| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no | RP2350-PiZero (7) |
+| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | yes | RP2350-PiZero (7) |
+| `picoCapcom` | Capcom 1984-1987 | 12 | yes | RP2350-PiZero (7) |
+| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | yes | RP2350-PiZero (7) |
+| `picoKonami2` | Konami 1983-1986 | 7 | yes | RP2350-PiZero (7) |
+| `picoKonami87` | Konami 1986-1988 | 7 | yes | RP2350-PiZero (7) |
+| `picoKonami88` | Konami 1987-1991 | 16 | yes | RP2350-PiZero (7) |
+| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | yes | RP2350-PiZero (7) |
+| `picoDataEast` | Data East 1987-1990 | 6 | yes | RP2350-PiZero (7) |
+| `picoDataEast2` | Data East 1984-1988 | 20 | yes | not yet |
+| `picoNamco86` | Namco 1984-1987 | 11 | yes | RP2350-PiZero (7) |
+| `picoSegaSys1` | Sega System 1/2 | 14 | yes | RP2350-PiZero (7) |
+| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | yes | not yet |
+| `picoIremM62` | Irem M62 | 9 | yes | RP2350-PiZero (7) |
+| `picoIremM72` | Irem M72 | 13 | yes | RP2350-PiZero (7) |
+| `picoTecmo` | Tecmo 1986-1988 | 3 | yes | RP2350-PiZero (7) |
+| `picoTechnos` | Tecmo, Technos | 12 | yes | RP2350-PiZero (7) |
+| `picoSNK` | SNK 1985-1990 | 15 | yes | RP2350-PiZero (7) |
+| `picoTaito` | Taito 1986-1990 | 12 | yes | RP2350-PiZero (7) |
+| `picoTaito82` | Taito 1982-1986, Irem | 14 | yes | not yet |
+| `picoMidway` | Williams, Midway | 16 | yes | RP2350-PiZero (7) |
+| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | yes | not yet |
+| `picoToki` | Toki, Snow Bros, Cabal... | 13 | yes | not yet |
+| `picoToaplan1` | Toaplan 1985-1991 | 8 | yes | not yet |
+| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 of them | RP2350-PiZero (7) |
+| `picoCPC` | Amstrad CPC 6128 | | yes | not yet |
+| `picoMSX` | MSX and MSX2 | | yes | not yet |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum at 60 and 50 Hz, by fruit-bat. Board 7 only | | no | not yet |
+
+**RP2350-PiZero (7)** in the last column means that at least one game of that program has been played on that board, not all of them. On the other boards nothing has been tried yet: your [board report](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose) is what fills this table.
+
+`picoKonami` and `picoGradius` are going to move to Frank's own [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) and [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander), so that all those games are in one place. They stay here until they are there.
 
 ![The pictures in the menu](docs/images/menu.png)
 
@@ -204,7 +210,7 @@ They are meant to change nothing for a program or a board that does not ask for 
 
 ## What was tried
 
-- **On the board (HW_CONFIG 7):** one or more games of the programs of up to 23 December, and of the newest Sunset Riders and Space Ace, which run perfectly. Not yet on a real board: Sega System 16, Taito 1982-1986, Data East 1984-1988, Jaleco, Toki and Toaplan.
+- **On the board (HW_CONFIG 7):** the last column of [the table of programs](#the-programs).
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
 - **The ILI9341, new in v0.9:** on a real RP2350-PiZero with a red 2.8" module it works, tried by Jose on 25 December 2026; not with every program. The I2S sound and the touch screen are still to be tried there. Before that, in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games.
 - **Speed:** on a model of the board, one or more games of each program: see [pico-arcade](pico-arcade/README.md#speed).
@@ -216,7 +222,9 @@ See also the [CHANGELOG](CHANGELOG.md).
 
 ## Thanks
 
-To **Frank Hoedemakers**, for all that this stands on. Also to MAME and its authors, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum and GalaginoPlus, Matt Ownby and the Hypseus team, and the authors named in each folder's licence.
+To **Frank Hoedemakers** first of all. The boot loader, the menu, the settings and the common code under every program here are his, and so are the programs that several of these were made from. Without his work, shared with everybody, none of this would exist; the merit is his. Thank you, Frank.
+
+Also to MAME and its authors, fruit-bat (ZX Spectrum), Dan Cogliano (ColecoJam), Till Harbaum and GalaginoPlus, Matt Ownby and the Hypseus team, and the authors named in each folder's licence.
 
 By Jose ([SolverTwins](https://github.com/SolverTwins)). The programs were written with Anthropic Claude.
 

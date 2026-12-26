@@ -2,6 +2,8 @@
 
 Twelve Konami arcade games of 1983-1986 for RP2350 boards. It is made from Frank Hoedemakers' [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino), itself a port of Till Harbaum's Galagino and of GalaginoPlus. It is a separate program so that neither replaces the other, and it offers only the games that pico-galagino does not have.
 
+These games are going to move to [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino). This program stays here until they are there.
+
 On the RP2350-PiZero the picture goes to an ILI9341 panel when one is connected, and to HDMI when not, since v0.9: [wiring and touch](../docs/SCREEN.md).
 
 It needs neither PSRAM nor HSTX, does not overclock, and is built for 13 boards.
