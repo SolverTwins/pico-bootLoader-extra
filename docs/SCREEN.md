@@ -38,7 +38,7 @@ HDMI goes first, so a handheld plays on the television when you plug it in. It i
 - **A television that is off** counts as connected while its cable is plugged in.
 - **To use the panel all the same:** pull the HDMI cable out, or hold a finger on the glass while you switch on (it needs T_IRQ). That lasts until the power goes.
 
-New in v0.9.1. The voltages it goes by were measured on a real board with one monitor: 3.29 V with the cable, on or off, and 0.03 V without.
+New in v0.9.1, and tried on a real RP2350-PiZero with an LG monitor. The voltages measured there on the wire it goes by: 3.29 V with the cable, monitor on or off, and 0.03 V without.
 
 ## `/lcd.txt`, optional
 

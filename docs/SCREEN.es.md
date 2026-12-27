@@ -38,7 +38,7 @@ El HDMI va primero, así que una portátil se ve en la tele cuando la enchufas. 
 - **Una tele apagada** cuenta como conectada mientras tenga el cable puesto.
 - **Para usar la pantalla pequeña de todos modos:** quita el cable HDMI, o deja un dedo en el cristal al encender (hace falta T_IRQ). Dura hasta que se quita la corriente.
 
-Nuevo en la v0.9.1. Los voltajes por los que se guía se midieron en una placa real con un monitor: 3,29 V con el cable, encendido o apagado, y 0,03 V sin él.
+Nuevo en la v0.9.1, y probado en una RP2350-PiZero real con un monitor LG. Los voltajes medidos ahí en el cable por el que se guía: 3,29 V con el cable, con el monitor encendido o apagado, y 0,03 V sin él.
 
 ## `/lcd.txt`, opcional
 
