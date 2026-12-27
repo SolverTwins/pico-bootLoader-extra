@@ -2,7 +2,13 @@
 
 *En español: [SCREEN.es.md](SCREEN.es.md)*
 
-On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program looks at boot for an ILI9341. When a panel answers, the picture goes there and the sound to an I2S amplifier. When none does, everything comes out of the mini HDMI connector as before. One `.uf2` for both.
+On the Waveshare RP2350-PiZero (HW_CONFIG 7) every program looks at boot for an ILI9341 and for a monitor on the mini HDMI connector. One `.uf2` for both.
+
+| At boot | Picture | Sound |
+|---|---|---|
+| HDMI cable connected | Monitor or television; the panel is switched off | HDMI |
+| Panel, and nothing on HDMI | Panel | I2S amplifier |
+| No panel | HDMI, as before | HDMI |
 
 **State:** works on a real RP2350-PiZero with a red 2.8" module (25 December 2026): 63 MHz without errors, right colours, 60.08 Hz measured from the panel itself. Not every program has been tried there, and the I2S sound and the touch screen have only been seen in simulators so far.
 
@@ -24,6 +30,16 @@ NES and SNES pads stay on 5, 6, 9 and 10, 12, 11. At boot the panel pins are dri
 
 The amplifier must have an I2S input. The PAM8403 and the like are analogue and do not work here.
 
+## With a monitor connected
+
+HDMI goes first, so a handheld plays on the television when you plug it in. It is decided at boot: connect the cable, then switch on. To change it later, switch off and on.
+
+- **LED on GPIO 22:** the light of the panel goes off as well. With LED on 3V3 it cannot be switched off, and the panel is painted black.
+- **A television that is off** counts as connected while its cable is plugged in.
+- **To use the panel all the same:** pull the HDMI cable out, or hold a finger on the glass while you switch on (it needs T_IRQ). That lasts until the power goes.
+
+New in v0.9.1. The voltages it goes by were measured on a real board with one monitor: 3.29 V with the cable, on or off, and 0.03 V without.
+
 ## `/lcd.txt`, optional
 
     SPEED=31     MHz, for long wires; 63 is the default
@@ -34,7 +50,7 @@ The ZX Spectrum takes SPEED and ROTATE, ColecoJam only ROTATE.
 
 ## If the picture stays on HDMI
 
-The panel does not answer. Look at SDO (MISO) on GPIO 16 first, and count the pins from VCC: one wire out of place moves all the others. A panel that is lit white has power but no picture; a dark one lacks LED, VCC or GND. Modules whose chip does not give the number 9341 are found as well: they are known by their answer to the command 0A.
+If no HDMI cable is connected, the panel does not answer. Look at SDO (MISO) on GPIO 16 first, and count the pins from VCC: one wire out of place moves all the others. A panel that is lit white has power but no picture; a dark one lacks LED, VCC or GND. Modules whose chip does not give the number 9341 are found as well: they are known by their answer to the command 0A.
 
 ## Touch
 
@@ -45,6 +61,7 @@ The boot loader calibrates the panel at the first touch (three crosses) and writ
 ## How it works
 
 - `pico_shared/drivers/lcd_auto` (in `patches/pico_shared.patch`) looks for the panel, sends the framebuffer by DMA from interrupts of core1, gives the program its 60.000 Hz vertical sync and empties the audio ring into an I2S state machine. The panel layer and the tick are Frank Hoedemakers' own `drivers/ili9341`.
+- The board leaves the hot plug pin of HDMI open. But a monitor pulls the clock of its EDID up (GPIO 45): pulled down and let go, the wire comes back up when there is one.
 - `dvi::DVI` gets a `noOutput` flag: the object is there, with its audio ring and its frame counter, but claims no PIO, no DMA and no TMDS buffers. The programs do not notice.
 - A frame is written column by column, in the direction of the panel's refresh, and starts where the refresh cannot cross it.
 - 320x240 at 63 MHz takes 19.6 ms, 51 frames a second. Black borders are found every frame and left out, so a 256x224 game reaches 60.

@@ -1,6 +1,7 @@
 // One program for HDMI (PicoDVI) and for an SPI ILI9341: at boot the panel is asked for its ID,
-// and when it answers the picture goes there instead of to the HDMI connector, and the sound to
-// an I2S amplifier. Everything else in the program stays as it is: it draws in the same
+// and when it answers, and there is no monitor on the HDMI connector, the picture goes there, and
+// the sound to an I2S amplifier. With a monitor connected the panel is switched off, unless a
+// finger is on its glass while the program starts. Everything else in the program stays as it is: it draws in the same
 // framebuffer, writes the same audio ring, and sees the same 60.000 Hz vertical sync.
 //
 // Compiled when CMake defines FRENS_LCD_AUTO (HW_CONFIG 7, Waveshare RP2350-PiZero).
@@ -32,6 +33,14 @@ extern "C" {
 #define LCD_AUTO_T_CS 23
 #define LCD_AUTO_T_IRQ 24
 #endif
+// The clock of the monitor's EDID: up when a monitor is connected
+#ifndef LCD_AUTO_HDMI_SCL
+#define LCD_AUTO_HDMI_SCL 45
+#endif
+// POWMAN scratch register that remembers the finger; pico-bootLoader uses 0 to 5
+#ifndef LCD_AUTO_SCRATCH
+#define LCD_AUTO_SCRATCH 7
+#endif
 #ifndef LCD_AUTO_I2S_DIN
 #define LCD_AUTO_I2S_DIN 25
 #define LCD_AUTO_I2S_BCLK 26 // LRC is the pin after it
@@ -41,7 +50,7 @@ extern "C" {
 extern bool lcd_auto_on; // the panel answered
 
 // Reset the panel and read its ID by hand (about 60 ms without a panel, 12 ms with one).
-// The answer is kept in lcd_auto_on.
+// The answer is kept in lcd_auto_on: false also when there is a panel and a monitor.
 bool lcd_auto_detect(void);
 // clk_peri from clk_sys, for an SPI clock of up to hz; call it before other SPI devices start.
 void lcd_auto_clocks(uint32_t hz);

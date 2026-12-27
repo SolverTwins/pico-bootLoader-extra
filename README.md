@@ -18,7 +18,7 @@ More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for
 
 ## New in v0.9: HDMI or a small screen
 
-On the Waveshare RP2350-PiZero the same `.uf2` now works with a television and with a small ILI9341 screen. Each program, and the boot loader, looks for the panel at boot. If it answers, the picture goes there; if not, everything comes out of the mini HDMI connector as before. There is nothing to choose.
+On the Waveshare RP2350-PiZero the same `.uf2` now works with a television and with a small ILI9341 screen. Each program, and the boot loader, looks at boot. With an HDMI cable connected everything goes to the television, and the panel is switched off (new in v0.9.1). Without it, picture and sound go to the panel. With no panel it is HDMI, as before. There is nothing to choose.
 
 ![How it decides](docs/images/screen-how.png)
 
@@ -212,7 +212,7 @@ They are meant to change nothing for a program or a board that does not ask for 
 
 - **On the board (HW_CONFIG 7):** at least one game of every program, tried by Jose up to 26 December 2026, and the keyboard on the screen of the Amstrad CPC and the ZX Spectrum. Not every game.
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
-- **The ILI9341, new in v0.9:** on a real RP2350-PiZero with a red 2.8" module it works, tried by Jose on 25 December 2026; not with every program. The I2S sound and the touch screen are still to be tried there. Before that, in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games.
+- **The ILI9341, new in v0.9:** on a real RP2350-PiZero with a red 2.8" module it works, tried by Jose on 25 December 2026; not with every program. The I2S sound, the touch screen and the choice of HDMI when there is a monitor (v0.9.1) are still to be tried there. Before that, in simulators of the RP2350, one of them with a model of the panel down to its SPI pins. One game of each of the 22 arcade programs, the CPC, MSX, the Spectrum, Dragon's Lair and the boot loader; of the others, the start and the menu. Touch was tried in the boot loader and with the keyboards, not in the laserdisc games.
 - **Speed:** on a model of the board, one or more games of each program: see [pico-arcade](pico-arcade/README.md#speed).
 - **The cases and the battery:** nothing. They have not been printed or built.
 - **On other boards:** nothing. Memory and speed have to be looked at there.

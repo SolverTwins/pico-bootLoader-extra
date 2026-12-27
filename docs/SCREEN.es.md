@@ -2,7 +2,13 @@
 
 *In English: [SCREEN.md](SCREEN.md)*
 
-En la Waveshare RP2350-PiZero (HW_CONFIG 7) cada programa pregunta al arrancar si hay una ILI9341. Si contesta, la imagen va a ella y el sonido a un amplificador I2S. Si no, todo sale por el mini HDMI, como antes. Un solo `.uf2` para las dos cosas.
+En la Waveshare RP2350-PiZero (HW_CONFIG 7) cada programa mira al arrancar si hay una ILI9341 y si hay un monitor en el mini HDMI. Un solo `.uf2` para las dos cosas.
+
+| Al arrancar | Imagen | Sonido |
+|---|---|---|
+| Cable HDMI conectado | Monitor o televisión; la pantalla pequeña se apaga | HDMI |
+| Pantalla pequeña, y nada en el HDMI | Pantalla pequeña | Amplificador I2S |
+| Sin pantalla pequeña | HDMI, como antes | HDMI |
 
 **Estado:** funciona en una RP2350-PiZero real con un módulo rojo de 2,8" (25 de diciembre de 2026): 63 MHz sin errores, colores correctos y 60,08 Hz medidos en la propia pantalla. No se han probado ahí todos los programas, y el sonido I2S y el táctil, por ahora, solo se han visto en simuladores.
 
@@ -24,6 +30,16 @@ Los mandos de NES y SNES siguen en 5, 6, 9 y 10, 12, 11. Al arrancar, el program
 
 El amplificador tiene que tener entrada I2S. Los PAM8403 y parecidos son analógicos y no sirven aquí.
 
+## Con un monitor conectado
+
+El HDMI va primero, así que una portátil se ve en la tele cuando la enchufas. Se decide al arrancar: conecta el cable y luego enciende. Para cambiar después, apaga y enciende.
+
+- **LED al GPIO 22:** también se apaga la luz de la pantalla pequeña. Con LED a 3V3 no se puede apagar, y se pinta de negro.
+- **Una tele apagada** cuenta como conectada mientras tenga el cable puesto.
+- **Para usar la pantalla pequeña de todos modos:** quita el cable HDMI, o deja un dedo en el cristal al encender (hace falta T_IRQ). Dura hasta que se quita la corriente.
+
+Nuevo en la v0.9.1. Los voltajes por los que se guía se midieron en una placa real con un monitor: 3,29 V con el cable, encendido o apagado, y 0,03 V sin él.
+
 ## `/lcd.txt`, opcional
 
     SPEED=31     MHz, para cables largos; lo normal es 63
@@ -34,7 +50,7 @@ El ZX Spectrum hace caso de SPEED y ROTATE; ColecoJam, solo de ROTATE.
 
 ## Si la imagen sigue saliendo por HDMI
 
-La pantalla no contesta. Mira primero SDO (MISO), en el GPIO 16, y cuenta los pines desde VCC: un cable corrido mueve todos los demás. Si está iluminada en blanco, le llega corriente pero no imagen; si está apagada, falta LED, VCC o GND. También se reconocen los módulos cuyo chip no da el número 9341: contestan a la orden 0A.
+Si no hay ningún cable HDMI puesto, es que la pantalla no contesta. Mira primero SDO (MISO), en el GPIO 16, y cuenta los pines desde VCC: un cable corrido mueve todos los demás. Si está iluminada en blanco, le llega corriente pero no imagen; si está apagada, falta LED, VCC o GND. También se reconocen los módulos cuyo chip no da el número 9341: contestan a la orden 0A.
 
 ## Táctil
 

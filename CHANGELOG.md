@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v0.9.1 (27 December 2026)
+
+- RP2350-PiZero with an ILI9341: when an HDMI cable is connected at boot, picture and sound go to the television and the panel is switched off, light included if LED is on GPIO 22. A finger on the glass while switching on keeps the panel. In every program and in pico-bootLoader; see [docs/SCREEN.md](docs/SCREEN.md#with-a-monitor-connected).
+- ColecoJam on the RP2350-PiZero: its three optional buttons move from GPIO 22, 23 and 24, which belong to the panel, to 4, 7 and 8.
+- Nothing changes on the other boards.
+
+## v0.9.1 (27 de diciembre de 2026)
+
+- RP2350-PiZero con una ILI9341: si al arrancar hay un cable HDMI conectado, la imagen y el sonido van a la televisión y la pantalla pequeña se apaga, también su luz si LED va al GPIO 22. Con un dedo en el cristal al encender se queda la pequeña. En todos los programas y en pico-bootLoader; ver [docs/SCREEN.es.md](docs/SCREEN.es.md#con-un-monitor-conectado).
+- ColecoJam en la RP2350-PiZero: sus tres botones opcionales pasan de los GPIO 22, 23 y 24, que son de la pantalla, a los 4, 7 y 8.
+- En las demás placas no cambia nada.
+
 ## v0.9 (25 December 2026)
 
 - RP2350-PiZero: every program, the boot loader and the ZX Spectrum show their picture on an SPI ILI9341 when one is connected, and on HDMI when not, with the same `.uf2`. Sound on an I2S amplifier, touch screen as buttons and keyboard. See [docs/SCREEN.md](docs/SCREEN.md).

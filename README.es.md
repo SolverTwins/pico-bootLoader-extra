@@ -18,7 +18,7 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 ## Nuevo en la v0.9: HDMI o una pantalla pequeña
 
-En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y para una pantalla ILI9341. Cada programa, y el bootloader, busca la pantalla al arrancar. Si contesta, la imagen va a ella; si no, todo sale por el mini HDMI, como siempre. No hay que elegir nada.
+En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y para una pantalla ILI9341. Cada programa, y el bootloader, lo mira al arrancar. Con un cable HDMI conectado todo va a la televisión y la pantalla pequeña se apaga (nuevo en la v0.9.1). Sin él, la imagen y el sonido van a la pantalla pequeña. Si no hay pantalla pequeña, HDMI, como siempre. No hay que elegir nada.
 
 ![Cómo lo decide](docs/images/screen-how.es.png)
 
@@ -212,7 +212,7 @@ Están pensados para no cambiar nada en un programa o una placa que no los pida:
 
 - **En la placa (HW_CONFIG 7):** al menos un juego de cada programa, probado por Jose hasta el 26 de diciembre de 2026, y el teclado en pantalla del Amstrad CPC y del ZX Spectrum. No todos los juegos.
 - **En un PC:** los juegos de arcade se han comparado con MAME, imagen y sonido, cuando se tenía el set.
-- **La ILI9341, nueva en la v0.9:** en una RP2350-PiZero real con un módulo rojo de 2,8" funciona, probado por Jose el 25 de diciembre de 2026; no con todos los programas. Ahí faltan por probar el sonido I2S y el táctil. Antes, en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc.
+- **La ILI9341, nueva en la v0.9:** en una RP2350-PiZero real con un módulo rojo de 2,8" funciona, probado por Jose el 25 de diciembre de 2026; no con todos los programas. Ahí faltan por probar el sonido I2S, el táctil y que elija el HDMI cuando hay un monitor (v0.9.1). Antes, en simuladores del RP2350, uno de ellos con un modelo de la pantalla hasta sus pines SPI. Un juego de cada uno de los 22 programas de arcade, el CPC, el MSX, el Spectrum, Dragon's Lair y el bootloader; de los demás, el arranque y el menú. El táctil se ha probado en el bootloader y con los teclados, no en los juegos de laserdisc.
 - **Velocidad:** en una placa simulada, uno o varios juegos de cada programa: mira [pico-arcade](pico-arcade/README.md#speed) (en inglés).
 - **Las cajas y la batería:** nada. No se han impreso ni montado.
 - **En otras placas:** nada. Ahí hay que mirar la memoria y la velocidad.

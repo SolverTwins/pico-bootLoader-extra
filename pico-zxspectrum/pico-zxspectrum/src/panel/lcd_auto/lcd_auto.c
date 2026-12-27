@@ -22,6 +22,8 @@ uint16_t *lcd_auto_band_buffer;
 #include "hardware/pio.h"
 #include "hardware/spi.h"
 #include "hardware/structs/timer.h"
+#include "hardware/structs/powman.h"
+#include "hardware/structs/sio.h"
 #include "../ili9341/ili9341.h"
 #include "../ili9341/ili9341_tick.h"
 #include "lcd_auto_i2s.pio.h"
@@ -128,6 +130,85 @@ static bool ask(void)
     return same == 6;
 }
 
+// Is something plugged into the HDMI connector? The board leaves the hot plug pin open, but a
+// monitor holds the clock of its EDID up (47 K to the 5 V that it gets from here), also when it
+// is switched off. Pulled down and let go, the wire comes back up with a monitor, and with
+// nothing there it stays down: 3.29 V against 0.03 V on a real board. The EDID itself cannot be
+// asked for: with 2.2 K in series the board cannot pull the wires low enough.
+static bool monitor(void)
+{
+    int up = 0;
+    gpio_init(LCD_AUTO_HDMI_SCL);
+    gpio_disable_pulls(LCD_AUTO_HDMI_SCL);
+    for (int i = 0; i < 3; i++)
+    {
+        gpio_set_dir(LCD_AUTO_HDMI_SCL, GPIO_OUT); // 0
+        busy_wait_us(50);
+        gpio_set_dir(LCD_AUTO_HDMI_SCL, GPIO_IN);
+        busy_wait_us(400);
+        up += gpio_get(LCD_AUTO_HDMI_SCL);
+    }
+    gpio_deinit(LCD_AUTO_HDMI_SCL);
+    return up == 3;
+}
+
+// A finger on the glass while it starts asks for the panel although there is a monitor. It is
+// remembered until the power goes, for the programs that are started after this one.
+#define PANEL_WORD 0x4C434431 // "LCD1"
+static bool panel_wanted(void)
+{
+    if (powman_hw->scratch[LCD_AUTO_SCRATCH] == PANEL_WORD)
+        return true;
+    gpio_init(LCD_AUTO_T_IRQ);
+    gpio_pull_up(LCD_AUTO_T_IRQ);
+    int down = 0;
+    for (int i = 0; i < 5; i++)
+    {
+        busy_wait_us(1000);
+        down += !gpio_get(LCD_AUTO_T_IRQ);
+    }
+    if (down < 5)
+        return false;
+    powman_hw->scratch[LCD_AUTO_SCRATCH] = PANEL_WORD;
+    return true;
+}
+
+// The picture goes to the monitor: the panel's light off, and a black picture for those who
+// have LED at 3V3, where it cannot be switched off. The pins stay driven.
+static void panel_off(void)
+{
+    gpio_init(LCD_AUTO_BL);
+    gpio_put(LCD_AUTO_BL, 0);
+    gpio_set_dir(LCD_AUTO_BL, GPIO_OUT);
+    static const uint8_t go[] = {0x11, 0x2C};
+    for (int i = 0; i < 2; i++)
+    {
+        gpio_put(LCD_AUTO_CS, 0);
+        gpio_put(LCD_AUTO_DC, 0);
+        bb_out(go[i]);
+        gpio_put(LCD_AUTO_DC, 1);
+        if (go[i] == 0x2C)
+            break;
+        gpio_put(LCD_AUTO_CS, 1);
+        busy_wait_us(10000);
+    }
+    // after a reset the window is the whole panel, and a pixel has 18 bits in three bytes
+    gpio_put(LCD_AUTO_MOSI, 0);
+    for (uint32_t n = 240 * 320 * 24; n; n--)
+    {
+        sio_hw->gpio_set = 1u << LCD_AUTO_SCK;
+        __asm volatile("nop\nnop\nnop\nnop");
+        sio_hw->gpio_clr = 1u << LCD_AUTO_SCK;
+        __asm volatile("nop\nnop");
+    }
+    gpio_put(LCD_AUTO_CS, 1);
+    busy_wait_us(5);
+    gpio_put(LCD_AUTO_CS, 0);
+    gpio_put(LCD_AUTO_DC, 0);
+    bb_out(0x29);
+    gpio_put(LCD_AUTO_CS, 1);
+}
+
 bool lcd_auto_detect(void)
 {
     static const uint8_t out[] = {LCD_AUTO_CS, LCD_AUTO_SCK, LCD_AUTO_MOSI, LCD_AUTO_DC, LCD_AUTO_RST, LCD_AUTO_T_CS};
@@ -153,6 +234,12 @@ bool lcd_auto_detect(void)
     if (!lcd_auto_on)
         for (unsigned i = 0; i < sizeof out; i++)
             gpio_deinit(out[i]);
+    else if (monitor() && !panel_wanted())
+    {
+        printf("LCD: there is a monitor, the panel stays off\n");
+        panel_off();
+        lcd_auto_on = false;
+    }
     return lcd_auto_on;
 }
 
