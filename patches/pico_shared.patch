@@ -36,20 +36,21 @@ index ecc88f0..f3f4ee1 100644
  extern const unsigned int DefaultSS160_444_len;
  #define DEFAULT_SS DefaultSS160_444
 diff --git a/FrensHelpers.cpp b/FrensHelpers.cpp
-index 35c3c60..1b77dc5 100644
+index 35c3c60..67f8e7b 100644
 --- a/FrensHelpers.cpp
 +++ b/FrensHelpers.cpp
-@@ -17,6 +17,9 @@
+@@ -17,6 +17,10 @@
  #endif
  #include "util/exclusive_proc.h"
  #include "FrensHelpers.h"
 +#if FRENS_LCD_AUTO
 +#include "drivers/lcd_auto/lcd_auto.h"
++#include "volumetune.h"
 +#endif
  #if CFG_TUH_RPI_PIO_USB && PICO_RP2350
  #include "bsp/board_api.h"
  // No TinyUSB bsp "board.h": the PIO USB D+ pin comes from the board header or
-@@ -290,7 +293,16 @@ namespace Frens
+@@ -290,7 +294,16 @@ namespace Frens
       // casts this buffer to uint32_t* and reads it with ldmia, which hard-faults
       // on Cortex-M if the base is not 4-byte aligned. Plain uint16_t arrays only
       // get 2-byte alignment, so the fault depends on .bss layout (HW_CONFIG).
@@ -67,7 +68,7 @@ index 35c3c60..1b77dc5 100644
  #endif
     
     
-@@ -411,8 +423,9 @@ namespace Frens
+@@ -411,8 +424,9 @@ namespace Frens
          return hstx_setFrameSize(width, height);
  #elif FRAMEBUFFERISPOSSIBLE
          // the TMDS encoder works in groups of 4 pixels
@@ -79,7 +80,7 @@ index 35c3c60..1b77dc5 100644
              return false;
          frameSizeDVI = (uint32_t)width | (uint32_t)height << 16;
          return true;
-@@ -1078,6 +1091,12 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1078,6 +1092,12 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          hstx_setScanLines(scanLine ? 1 : 0);
          hstx_setAspectRatio87(scaleMode8_7_ ? 1 : 0);
          hstx_setScanLineType(settings.scanlineType);
@@ -92,7 +93,7 @@ index 35c3c60..1b77dc5 100644
  #endif
          return scaleMode8_7_;
      }
-@@ -1882,6 +1901,54 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1882,6 +1902,54 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
  
      static WORD *buffer;
  
@@ -147,7 +148,7 @@ index 35c3c60..1b77dc5 100644
  #if HSTX_CUSTOM_FRAME_SIZE && FRAMEBUFFERISPOSSIBLE
      /// Core1: one frame of a framebuffer that is not 320x240 (setFrameSize()).
      /// Each output line shows the row under its centre, so every row is on one
-@@ -1899,12 +1966,206 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1899,12 +1967,215 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              uint32_t end = line + 1;
              while (end < lines && (2 * end + 1) * h / (2 * lines) == row)
                  end++;
@@ -272,6 +273,15 @@ index 35c3c60..1b77dc5 100644
 +    {
 +        auto &ring = dvi_->getAudioRingBuffer();
 +        uint32_t done = 0;
++        if (volumetune::playing) // the settings menu has Volume selected
++        {
++            for (; done < n; done++)
++            {
++                const uint16_t s = (uint16_t)volumetune::nextSample();
++                *dst++ = (uint32_t)s << 16 | s;
++            }
++            return n;
++        }
 +        while (done < n)
 +        {
 +            uint32_t k = ring.getReadableSize();
@@ -355,7 +365,7 @@ index 35c3c60..1b77dc5 100644
      /// @brief Render function in core1 to render the framebuffers
      /// @param
      /// @return
-@@ -1934,7 +2195,7 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1934,7 +2205,7 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              {
                  // processScanLineFunction(line - startLine, framebufferCore1, buffer);
                  // point buffer to correct scanline
@@ -364,7 +374,7 @@ index 35c3c60..1b77dc5 100644
                  if (scaleMode8_7_)
                  {
                      // printf("8_7 Scaling\n");
-@@ -2163,8 +2424,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2163,8 +2434,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // (flashProgressBegin()) started them already.
          startLcdLines(marginTop, marginBottom, audioBufferSize);
  #elif FRENS_VIDEO_PICODVI
@@ -378,7 +388,7 @@ index 35c3c60..1b77dc5 100644
  
  //    dvi_->setAudioFreq(48000, 25200, 6144);
  #if 0
-@@ -2188,6 +2454,20 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2188,6 +2464,20 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // dvi_->setScanLine(true);
          // 空サンプル詰めとく
          dvi_->getAudioRingBuffer().advanceWritePointer(255);
@@ -399,7 +409,7 @@ index 35c3c60..1b77dc5 100644
  #else
          // Already running when a write into flash showed its progress screen.
          if (!hstxStarted)
-@@ -2420,6 +2700,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2420,6 +2710,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
      {
          dumpHeapStats("initAll/enter");
          byteSwapped = swapbytes;
@@ -413,7 +423,7 @@ index 35c3c60..1b77dc5 100644
  #if FRENS_LCD_LINES
          // for startLcdLines() when flashProgressBegin() needs the screen before initDVandAudio()
          lcdMarginTop = marginTop;
-@@ -2482,6 +2769,10 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2482,6 +2779,10 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              dumpHeapStats("initAll/postInitSD");
              FrensSettings::loadsettings();
              dumpHeapStats("initAll/postLoadSettings");
@@ -424,7 +434,7 @@ index 35c3c60..1b77dc5 100644
  #if LCD_ST7789
              // before anything starts the screen (flashrom's progress screen included)
              loadLcdSettings();
-@@ -2581,7 +2872,24 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2581,7 +2882,24 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
        
          if (usingFramebuffer)
          {   
@@ -449,7 +459,7 @@ index 35c3c60..1b77dc5 100644
          }
          else
          {
-@@ -2925,6 +3233,22 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2925,6 +3243,22 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // Slow the flash down before clk_sys goes up, or clone boards with a 104 MHz
          // QSPI part hard-fault on the first instruction fetched at the new clock.
          relaxFlashTimingForClock(cpuFreqKHz);
@@ -472,11 +482,38 @@ index 35c3c60..1b77dc5 100644
  #endif
          set_sys_clock_khz(cpuFreqKHz, true);
          sleep_ms(100);
+@@ -3299,6 +3633,9 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+         level = std::clamp(level, FRENS_VOLUME_MIN, FRENS_VOLUME_MAX);
+         EXT_AUDIO_SETVOLUME(level);  // TLV320 DAC; no-op without one
+         pwm_audio_set_volume(level); // PWM output; no-op without one
++#if FRENS_LCD_AUTO
++        lcd_auto_volume(level); // the I2S amplifier beside the panel
++#endif
+     }
+ }
+ // C-compatible wrappers
 diff --git a/FrensHelpers.h b/FrensHelpers.h
-index dde086c..189ab9d 100644
+index dde086c..8685876 100644
 --- a/FrensHelpers.h
 +++ b/FrensHelpers.h
-@@ -210,6 +210,9 @@ namespace Frens
+@@ -28,10 +28,15 @@
+ #include "external_audio.h"
+ #include "pwm_audio.h"
+ 
++#ifndef FRENS_LCD_AUTO
++#define FRENS_LCD_AUTO 0 // CMake sets it to 1 on the RP2350-PiZero, HW_CONFIG 7
++#endif
+ // The Volume setting (settings.volumeLevel, MOPT_VOLUME_CONTROL): on boards with a TLV320 DAC
+ // (Fruit Jam, Feather TLV320) its digital gain, on boards with PWM audio the gain of that
+ // output. PWM gets its samples through the HSTX/LCD audio path only, so not on PicoDVI builds.
+-#define FRENS_VOLUME_CONTROL ((USE_I2S_AUDIO == PICO_AUDIO_I2S_DRIVER_TLV320) || (PWM_AUDIO_IS_ENABLED && (HSTX || FRENS_LCD_LINES)))
++// With an ILI9341 on the RP2350-PiZero (lcd_auto) the gain of its I2S amplifier; the menu
++// offers it only while the panel is in use.
++#define FRENS_VOLUME_CONTROL (FRENS_LCD_AUTO || (USE_I2S_AUDIO == PICO_AUDIO_I2S_DRIVER_TLV320) || (PWM_AUDIO_IS_ENABLED && (HSTX || FRENS_LCD_LINES)))
+ #define FRENS_VOLUME_MIN -63     // dB; the PWM output is silent here
+ #define FRENS_VOLUME_MAX 23      // dB
+ #define FRENS_VOLUME_DEFAULT 16  // dB; for PWM the output's original level
+@@ -210,6 +215,9 @@ namespace Frens
      // buffer before freeing it.
      typedef void (*LineStreamFillFn)(int line, uint16_t *dst);
      void setLineStreamFill(LineStreamFillFn fn);
@@ -486,7 +523,7 @@ index dde086c..189ab9d 100644
      bool lineStreamActive();
      // Stop DVI output and leave core1 idling, so core0 can block for as long as
      // it likes without the picture collapsing. Used by USB drive mode on
-@@ -255,6 +258,16 @@ namespace Frens
+@@ -255,6 +263,16 @@ namespace Frens
      void markFrameReadyForReendering(bool waitForFrameReady = false);
      typedef void (*ProcessScanLineFunction)(int line, uint8_t *framebuffer, uint16_t *dvibuffer);
      void SetFrameBufferProcessScanLineFunction(ProcessScanLineFunction processScanLineFunction);
@@ -545,10 +582,10 @@ index b5d6d78..cf5d268 100644
  #define CAROUSEL_PIC(name) carousel_##name##_444
 diff --git a/drivers/lcd_auto/lcd_auto.c b/drivers/lcd_auto/lcd_auto.c
 new file mode 100644
-index 0000000..4d65418
+index 0000000..f1db3b4
 --- /dev/null
 +++ b/drivers/lcd_auto/lcd_auto.c
-@@ -0,0 +1,807 @@
+@@ -0,0 +1,829 @@
 +// See lcd_auto.h.
 +//
 +// The panel is written column by column of the landscape picture, in the direction it refreshes
@@ -1170,10 +1207,32 @@ index 0000000..4d65418
 +    fill(1);
 +}
 +
++// The volume of the amplifier: 4096 is the sound as it comes.
++static volatile int32_t gain = 4096;
++
++void lcd_auto_volume(int level)
++{
++    float g = level <= -63 ? 0.0f : 4096.0f;
++    for (int i = 16; i < level && i < 23; i++) // a dB at a time: powf() costs a kilobyte of RAM
++        g *= 1.1220185f;
++    for (int i = 16; i > level && i > -63; i--)
++        g *= 0.8912509f;
++    gain = (int32_t)(g + 0.5f);
++}
++
 +static void __not_in_flash_func(sound)(int i)
 +{
 +    uint32_t *d = b->snd[i];
 +    uint32_t n = cfg.sound(d, SAMPLES);
++    const int32_t g = gain;
++    if (g != 4096)
++        for (uint32_t k = 0; k < n; k++)
++        {
++            int32_t l = (int16_t)(d[k] >> 16) * g >> 12, r = (int16_t)d[k] * g >> 12;
++            l = l > 32767 ? 32767 : l < -32768 ? -32768 : l;
++            r = r > 32767 ? 32767 : r < -32768 ? -32768 : r;
++            d[k] = (uint32_t)l << 16 | (uint16_t)r;
++        }
 +    while (n < SAMPLES)
 +        ((volatile uint32_t *)d)[n++] = 0;
 +}
@@ -1358,10 +1417,10 @@ index 0000000..4d65418
 +#endif
 diff --git a/drivers/lcd_auto/lcd_auto.h b/drivers/lcd_auto/lcd_auto.h
 new file mode 100644
-index 0000000..6dba1aa
+index 0000000..7a5bb16
 --- /dev/null
 +++ b/drivers/lcd_auto/lcd_auto.h
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,107 @@
 +// One program for HDMI (PicoDVI) and for an SPI ILI9341: at boot the panel is asked for its ID,
 +// and when it answers, and there is no monitor on the HDMI connector, the picture goes there, and
 +// the sound to an I2S amplifier. With a monitor connected the panel is switched off, unless a
@@ -1432,6 +1491,10 @@ index 0000000..6dba1aa
 +} lcd_auto_config_t;
 +// Core0: bring the panel up and allocate the buffers. False: not enough memory.
 +bool lcd_auto_start(const lcd_auto_config_t *c);
++// The volume of the I2S amplifier in the steps of pico_shared's Volume setting: dB, 16 is the
++// sound as it comes, 23 the most, -63 silence. Any time, any core.
++void lcd_auto_volume(int level);
++
 +// Core1: start the tick, the sound and the scan-out; all of it runs in interrupts of the core
 +// that calls this.
 +void lcd_auto_run(void);
@@ -1713,20 +1776,21 @@ index c0ac451..1e18c07 100644
      ((frens_pixel_t)((((r) >> 3) << 10) | (((g) >> 3) << 5) | ((b) >> 3)))
  #define FRENS_FROM_RGB555(x) ((frens_pixel_t)(x))
 diff --git a/menu.cpp b/menu.cpp
-index 191924d..fdfdde2 100644
+index 191924d..5051d82 100644
 --- a/menu.cpp
 +++ b/menu.cpp
-@@ -10,6 +10,9 @@
+@@ -10,6 +10,10 @@
  #include "pico/bootrom.h"
  #include "tusb.h"
  #include "FrensHelpers.h"
 +#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
 +#include "drivers/lcd_auto/lcd_touch.h"
 +#endif
  #include "FrensFonts.h"
  #include "gamepad.h"
  #include "gpio_gamepad.h"
-@@ -128,7 +131,7 @@ static const char *cassetteRowLabel(char *buf, size_t bufsize)
+@@ -128,7 +132,7 @@ static const char *cassetteRowLabel(char *buf, size_t bufsize)
      return buf;
  }
  
@@ -1735,7 +1799,7 @@ index 191924d..fdfdde2 100644
  #define CC(x) (((x >> 1) & 15) | (((x >> 6) & 15) << 4) | (((x >> 11) & 15) << 8))
  const __UINT16_TYPE__ NesMenuPalette[64] = {
      CC(0x39ce), CC(0x1071), CC(0x0015), CC(0x2013), CC(0x440e), CC(0x5402), CC(0x5000), CC(0x3c20),
-@@ -365,6 +368,8 @@ static bool isArtWorkEnabled()
+@@ -365,6 +369,8 @@ static bool isArtWorkEnabled()
       case FrensSettings::emulators::SNES:
          snprintf(PATH, sizeof(PATH), "/Metadata/%s/Images/160/0/00FAD8FD.444", emulator);
          break;
@@ -1744,7 +1808,7 @@ index 191924d..fdfdde2 100644
      case FrensSettings::emulators::TI99:
          // The other emulators probe for one known title's artwork file. There is no
          // published TI-99/4A metadata pack to pick a CRC from yet, so probe the image
-@@ -927,9 +932,14 @@ inline void showhdmilabel()
+@@ -927,9 +933,14 @@ inline void showhdmilabel()
      {
          putText(SCREEN_COLS - 5, 0, "HDMI", fgcolor, bgcolor);
      }
@@ -1759,7 +1823,7 @@ index 191924d..fdfdde2 100644
  }
  
  char *menutitle = nullptr;
-@@ -4193,6 +4203,9 @@ bool menuCassettePrompt(int wantRecord)
+@@ -4193,6 +4204,9 @@ bool menuCassettePrompt(int wantRecord)
  
  int showSettingsMenu(bool calledFromGame)
  {
@@ -1769,7 +1833,20 @@ index 191924d..fdfdde2 100644
      bool settingsChanged = false;
      int rval = 0;
      int margintop = 0;
-@@ -6637,6 +6650,9 @@ static __attribute__((noinline)) void attractStartRandomRom(char *errorMessage,
+@@ -4366,8 +4380,12 @@ int showSettingsMenu(bool calledFromGame)
+         const bool lcdHidden = (i == MOPT_SCREENMODE && !Frens::lcdViewsOffered()) || i == MOPT_SCANLINES ||
+                                i == MOPT_SCANLINE_TYPE || i == MOPT_DISPLAY_MODE || i == MOPT_EXTERNAL_AUDIO ||
+                                i == MOPT_MENU_OVERSCAN;
++#else
++#if FRENS_LCD_AUTO
++        const bool lcdHidden = i == MOPT_VOLUME_CONTROL && !lcd_auto_on; // HDMI has its own volume
+ #else
+         const bool lcdHidden = false;
++#endif
+ #endif
+         if (i == MOPT_TEAR_FREE) continue;      // LCD only, listed under Screen Mode above
+         if (i == MOPT_SPRITE_LIMIT) continue;  // already handled above
+@@ -6637,6 +6655,9 @@ static __attribute__((noinline)) void attractStartRandomRom(char *errorMessage,
  
  void menu(const char *title, char *errorMessage, bool isFatal, bool showSplash, const char *allowedExtensions, char *rompath)
  {
@@ -1804,10 +1881,19 @@ index a5ae0a6..695f014 100644
    nespad_states[1] = (uint8_t)nespad_states_ext[1];
  #if NESPAD_SNES_MOUSE
 diff --git a/settings.cpp b/settings.cpp
-index b970ff0..c13f253 100644
+index b970ff0..de5823e 100644
 --- a/settings.cpp
 +++ b/settings.cpp
-@@ -8,7 +8,7 @@ namespace FrensSettings
+@@ -3,12 +3,16 @@
+ #include <string.h>
+ #include <strings.h> // for strcasecmp
+ #include "vumeter.h"
++#if FRENS_LCD_AUTO
++#include <stdlib.h>
++#include "drivers/lcd_auto/lcd_auto.h"
++#endif
+ struct settings settings;
+ namespace FrensSettings
  {
      #define SETTINGSFILE "/settings_%s.dat" // File to store settings
      // At most 5 characters: the type string is also kept in char emu[6] (recentgames.h).
@@ -1816,6 +1902,65 @@ index b970ff0..c13f253 100644
      static char settingsFileName[21] = {};
      static emulators emulatorTypeForSettings = emulators::MULTI;
      char *getSettingsFileName()
+@@ -242,8 +246,48 @@ namespace FrensSettings
+         applyDisplayConstraints(settings);
+     }
+ 
++#if FRENS_LCD_AUTO
++    // One volume for the amplifier beside the panel, shared by every program: /volume.txt
++    static void panelVolume(bool save)
++    {
++        static int8_t inFile = -128; // what the file holds; -128: not read yet, and then not written
++        if (!lcd_auto_on || (save && (inFile == -128 || inFile == settings.volumeLevel)))
++            return;
++        FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
++        if (!fil)
++            return;
++        char line[16];
++        if (!save)
++        {
++            settings.volumeLevel = FRENS_VOLUME_DEFAULT;
++            if (f_open(fil, "/volume.txt", FA_READ) == FR_OK)
++            {
++                if (f_gets(line, sizeof(line), fil))
++                {
++                    const int v = atoi(line);
++                    if (v >= FRENS_VOLUME_MIN && v <= FRENS_VOLUME_MAX)
++                        settings.volumeLevel = v;
++                }
++                f_close(fil);
++            }
++            inFile = settings.volumeLevel;
++        }
++        else if (f_open(fil, "/volume.txt", FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
++        {
++            snprintf(line, sizeof(line), "%d\n", settings.volumeLevel);
++            const bool ok = f_puts(line, fil) >= 0;
++            if (f_close(fil) == FR_OK && ok)
++                inFile = settings.volumeLevel;
++        }
++        Frens::f_free(fil);
++    }
++#endif
++
+     void savesettings()
+     {
++#if FRENS_LCD_AUTO
++        panelVolume(true);
++#endif
+         // Save settings to file
+         // FIL is ~600 bytes - allocate on heap to avoid stack overflow
+         FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
+@@ -383,6 +427,9 @@ namespace FrensSettings
+         {
+             settings.volumeLevel = FRENS_VOLUME_DEFAULT;
+         }
++#if FRENS_LCD_AUTO
++        panelVolume(false);
++#endif
+         applyDisplayConstraints(settings);
+         printsettings();
+     }
 diff --git a/settings.h b/settings.h
 index 2413116..68fc946 100644
 --- a/settings.h
@@ -1831,3 +1976,37 @@ index 2413116..68fc946 100644
      } emulators;
      static emulators emulatorType = NES;
      void initSettings(emulators emu) ;
+diff --git a/volumetune.cpp b/volumetune.cpp
+index d373c5a..2c58e42 100644
+--- a/volumetune.cpp
++++ b/volumetune.cpp
+@@ -7,7 +7,7 @@
+ namespace volumetune
+ {
+     static Tune tune;
+-    static bool playing;
++    volatile bool playing;
+ 
+     void select(bool on)
+     {
+@@ -30,7 +30,7 @@ namespace volumetune
+ 
+     void pump()
+     {
+-#if FRENS_VOLUME_CONTROL
++#if FRENS_VOLUME_CONTROL && !FRENS_LCD_AUTO // lcd_auto takes the samples itself
+         if (!playing)
+         {
+             return;
+diff --git a/volumetune.h b/volumetune.h
+index 0257446..4d8ecdd 100644
+--- a/volumetune.h
++++ b/volumetune.h
+@@ -14,6 +14,7 @@ namespace volumetune
+     // true: play, from the first note when it was not playing. false: stop.
+     void select(bool on);
+     void stop();
++    extern volatile bool playing; // true while the tune plays; read in interrupts
+     // Once per menu frame (Menu_LoadFrame): tops up the output's buffer while playing.
+     void pump();
+     // The next mono sample at 44100 Hz. Public so the generator is built in every

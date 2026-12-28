@@ -68,6 +68,10 @@ typedef struct
 } lcd_auto_config_t;
 // Core0: bring the panel up and allocate the buffers. False: not enough memory.
 bool lcd_auto_start(const lcd_auto_config_t *c);
+// The volume of the I2S amplifier in the steps of pico_shared's Volume setting: dB, 16 is the
+// sound as it comes, 23 the most, -63 silence. Any time, any core.
+void lcd_auto_volume(int level);
+
 // Core1: start the tick, the sound and the scan-out; all of it runs in interrupts of the core
 // that calls this.
 void lcd_auto_run(void);

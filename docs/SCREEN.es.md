@@ -40,6 +40,12 @@ El HDMI va primero, así que una portátil se ve en la tele cuando la enchufas. 
 
 Nuevo en la v0.9.1, y probado en una RP2350-PiZero real con un monitor LG. Los voltajes medidos ahí en el cable por el que se guía: 3,29 V con el cable, con el monitor encendido o apagado, y 0,03 V sin él.
 
+## Volumen
+
+Con la pantalla pequeña en uso, el menú de ajustes de los programas tiene una línea **Volume** para el amplificador I2S: 16 es el sonido tal cual, 23 el más alto y -63 silencio. Mientras la línea está elegida suena una melodía, así que se oye cada paso. SAVE lo guarda en `/volume.txt`, y **lo usan todos los programas**, también ColecoJam y el ZX Spectrum, que no tienen su propia línea Volume para esto. Por HDMI la línea no sale: usa el volumen de la televisión.
+
+Nuevo en la v0.9.2, y de momento probado solo en un simulador.
+
 ## `/lcd.txt`, opcional
 
     SPEED=31     MHz, para cables largos; lo normal es 63

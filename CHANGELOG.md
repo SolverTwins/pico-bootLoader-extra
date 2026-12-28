@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## v0.9.2 (28 December 2026)
+
+- RP2350-PiZero with an ILI9341: volume for the I2S amplifier, in the settings menu. It is set once, for all the programs; see [docs/SCREEN.md](docs/SCREEN.md#volume).
+- ColecoJam on the RP2350-PiZero: 9 KB more of free memory.
+- Nothing changes on the other boards.
+
+## v0.9.2 (28 de diciembre de 2026)
+
+- RP2350-PiZero con una ILI9341: volumen para el amplificador I2S, en el menú de ajustes. Se pone una vez y vale para todos los programas; ver [docs/SCREEN.es.md](docs/SCREEN.es.md#volumen).
+- ColecoJam en la RP2350-PiZero: 9 KB más de memoria libre.
+- En las demás placas no cambia nada.
+
 ## v0.9.1 (27 December 2026)
 
 - RP2350-PiZero with an ILI9341: when an HDMI cable is connected at boot, picture and sound go to the television and the panel is switched off, light included if LED is on GPIO 22. A finger on the glass while switching on keeps the panel. In every program and in pico-bootLoader; see [docs/SCREEN.md](docs/SCREEN.md#with-a-monitor-connected).

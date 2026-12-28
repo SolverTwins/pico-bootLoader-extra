@@ -40,6 +40,12 @@ HDMI goes first, so a handheld plays on the television when you plug it in. It i
 
 New in v0.9.1, and tried on a real RP2350-PiZero with an LG monitor. The voltages measured there on the wire it goes by: 3.29 V with the cable, monitor on or off, and 0.03 V without.
 
+## Volume
+
+With the panel in use, the settings menu of the programs has a **Volume** line for the I2S amplifier: 16 is the sound as it comes, 23 the loudest and -63 silence. A tune plays while the line is selected, so you hear each step. SAVE keeps it in `/volume.txt`, and **every program uses that one**, also ColecoJam and the ZX Spectrum, which have no Volume line for it of their own. On HDMI the line is hidden: use the volume of the television.
+
+New in v0.9.2, and only tried in a simulator so far.
+
 ## `/lcd.txt`, optional
 
     SPEED=31     MHz, for long wires; 63 is the default

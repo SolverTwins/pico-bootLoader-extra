@@ -619,10 +619,32 @@ static void __not_in_flash_func(try_start)(void)
     fill(1);
 }
 
+// The volume of the amplifier: 4096 is the sound as it comes.
+static volatile int32_t gain = 4096;
+
+void lcd_auto_volume(int level)
+{
+    float g = level <= -63 ? 0.0f : 4096.0f;
+    for (int i = 16; i < level && i < 23; i++) // a dB at a time: powf() costs a kilobyte of RAM
+        g *= 1.1220185f;
+    for (int i = 16; i > level && i > -63; i--)
+        g *= 0.8912509f;
+    gain = (int32_t)(g + 0.5f);
+}
+
 static void __not_in_flash_func(sound)(int i)
 {
     uint32_t *d = b->snd[i];
     uint32_t n = cfg.sound(d, SAMPLES);
+    const int32_t g = gain;
+    if (g != 4096)
+        for (uint32_t k = 0; k < n; k++)
+        {
+            int32_t l = (int16_t)(d[k] >> 16) * g >> 12, r = (int16_t)d[k] * g >> 12;
+            l = l > 32767 ? 32767 : l < -32768 ? -32768 : l;
+            r = r > 32767 ? 32767 : r < -32768 ? -32768 : r;
+            d[k] = (uint32_t)l << 16 | (uint16_t)r;
+        }
     while (n < SAMPLES)
         ((volatile uint32_t *)d)[n++] = 0;
 }

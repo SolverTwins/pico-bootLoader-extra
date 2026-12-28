@@ -58,8 +58,13 @@ static void readTouch();
 void ZxPanelOptions() {
   readTouch();
   static FIL f; // not on the stack
-  if (f_open(&f, "/lcd.txt", FA_READ) != FR_OK) return;
   char line[40];
+  // /volume.txt: the volume of the amplifier, set in any of the other programs
+  if (f_open(&f, "/volume.txt", FA_READ) == FR_OK) {
+    if (f_gets(line, sizeof line, &f)) lcd_auto_volume(atoi(line));
+    f_close(&f);
+  }
+  if (f_open(&f, "/lcd.txt", FA_READ) != FR_OK) return;
   while (f_gets(line, sizeof line, &f)) {
     const char *v = strchr(line, '=');
     if (!v) continue;

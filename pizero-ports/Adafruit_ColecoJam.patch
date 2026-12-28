@@ -90,7 +90,7 @@ index 88e0f6f..ee410db 100644
              PICOTOOL_EXTRA_UF2_ARGS "--platform;rp2350")
      endif()
 diff --git a/include/config.h b/include/config.h
-index 1f31210..f1502dc 100644
+index 1f31210..4f2f9a6 100644
 --- a/include/config.h
 +++ b/include/config.h
 @@ -6,6 +6,20 @@
@@ -419,24 +419,25 @@ index e56f452..1c3d3a7 100644
  #include "video_hstx.h"          // the interface we implement
  #include "hdmi_audio.h"
 diff --git a/src/hw/video_hstx.h b/src/hw/video_hstx.h
-index f6ff7b3..41633d1 100644
+index f6ff7b3..b8fdfa1 100644
 --- a/src/hw/video_hstx.h
 +++ b/src/hw/video_hstx.h
-@@ -11,6 +11,8 @@ uint16_t *video_framebuffer(void);      // 320x240 RGB565
+@@ -11,6 +11,9 @@ uint16_t *video_framebuffer(void);      // 320x240 RGB565
  // headers are visible.
  uint32_t  video_frames_rendered(void);
  void      video_wait_vsync(void);
 +bool      video_on_panel(void);         // PicoDVI boards: an ILI9341 has the picture, not HDMI
 +void      video_rotate(bool on);
++void      video_panel_volume(int level); // pico_shared's Volume steps, dB: 16 is the sound as it comes
  
  void video_clear(uint16_t colour);
  void video_fill_rect(int x, int y, int w, int h, uint16_t colour);
 diff --git a/src/hw/video_picodvi.cpp b/src/hw/video_picodvi.cpp
 new file mode 100644
-index 0000000..36ca707
+index 0000000..571d24b
 --- /dev/null
 +++ b/src/hw/video_picodvi.cpp
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,206 @@
 +// video_picodvi.cpp -- video and HDMI audio through PicoDVI, for boards whose
 +// HDMI port is not on the RP2350's HSTX pins (GPIO 12-19).
 +//
@@ -549,6 +550,7 @@ index 0000000..36ca707
 +}
 +bool video_on_panel(void) { return lcd_auto_on; }
 +void video_rotate(bool on) { lcd_auto_rotate(on); }
++void video_panel_volume(int level) { lcd_auto_volume(level); }
 +
 +// ---------------------------------------------------------------------------
 +// HDMI audio. The PSG is mono; each sample goes to both channels.
@@ -643,7 +645,7 @@ index 0000000..36ca707
 +
 +#endif  // CJ_PICODVI
 diff --git a/src/main.cpp b/src/main.cpp
-index f43ae8c..3efd932 100644
+index f43ae8c..5bdbf58 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
 @@ -36,6 +36,11 @@
@@ -671,7 +673,7 @@ index f43ae8c..3efd932 100644
  
      stdio_init_all();
  
-@@ -1067,6 +1074,21 @@ int main(void) {
+@@ -1067,6 +1074,33 @@ int main(void) {
      if (f_mount(&fs, "", 1) != FR_OK)
          fatal(9, "Could not mount the SD card.", "Format it as FAT32 and retry.");
  
@@ -685,6 +687,18 @@ index f43ae8c..3efd932 100644
 +            f_read(&lf, txt, sizeof txt - 1, &got);
 +            txt[got] = 0;
 +            if (const char *r = strstr(txt, "ROTATE=")) video_rotate(r[7] == '1');
++            f_close(&lf);
++        }
++        // /volume.txt: the volume of the amplifier, set in any of the other programs
++        if (f_open(&lf, "/volume.txt", FA_READ) == FR_OK) {
++            char txt[16];
++            UINT got = 0;
++            f_read(&lf, txt, sizeof txt - 1, &got);
++            txt[got] = 0;
++            int level = 0; // by hand: atoi() costs half a kilobyte of RAM
++            for (const char *p = txt; *p; p++)
++                if (*p >= '0' && *p <= '9') level = level * 10 + *p - '0';
++            if (got) video_panel_volume(txt[0] == '-' ? -level : level);
 +            f_close(&lf);
 +        }
 +    }
@@ -1926,10 +1940,10 @@ index 0000000..cfbd639
 +#endif
 diff --git a/src/panel/lcd_auto/lcd_auto.c b/src/panel/lcd_auto/lcd_auto.c
 new file mode 100644
-index 0000000..4d65418
+index 0000000..f1db3b4
 --- /dev/null
 +++ b/src/panel/lcd_auto/lcd_auto.c
-@@ -0,0 +1,807 @@
+@@ -0,0 +1,829 @@
 +// See lcd_auto.h.
 +//
 +// The panel is written column by column of the landscape picture, in the direction it refreshes
@@ -2551,10 +2565,32 @@ index 0000000..4d65418
 +    fill(1);
 +}
 +
++// The volume of the amplifier: 4096 is the sound as it comes.
++static volatile int32_t gain = 4096;
++
++void lcd_auto_volume(int level)
++{
++    float g = level <= -63 ? 0.0f : 4096.0f;
++    for (int i = 16; i < level && i < 23; i++) // a dB at a time: powf() costs a kilobyte of RAM
++        g *= 1.1220185f;
++    for (int i = 16; i > level && i > -63; i--)
++        g *= 0.8912509f;
++    gain = (int32_t)(g + 0.5f);
++}
++
 +static void __not_in_flash_func(sound)(int i)
 +{
 +    uint32_t *d = b->snd[i];
 +    uint32_t n = cfg.sound(d, SAMPLES);
++    const int32_t g = gain;
++    if (g != 4096)
++        for (uint32_t k = 0; k < n; k++)
++        {
++            int32_t l = (int16_t)(d[k] >> 16) * g >> 12, r = (int16_t)d[k] * g >> 12;
++            l = l > 32767 ? 32767 : l < -32768 ? -32768 : l;
++            r = r > 32767 ? 32767 : r < -32768 ? -32768 : r;
++            d[k] = (uint32_t)l << 16 | (uint16_t)r;
++        }
 +    while (n < SAMPLES)
 +        ((volatile uint32_t *)d)[n++] = 0;
 +}
@@ -2739,10 +2775,10 @@ index 0000000..4d65418
 +#endif
 diff --git a/src/panel/lcd_auto/lcd_auto.h b/src/panel/lcd_auto/lcd_auto.h
 new file mode 100644
-index 0000000..6dba1aa
+index 0000000..7a5bb16
 --- /dev/null
 +++ b/src/panel/lcd_auto/lcd_auto.h
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,107 @@
 +// One program for HDMI (PicoDVI) and for an SPI ILI9341: at boot the panel is asked for its ID,
 +// and when it answers, and there is no monitor on the HDMI connector, the picture goes there, and
 +// the sound to an I2S amplifier. With a monitor connected the panel is switched off, unless a
@@ -2813,6 +2849,10 @@ index 0000000..6dba1aa
 +} lcd_auto_config_t;
 +// Core0: bring the panel up and allocate the buffers. False: not enough memory.
 +bool lcd_auto_start(const lcd_auto_config_t *c);
++// The volume of the I2S amplifier in the steps of pico_shared's Volume setting: dB, 16 is the
++// sound as it comes, 23 the most, -63 silence. Any time, any core.
++void lcd_auto_volume(int level);
++
 +// Core1: start the tick, the sound and the scan-out; all of it runs in interrupts of the core
 +// that calls this.
 +void lcd_auto_run(void);
@@ -2869,3 +2909,26 @@ index 0000000..9940972
 +public start:
 +    set x, 14         side 0b01
 +.wrap
+diff --git a/src/ui/logo.h b/src/ui/logo.h
+index 5f27e42..9a33281 100644
+--- a/src/ui/logo.h
++++ b/src/ui/logo.h
+@@ -14,12 +14,18 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ #pragma once
+ #include <stdint.h>
++#include "config.h"
++#include "pico.h"
+ 
+ #define LOGO_W     188
+ #define LOGO_H     24
+ #define LOGO_INK_X 1      // first non-black column
+ 
++#if CJ_PICODVI // the program runs from RAM, which is nearly full: 9 KB that can stay in flash
++static const uint16_t __in_flash("logo") logo_rgb565[LOGO_W * LOGO_H] = {
++#else
+ static const uint16_t logo_rgb565[LOGO_W * LOGO_H] = {
++#endif
+     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
+     0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000,
