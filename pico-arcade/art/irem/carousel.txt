@@ -1,9 +1,1 @@
-kungfum kungfum.ppm 0 0 256 256
-ldrun ldrun.ppm 0 0 384 256
-ldrun2 ldrun2.ppm 0 0 384 256
-ldrun3 ldrun3.ppm 0 0 384 256
-ldrun4 ldrun4.ppm 0 0 384 256
-spelunkr spelunkr.ppm 0 0 384 256
-spelunk2 spelunk2.ppm 0 0 384 256
-kidniki kidniki.ppm 0 0 384 256
-lotlot lotlot.ppm 0 0 384 256
+# tenyard kidniki kungfum ldrun ldrun2 ldrun3 ldrun4 lotlot mpatrol spelunkr spelunk2 travrusa troangel wilytowr

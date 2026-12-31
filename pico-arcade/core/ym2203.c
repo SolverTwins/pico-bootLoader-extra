@@ -599,6 +599,12 @@ static void OPNPrescaler_w(ym2203_t *OPN, int addr)
     static const int opn_pres[4] = {2 * 12, 2 * 12, 6 * 12, 3 * 12};
     static const int ssg_pres[4] = {1, 1, 4, 2};
 
+    if (OPN->opnb)
+    {
+        OPNSetPres(OPN, 144, 8); /* its prescaler is fixed */
+        return;
+    }
+
     switch (addr)
     {
     case 0: /* when reset */
@@ -771,6 +777,70 @@ void ym2203_reset(ym2203_t *c)
         OPNWriteReg(c, i, 0);
     for (int i = 0x26; i >= 0x20; i--)
         OPNWriteMode(c, i, 0);
+}
+
+void ym2610_half_init(ym2203_t *c, uint32_t clock, uint32_t fm_rate, uint32_t ssg_rate)
+{
+    ym2203_init(c, clock, fm_rate, ssg_rate);
+    c->opnb = 1;
+    ym2203_reset(c);
+}
+
+void R2_HOT(ym2610_half_render)(ym2203_t *OPN, int32_t *l, int32_t *r, int n, int on, const uint8_t *pan)
+{
+    ym2203_ch_t *ch2 = &OPN->CH[2];
+    int k = 0;
+    ym2203_ch_t *play[3];
+    const int32_t *from[3];
+    uint8_t to[3];
+
+    for (int c = 0; c < 3; c++)
+    {
+        ym2203_ch_t *ch = &OPN->CH[c];
+        if (!((on >> c) & 1))
+            continue;
+        if (c == 2 && (OPN->mode & 0xc0))
+        {
+            if (ch2->SLOT[SLOT1].Incr == -1)
+            {
+                refresh_fc_eg_slot(OPN, &ch2->SLOT[SLOT1], OPN->SL3.fc[1], OPN->SL3.kcode[1]);
+                refresh_fc_eg_slot(OPN, &ch2->SLOT[SLOT2], OPN->SL3.fc[2], OPN->SL3.kcode[2]);
+                refresh_fc_eg_slot(OPN, &ch2->SLOT[SLOT3], OPN->SL3.fc[0], OPN->SL3.kcode[0]);
+                refresh_fc_eg_slot(OPN, &ch2->SLOT[SLOT4], ch2->fc, ch2->kcode);
+            }
+        }
+        else
+            refresh_fc_eg_chan(OPN, ch);
+        /* a channel with its four operators off is silence */
+        if (ch->SLOT[0].state == EG_OFF && ch->SLOT[1].state == EG_OFF && ch->SLOT[2].state == EG_OFF && ch->SLOT[3].state == EG_OFF)
+            continue;
+        play[k] = ch;
+        from[k] = &OPN->out_fm[c];
+        to[k++] = pan[c];
+    }
+    if (!k)
+        return;
+    for (int i = 0; i < n; i++)
+    {
+        OPN->out_fm[0] = OPN->out_fm[1] = OPN->out_fm[2] = 0;
+        OPN->eg_timer += OPN->eg_timer_add;
+        while (OPN->eg_timer >= OPN->eg_timer_overflow)
+        {
+            OPN->eg_timer -= OPN->eg_timer_overflow;
+            OPN->eg_cnt++;
+            for (int c = 0; c < k; c++)
+                advance_eg_channel(OPN, &play[c]->SLOT[SLOT1]);
+        }
+        for (int c = 0; c < k; c++)
+        {
+            chan_calc(OPN, play[c]);
+            const int32_t v = *from[c] >> 1;
+            if (to[c] & 1)
+                l[i] += v;
+            if (to[c] & 2)
+                r[i] += v;
+        }
+    }
 }
 
 void R2_HOT(ym2203_write)(ym2203_t *c, int a0, uint8_t v)

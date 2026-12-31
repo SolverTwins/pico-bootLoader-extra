@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh alpha68 mame/games_alpha68.cpp mame/alpha68k.cpp mame/snk68.cpp mame/alpha68k_n.cpp mame/alpha68k_i.cpp mame/prehisle.cpp mame/alpha68k_v.cpp mame/alpha68k_palette.cpp mame/snk68_spr.cpp mame/snk68_v.cpp mame/prehisle_v.cpp 2>&1 | cut -c1-230

@@ -87,7 +87,6 @@ set(GALAGINO_CORE_SRC
     galagino/gal_games.c
     galagino/gal_gfx.c
     galagino/gal_sound.c
-    galagino/gal_menu.c
     galagino/game_pacman.c
     galagino/game_galaga.c
     galagino/game_frogger.c
@@ -131,6 +130,9 @@ set(GALAGINO_CORE_SRC
 
 add_executable(${projectname}
     main.cpp
+    launch.cpp
+    carousel_art.c
+    pico_shared/carousel.cpp
     splash.cpp
     ${GALAGINO_CORE_SRC}
     DefaultSS444.c

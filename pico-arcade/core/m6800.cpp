@@ -29,7 +29,16 @@ void HOT(m6800_cpu::run)(int n)
 	{
 		if (hold) hold--; if (!hold && (nmip || (irq && !(cc & I)))) lines();
 		if (wai) { icount = 0; break; }
-		const uint8_t op = r(pc++); icount -= cyc[op];
+		uint8_t op = r(pc++);
+		if (ns && (op == 0xec || op == 0xfc || op == 0xbb || op == 0xb2)) /* what it has that the 6800 has not */
+		{
+			if (op == 0xec) { const unsigned t = r(pc++), q = x + t; cc = uint8_t((cc & ~(H | N | Z | V | C)) | (((x ^ t ^ q) & 0x10) << 1) | ((q & 0x80) >> 4) | (uint8_t(q) ? 0 : Z) | (((x ^ t ^ q ^ (q >> 1)) & 0x80) >> 6) | ((q & 0x100) >> 8)); x = uint16_t(q); icount -= 5; }
+			else if (op == 0xfc) { const unsigned t = r2(r2(pc)), q = unsigned(x) + t; pc = uint16_t(pc + 2); cc = uint8_t((cc & ~(N | Z | V | C)) | ((q & 0x8000) >> 12) | (uint16_t(q) ? 0 : Z) | (((x ^ t ^ q ^ (q >> 1)) & 0x8000) >> 14) | ((q & 0x10000) >> 16)); x = uint16_t(q); icount -= 5; }
+			else if (op == 0xbb) { const uint8_t m = r(pc), v = r(uint16_t(x + r(uint16_t(pc + 1)))) & m; pc = uint16_t(pc + 2); NZ(v); cc &= ~C; icount -= 5; }
+			else { const uint8_t v = r(pc++); w(uint16_t(x + r(pc++)), v); NZ(v); icount -= 5; }
+			continue;
+		}
+		if (ns) op = uint8_t((op & 0x3c) | ((op & 0x80) >> 1) | ((op & 0x40) << 1) | ((op & 2) >> 1) | ((op & 1) << 1)); icount -= cyc[op];
 		if (op >= 0x80)
 		{
 			uint16_t ea; const bool two = (op & 0xf) >= 0xc && (op & 0xf) != 0xd;

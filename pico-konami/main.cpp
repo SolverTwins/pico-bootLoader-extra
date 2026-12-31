@@ -37,6 +37,10 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#include "carousel.h"
+#include "carousel_art.h"
+#include "pico/rand.h"
+#include "launch.h" // started by the finder (picoBuscador) with a game, and back to it
 #if FRENS_LCD_AUTO
 #include "drivers/lcd_auto/lcd_touch.h"
 #endif
@@ -517,7 +521,7 @@ static const gal_io_t romIo = {nullptr, ffListDir, ffOpen, ffSize, ffReadAt, ffC
 // 6 and 7 for pico-bootLoader). scratch[1] holds the game, and whether attract
 // mode started it, so that attract mode carries on after the copy; scratch[2]
 // and [3] where attract mode stands in its round of the games (the seed of the
-// shuffle and the position, gal_menu_attract_order()). They survive the
+// shuffle and the position, attractSeed and attractPos). They survive the
 // watchdog restart, also when pico-bootLoader resumes the application, and are
 // cleared by a power cycle.
 //
@@ -535,13 +539,85 @@ static bool copiedAttract = false; // attract mode had started it
 static uint32_t copyFound = 0; // its files found
 static bool cacheOpen = false;
 
+// ---------------------------------------------------------------------------
+// The game menu: pico_shared's carousel with a picture of each game, as in the
+// other arcade programs. It draws on the 320x240 canvas, whatever tate says.
+// ---------------------------------------------------------------------------
+static bool carouselListed(int g) { return (installed >> g & 1) != 0; }
+static const uint16_t *carouselPicture(int g)
+{
+    switch (g)
+    {
+#define PIC(game, name) \
+    case game: return CAROUSEL_PIC(name);
+        CAROUSEL_ART_GAMES(PIC)
+#undef PIC
+    default: return nullptr;
+    }
+}
+static const char *carouselTitle(int g) { return gal_games[g].title; }
+static const char *carouselSubtitle(int) { return nullptr; }
+static const CarouselPort carousel = {"picoKonami", GAL_GAME_COUNT, 0, carouselListed,
+                                      carouselPicture, carouselTitle, carouselSubtitle, fbLine};
+
+// Attract mode's round of the games: all of them shuffled, each once, and then
+// a new shuffle. The two words outlive the restart that copies a game.
+static uint32_t attractSeed = 0, attractPos = 0;
+static int menuAttract = -1; // the game that the reel runs to
+
+static void menuAttractNow()
+{
+    uint8_t list[GAL_GAME_COUNT];
+    int n = 0;
+    for (int g = 0; g < GAL_GAME_COUNT; g++)
+        if (carouselListed(g))
+            list[n++] = (uint8_t)g;
+    if (!n)
+        return;
+    if (!attractSeed || (int)attractPos >= n)
+    {
+        attractSeed = get_rand_32() | 1;
+        attractPos = 0;
+    }
+    uint32_t r = attractSeed;
+    for (int i = n - 1; i > 0; i--)
+    {
+        r = r * 1664525u + 1013904223u;
+        const int k = (int)((r >> 16) % (uint32_t)(i + 1));
+        const uint8_t t = list[i];
+        list[i] = list[k];
+        list[k] = t;
+    }
+    menuAttract = list[attractPos++];
+    carouselAttract(carousel, menuAttract);
+}
+
+static uint32_t carouselButtons(uint16_t in)
+{
+    uint32_t b = 0;
+    if (in & GAL_BTN_UP)
+        b |= CAROUSEL_UP;
+    if (in & GAL_BTN_DOWN)
+        b |= CAROUSEL_DOWN;
+    if (in & GAL_BTN_LEFT)
+        b |= CAROUSEL_LEFT;
+    if (in & GAL_BTN_RIGHT)
+        b |= CAROUSEL_RIGHT;
+    if (in & (GAL_BTN_FIRE | GAL_BTN_START))
+        b |= CAROUSEL_PLAY;
+    if (in & ~(GAL_BTN_UP | GAL_BTN_DOWN | GAL_BTN_LEFT | GAL_BTN_RIGHT | GAL_BTN_FIRE | GAL_BTN_START))
+        b |= CAROUSEL_OTHER;
+    return b;
+}
+
 static int takePendingCopy(bool *attract)
 {
     if (watchdog_hw->scratch[0] != PENDING_COPY_MAGIC)
         return -1;
     const uint32_t game = watchdog_hw->scratch[1] & ~PENDING_ATTRACT;
     *attract = (watchdog_hw->scratch[1] & PENDING_ATTRACT) != 0;
-    gal_menu_set_attract_order(watchdog_hw->scratch[2], watchdog_hw->scratch[3]);
+    attractSeed = watchdog_hw->scratch[2];
+    attractPos = watchdog_hw->scratch[3];
     watchdog_hw->scratch[0] = 0;
     return game < GAL_GAME_COUNT ? (int)game : -1;
 }
@@ -639,10 +715,8 @@ static void __attribute__((noreturn)) copyAndRestart(int game, bool attract)
     drawCopyScreen(game);
     sleep_ms(1500); // long enough to read
     watchdog_hw->scratch[1] = (uint32_t)game | (attract ? PENDING_ATTRACT : 0);
-    uint32_t seed, pos;
-    gal_menu_attract_order(&seed, &pos);
-    watchdog_hw->scratch[2] = seed;
-    watchdog_hw->scratch[3] = pos;
+    watchdog_hw->scratch[2] = attractSeed;
+    watchdog_hw->scratch[3] = attractPos;
     watchdog_hw->scratch[0] = PENDING_COPY_MAGIC;
     // watchdog_enable(), not watchdog_reboot(0,0,0), for pico-bootLoader
     watchdog_enable(1, false);
@@ -849,6 +923,7 @@ static void enterMenu()
 {
     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running game
     gal_stop();
+    finderBack();
     if (!installed)
     {
         // after a game that could not be copied into flash, say
@@ -856,7 +931,10 @@ static void enterMenu()
         drawNoGamesScreen();
         return;
     }
-    gal_menu_init(installed, lastGame);
+    setTallCanvas(false);
+    screenClear(rgb(0, 0, 0));
+    menuAttract = -1;
+    carouselBegin(carousel, lastGame);
     state = State::Menu;
 }
 
@@ -1113,7 +1191,12 @@ static uint32_t lastDrawUs = 0;
 
 static void __noinline __not_in_flash_func(presentFrame)()
 {
-    if (state != State::Menu && state != State::Game)
+    if (state == State::Menu)
+    {
+        carouselRender(carousel); // ahead of the scan-out
+        return;
+    }
+    if (state != State::Game)
         return;
     const uint64_t t0 = Frens::time_us();
     gal_orient_t orient = (gal_orient_t)settings.flags.tateMode;
@@ -1127,26 +1210,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
         orient = GAL_ORIENT_UPRIGHT_FULL;
 
     const bool borders = !bordersValid || orient != bordersOrient || (fpsShown && !showFps);
-    // On an SPI LCD (FRENS_LCD) the menu is drawn only once the panel has the last frame, so it
-    // does not tear while it scrolls. Elsewhere display_frame_begin() is always true.
-    const bool menuFrame = state == State::Menu && (borders || gal_menu_dirty());
-    if (menuFrame && !display_frame_begin())
-        return;
-
-    bool repaint = false;
     if (borders)
     {
         gal_render_borders(orient, fbLine(0), fbWidth);
         bordersValid = true;
         bordersOrient = orient;
-        repaint = true;
     }
     fpsShown = showFps;
 
-    if (state == State::Menu)
-        gal_menu_render(orient, fbLine(0), fbWidth, repaint);
-    else
-        gal_render(orient, fbLine(0), fbWidth);
+    gal_render(orient, fbLine(0), fbWidth);
 
     if (showFps)
     {
@@ -1156,8 +1228,6 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // 16-px column of the tall canvas (64 px in from the screen edge).
         screenText(orient == GAL_ORIENT_UPRIGHT ? 1 : 0, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
     }
-    if (menuFrame)
-        display_frame_end();
     lastDrawUs = (uint32_t)(Frens::time_us() - t0);
 }
 
@@ -1458,7 +1528,7 @@ static void attractNext()
     attractGame = false;
     enterMenu();
     if (state == State::Menu)
-        gal_menu_attract_now();
+        menuAttractNow();
     bordersValid = false;
     paceFrame(true);
 }
@@ -1557,6 +1627,8 @@ static void processPerFrame()
             enterMenu(); // the settings menu covered the reason; go back
         }
         bordersValid = false; // the menu drew over the whole screen
+        if (state == State::Menu)
+            carouselRedraw();
         paceFrame(true);
         lastFrameUs = Frens::time_us();
         return;
@@ -1616,14 +1688,15 @@ static void processPerFrame()
     {
         memset(audioBuf, 0, sizeof(audioBuf));
         audioPending = true;
-        const int game = gal_menu_frame(in);
+        if (in)
+            menuAttract = -1; // any button stops its pick before it is made
+        const int game = carouselFrame(carousel, carouselButtons(in));
         if (game >= 0)
         {
-            // a start without any button held is attract mode's: any button
-            // stops its pick before it is made
-            if (!in)
+            const bool attract = game == menuAttract;
+            if (attract)
                 printf("Attract mode: %s\n", gal_games[game].title);
-            startGame(game, !in);
+            startGame(game, attract);
             bordersValid = false;
             paceFrame(true);
         }
@@ -1681,6 +1754,7 @@ int main()
     // before the display starts (see "The flash cache").
     char dummyRom[FF_MAX_LFN];
     dummyRom[0] = 0;
+    launchReadMark();
     clearRestartMark();
     Frens::setPreVideoInitTask(prepareFlash);
     sdOk = Frens::initAll(dummyRom, CPUFreqKHz, 0, 0, AUDIOBUFFERSIZE, false, true);
@@ -1738,6 +1812,7 @@ int main()
         sleep_ms(1500); // long enough to read the loading screen
     if (copiedGame >= 0)
     {
+        finderGame(); // chosen there, perhaps
         // just copied into flash: started straight away, as it was chosen
         if (gal_flash_holds((gal_game_id_t)copiedGame))
             startGame(copiedGame, copiedAttract);
@@ -1756,12 +1831,20 @@ int main()
 #endif
     else if (installed)
     {
-        enterMenu();
+        int at = -1;
+        if (const char *f = finderGame())
+            for (int g = 0; g < GAL_GAME_COUNT; g++)
+                if ((installed >> g & 1) && !strcmp(f, gal_games[g].folder))
+                    at = g;
+        if (at >= 0)
+            startGame(at, false);
+        else
+            enterMenu();
 #if FRENS_ATTRACT_APP
         // pico-bootLoader's attract mode started Galagino: its own attract
         // mode picks the game at once, the reel running to it as usual.
         if (state == State::Menu && Frens::attractActive())
-            gal_menu_attract_now();
+            menuAttractNow();
 #endif
     }
     else

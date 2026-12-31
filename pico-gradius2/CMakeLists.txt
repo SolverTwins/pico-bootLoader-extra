@@ -113,6 +113,7 @@ set(GR_M68K_SRC
 
 add_executable(${projectname}
     main.cpp
+    launch.cpp
     splash.cpp
     ${GR_CORE_SRC}
     ${GR_M68K_SRC}

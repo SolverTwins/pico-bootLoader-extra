@@ -36,7 +36,7 @@ void palette_device::device_post_config()
 void palette_device::device_start()
 {
 	if (m_promtag)
-	{ memory_region *r = m_owner->memregion(m_promtag); if (!r) { mm_fatal("no colour PROMs", m_promtag); return; } const u8 *p = r->base(); for (u32 i = 0; i < m_entries; i++) set_pen_color(i, pal4bit(p[i]), pal4bit(p[i + m_entries]), pal4bit(p[i + 2 * m_entries])); }
+	{ memory_region *r = m_owner->memregion(m_promtag); for (device_t *d = m_owner->owner(); !r && d; d = d->owner()) r = d->memregion(m_promtag); if (!r) { mm_fatal("no colour PROMs", m_promtag); return; } const u8 *p = r->base(); for (u32 i = 0; i < m_entries; i++) set_pen_color(i, pal4bit(p[i]), pal4bit(p[i + m_entries]), pal4bit(p[i + 2 * m_entries])); }
 	if (m_icall) m_icall(m_iobj, m_imf, *this);
 }
 static u32 contrast(u32 c, float k) { u32 r = 0; for (int s = 16; s >= 0; s -= 8) { int v = int(float((c >> s) & 255) * k); r |= u32(v > 255 ? 255 : v) << s; } return r; }
@@ -56,7 +56,14 @@ rgb_t palette_device::decode(u32 x) const
 	case xBRG_444: return rgb_t(pal4bit(u8(x >> 4)), pal4bit(u8(x)), pal4bit(u8(x >> 8)));
 	case xRGB_444: return rgb_t(pal4bit(u8(x >> 8)), pal4bit(u8(x >> 4)), pal4bit(u8(x)));
 	case xBGR_555: return rgb_t(pal5bit(u8(x)), pal5bit(u8(x >> 5)), pal5bit(u8(x >> 10)));
+	case IRGB_4444: { const u32 i = pal4bit(u8(x >> 12)); return rgb_t(u8(i * pal4bit(u8(x >> 8)) >> 8), u8(i * pal4bit(u8(x >> 4)) >> 8), u8(i * pal4bit(u8(x)) >> 8)); }
+	case IRGB_1555: { const u8 i = u8(x >> 15 & 1); return rgb_t(pal6bit(u8((x >> 9 & 0x3e) | i)), pal6bit(u8((x >> 4 & 0x3e) | i)), pal6bit(u8((x << 1 & 0x3e) | i))); }
 	case xRGB_555: return rgb_t(pal5bit(u8(x >> 10)), pal5bit(u8(x >> 5)), pal5bit(u8(x)));
+	case RRRRGGGGBBBBRGBx: return rgb_t(pal5bit(u8(((x >> 11) & 0x1e) | ((x >> 3) & 1))), pal5bit(u8(((x >> 7) & 0x1e) | ((x >> 2) & 1))), pal5bit(u8(((x >> 3) & 0x1e) | ((x >> 1) & 1))));
+	case RGB_332: return rgb_t(pal3bit(u8(x >> 5)), pal3bit(u8(x >> 2)), pal2bit(u8(x)));
+	case RGBx_555: return rgb_t(pal5bit(u8(x >> 11)), pal5bit(u8(x >> 6)), pal5bit(u8(x >> 1)));
+	case xGRB_555: return rgb_t(pal5bit(u8(x >> 5)), pal5bit(u8(x >> 10)), pal5bit(u8(x)));
+	case xBGRBBBBGGGGRRRR_bit0: return rgb_t(pal5bit(u8(((x << 1) & 0x1e) | ((x >> 12) & 1))), pal5bit(u8(((x >> 3) & 0x1e) | ((x >> 13) & 1))), pal5bit(u8(((x >> 7) & 0x1e) | ((x >> 14) & 1))));
 	case xBGR_888: return rgb_t(u8(x), u8(x >> 8), u8(x >> 16));
 	case xRGB_888: return rgb_t(u8(x >> 16), u8(x >> 8), u8(x));
 	default: return rgb_t(0);
@@ -64,14 +71,14 @@ rgb_t palette_device::decode(u32 x) const
 }
 void MM_HOTF(palette_device::update)(u32 e)
 {
-	u32 x; const int n = m_func ? m_fbytes : m_format >= xBGR_888 ? 4 : 2;
+	u32 x; const int n = m_func ? m_fbytes : m_format == RGB_332 ? 1 : m_format >= xBGR_888 ? 4 : 2;
 	if (n == 1) x = m_base[e];
 	else if (m_ext) { x = n == 4 ? u32(m_base[2 * e] | (m_base[2 * e + 1] << 8) | (m_ext[2 * e] << 16)) : u32(m_base[e] | (m_ext[e] << 8)); }
-	else if (n == 4) x = u32(m_base[4 * e] | (m_base[4 * e + 1] << 8) | (m_base[4 * e + 2] << 16));
+	else if (n == 4) x = u32(m_base[4 * e + 2] | (m_base[4 * e + 3] << 8) | (m_base[4 * e] << 16)); /* a 68000's two words */
 	else x = m_big ? u32((m_base[2 * e] << 8) | m_base[2 * e + 1]) : u32(m_base[2 * e] | (m_base[2 * e + 1] << 8));
 	const rgb_t c = m_func ? m_func(x) : decode(x); if (m_indirects) set_indirect_color(int(e), c); else if (e < m_entries && u32(m_rgb[e]) != u32(c)) { m_rgb[e] = c; conv(e); }
 }
-static inline u32 bpe(const palette_device &p) { if (p.m_func) return p.m_ext && p.m_fbytes > 1 ? p.m_fbytes / 2u : p.m_fbytes; return (p.m_format >= palette_device::xBGR_888 ? 4u : 2u) / (p.m_ext ? 2 : 1); }
+static inline u32 bpe(const palette_device &p) { if (p.m_func) return p.m_ext && p.m_fbytes > 1 ? p.m_fbytes / 2u : p.m_fbytes; if (p.m_format == palette_device::RGB_332) return 1; return (p.m_format >= palette_device::xBGR_888 ? 4u : 2u) / (p.m_ext ? 2 : 1); }
 void MM_HOTF(palette_device::write8)(offs_t o, u8 d) { m_base[o] = d; update(o / bpe(*this)); }
 void MM_HOTF(palette_device::write8_ext)(offs_t o, u8 d) { m_ext[o] = d; update(o / bpe(*this)); }
 void palette_device::write_indirect(offs_t o, u8 d) { write8(o, d); } void palette_device::write_indirect_ext(offs_t o, u8 d) { write8_ext(o, d); }
@@ -88,9 +95,12 @@ const gfx_layout gfx_8x8x1 = {8, 8, RGN_FRAC(1, 1), 1, {0}, {STEP8(0, 1)}, {STEP
 const gfx_layout gfx_8x8x4_packed_msb = {8, 8, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {STEP8(0, 4)}, {STEP8(0, 32)}, 256};
 const gfx_layout gfx_16x16x4_packed_msb = {16, 16, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {STEP16(0, 4)}, {STEP16(0, 64)}, 1024};
 const gfx_layout gfx_8x8x4_row_2x2_group_packed_msb = {16, 16, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {STEP8(0, 4), STEP8(4 * 8 * 8, 4)}, {STEP8(0, 4 * 8), STEP8(4 * 8 * 8 * 2, 4 * 8)}, 16 * 16 * 4};
+const gfx_layout gfx_8x8x8_raw = {8, 8, RGN_FRAC(1, 1), 8, {STEP8(0, 1)}, {STEP8(0, 8)}, {STEP8(0, 64)}, 512};
+const gfx_layout gfx_16x16x8_raw = {16, 16, RGN_FRAC(1, 1), 8, {STEP8(0, 1)}, {STEP16(0, 8)}, {STEP16(0, 128)}, 2048};
 #define LSB8(o) (o) + 4, (o), (o) + 12, (o) + 8, (o) + 20, (o) + 16, (o) + 28, (o) + 24
 const gfx_layout gfx_8x8x4_packed_lsb = {8, 8, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {LSB8(0)}, {STEP8(0, 32)}, 256};
 const gfx_layout gfx_16x16x4_packed_lsb = {16, 16, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {LSB8(0), LSB8(32)}, {STEP16(0, 64)}, 1024};
+const gfx_layout gfx_8x8x4_row_2x2_group_packed_lsb = {16, 16, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {LSB8(0), LSB8(256)}, {STEP8(0, 32), STEP8(512, 32)}, 1024};
 const gfx_layout gfx_8x8x4_col_2x2_group_packed_msb = {16, 16, RGN_FRAC(1, 1), 4, {STEP4(0, 1)}, {STEP8(0, 4), STEP8(4 * 8 * 16, 4)}, {STEP16(0, 4 * 8)}, 16 * 16 * 4};
 const gfx_layout gfx_16x16x4_planar = {16, 16, RGN_FRAC(1, 4), 4, {RGN_FRAC(3, 4), RGN_FRAC(2, 4), RGN_FRAC(1, 4), RGN_FRAC(0, 4)}, {STEP16(0, 1)}, {STEP16(0, 16)}, 256};
 
@@ -120,6 +130,12 @@ void gfx_element::decode(u32 first, u32 n)
 void gfx_element::mark_dirty(u32 c) { if (c >= m_total) return; if (m_dirty) m_dirty[c] = 1; else decode(c, 1); }
 void gfx_element::mark_all_dirty() { if (m_dirty) memset(m_dirty, 1, m_total); else decode(0, m_total); }
 u8 gfx_element::getpixel(u32 c, int x, int y) const { const u32 *d = m_data + c * m_words + y * m_wpr; return m_bpp == 4 ? u8((d[x >> 3] >> ((x & 7) * 4)) & 15) : u8(d[x >> 2] >> ((x & 3) * 8)); }
+void gfx_element::merge(gfx_element &o, int shift, u32 mask)
+{
+	const u32 wpr = (m_w + 3) / 4, words = wpr * m_h; u32 *n = static_cast<u32 *>(mm_alloc(m_total * words * 4, MM_COLD));
+	for (u32 c = 0; c < m_total; c++) for (int y = 0; y < m_h; y++) for (int x = 0; x < m_w; x += 4) { u32 w = 0; for (int k = 0; k < 4 && x + k < m_w; k++) w |= ((getpixel(c, x + k, y) & 15u) | ((o.getpixel(c % o.m_total, x + k, y) & mask) << shift)) << (8 * k); n[c * words + u32(y) * wpr + u32(x / 4)] = w; }
+	m_data = n; m_bpp = 8; m_wpr = u16(wpr); m_words = words; m_usage = nullptr;
+}
 const u8 *gfx_element::get_data(u32 c)
 { static u8 *b; static running_machine *of; if (of != g_machine) { of = g_machine; b = static_cast<u8 *>(mm_alloc(64 * 64, MM_HOT)); } c %= m_total; fresh(c); for (int y = 0; y < m_h; y++) for (int x = 0; x < m_w; x++) b[y * m_w + x] = getpixel(c, x, y); return b; }
 /* The big sets: their graphics are turned into the pixels' order where they
@@ -203,22 +219,24 @@ static gfx_element *one_of(const gfx_decode_entry *e, int i, gfx_element *const 
 }
 gfxdecode_device::gfxdecode_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : device_t(mc, GFXDECODE, tag, o, clk) { m_isgfx = true; }
 /* graphics that the program makes in its RAM: its place comes later (set_source) */
-static memory_region *in_ram(const gfx_decode_entry &e)
+static memory_region *in_ram(const gfx_decode_entry &e, const memory_share *of = nullptr)
 {
-	u32 top = 0; for (int p = 0; p < e.layout->planes; p++) top = std::max(top, e.layout->planeoffset[p]); const u32 n = (e.layout->total * e.layout->charincrement + top) / 8; memory_region *r = new (mm_alloc(sizeof(memory_region), MM_COLD)) memory_region; r->m_name = ""; r->m_bytes = n; r->m_width = 1; r->m_base = static_cast<u8 *>(mm_alloc(n, MM_COLD)); return r;
+	u32 top = 0; for (int p = 0; p < e.layout->planes; p++) top = std::max(top, e.layout->planeoffset[p]); const u32 n = of && IS_FRAC(e.layout->total) ? u32(of->m_bytes) : (e.layout->total * e.layout->charincrement + top) / 8; memory_region *r = new (mm_alloc(sizeof(memory_region), MM_COLD)) memory_region; r->m_name = ""; r->m_bytes = n; r->m_width = 1; r->m_base = static_cast<u8 *>(mm_alloc(n, MM_COLD)); return r;
 }
+gfx_element *device_gfx_interface::ram_gfx(int n, const gfx_layout &l, const void *src, u32 colors, u32 base, u32 fix)
+{ const gfx_decode_entry q = {nullptr, 0, &l, u16(base), u16(colors), 1}; gfx_element *g = mm_new_gfx(q, in_ram(q), m_pal, false); g->m_xorfix = fix; g->m_dirty = static_cast<u8 *>(mm_alloc(g->m_total, MM_HOT)); g->set_source(static_cast<const u8 *>(src)); return m_gfx[n] = g; }
 void gfxdecode_device::device_post_config()
 {
 	device_t *p = m_owner ? m_owner->subdevice(m_paltag) : nullptr; m_pal = static_cast<palette_device *>(p); if (!p) mm_fatal("no palette", m_paltag);
 	for (int i = 0; m_info && m_info[i].layout && i < 26; i++) {
 		if (!m_info[i].region) { gfx_decode_entry q = m_info[i]; q.start = 0; m_gfx[i] = mm_new_gfx(q, in_ram(q), m_pal, false); m_gfx[i]->m_dirty = static_cast<u8 *>(mm_alloc(m_gfx[i]->m_total, MM_HOT)); continue; }
-		memory_region *r = m_owner->memregion(m_info[i].region); if (!r) { mm_fatal("no graphics region", m_info[i].region); return; } m_gfx[i] = one_of(m_info, i, m_gfx, r, m_pal);
+		memory_region *r = m_owner->memregion(m_info[i].region); if (!r && (m_info[i].flags & 1)) { gfx_decode_entry q = m_info[i]; q.start = 0; m_gfx[i] = mm_new_gfx(q, in_ram(q, m_owner->memshare(m_info[i].region)), m_pal, false); m_gfx[i]->m_dirty = static_cast<u8 *>(mm_alloc(m_gfx[i]->m_total, MM_HOT)); if (memory_share *s = m_owner->memshare(m_info[i].region)) m_gfx[i]->set_source(static_cast<u8 *>(s->ptr()) + m_info[i].start); continue; } if (!r) { mm_fatal("no graphics region", m_info[i].region); return; } m_gfx[i] = one_of(m_info, i, m_gfx, r, m_pal);
 	}
 }
 void device_gfx_interface::decode_gfx()
 {
 	if (m_gfx[0] || !m_info) { if (m_paltag && !m_pal) m_pal = static_cast<palette_device *>(m_dev->owner()->subdevice(m_paltag)); return; }
-	device_t *o = m_dev->owner(); device_t *p = m_paltag ? o->subdevice(m_paltag) : nullptr; m_pal = static_cast<palette_device *>(p); if (!p) mm_fatal("no palette", m_paltag);
+	device_t *o = m_dev->owner(); device_t *p = m_paltag ? m_dev->subdevice(m_paltag) : nullptr; if (!p && m_paltag) p = o->subdevice(m_paltag); m_pal = static_cast<palette_device *>(p); if (!p) mm_fatal("no palette", m_paltag);
 	for (int i = 0; m_info && m_info[i].layout && i < 8; i++) { memory_region *r = (m_info[i].region[0] ? o : m_dev)->memregion(m_info[i].region); if (!r) { mm_fatal("no graphics region", m_info[i].region); return; } m_gfx[i] = one_of(m_info, i, m_gfx, r, m_pal); }
 }
 /* What is read most to SRAM, once everything else has its place: the tables of
@@ -335,8 +353,36 @@ void gfx_element::prio_transpen_raw(bitmap_ind16 &d, const rectangle &r, u32 cod
 { const u16 cb = m_colorbase, gr = m_gran; const u32 cs = m_colors; m_colorbase = u16(colr); m_gran = 0; m_colors = 1; prio_transpen(d, r, code, 0, fx, fy, x, y, p, m, tp); m_colorbase = cb; m_gran = gr; m_colors = cs; }
 
 /* the pens in place; both bitmaps cover the same window */
-void copybitmap_trans(bitmap_ind16 &d, const bitmap_ind16 &s, int, int, s32 x, s32 y, const rectangle &r0, u32 tp)
-{ rectangle r = r0; r &= d.m_win; for (s32 py = r.min_y; py <= r.max_y; py++) for (s32 px = r.min_x; px <= r.max_x; px++) { const s32 sx = px - x, sy = py - y; if (!s.m_win.contains(sx, sy)) continue; const u16 v = s.pix(sy, sx); if (v != tp) d.pix(py, px) = v; } }
+void copybitmap_trans(bitmap_ind16 &d, const bitmap_ind16 &s, int fx, int fy, s32 x, s32 y, const rectangle &r0, u32 tp)
+{ rectangle r = r0; r &= d.m_win; const s32 mx = s.m_win.max_x, my = s.m_win.max_y; for (s32 py = r.min_y; py <= r.max_y; py++) for (s32 px = r.min_x; px <= r.max_x; px++) { const s32 sx = fx ? mx - (px - x) : px - x, sy = fy ? my - (py - y) : py - y; if (!s.m_win.contains(sx, sy)) continue; const u16 v = s.pix(sy, sx); if (v != tp) d.pix(py, px) = v; } }
+
+void copybitmap(bitmap_ind16 &d, const bitmap_ind16 &s, int fx, int fy, s32 x, s32 y, const rectangle &r0)
+{ copybitmap_trans(d, s, fx, fy, x, y, r0, ~0u); }
+/* the source goes round; the lines that are asked for only */
+void copyscrollbitmap_trans(bitmap_ind16 &d, const bitmap_ind16 &s, u32 nr, const s32 *rs, u32 nc, const s32 *cs, const rectangle &r0, u32 tp)
+{
+	rectangle r = r0; r &= d.m_win; const s32 w = s.width(), h = s.height(); if (w <= 0 || h <= 0) return;
+	if (nr && nc <= 1) /* the usual one: each line has its place, and that is worked out once for the line */
+	{
+		for (s32 y = r.min_y; y <= r.max_y; y++)
+		{
+			s32 sy = y; if (nc) { sy = (y - cs[0]) % h; if (sy < 0) sy += h; } if (sy >= h) continue;
+			s32 sx = (r.min_x - rs[u32(sy) * nr / u32(h)]) % w; if (sx < 0) sx += w; const u16 *q = &s.pix(sy, 0); u16 *o = &d.pix(y, r.min_x);
+			for (s32 n = r.max_x - r.min_x; n >= 0; n--, o++) { const u16 v = q[sx]; if (v != tp) *o = v; if (++sx == w) sx = 0; }
+		}
+		return;
+	}
+	for (s32 y = r.min_y; y <= r.max_y; y++) for (s32 x = r.min_x; x <= r.max_x; x++)
+	{
+		s32 sx = x, sy = y;
+		if (nc > 1) { if (nr) { sx = (x - rs[0]) % w; if (sx < 0) sx += w; } sy = (y - cs[u32(sx) * nc / u32(w)]) % h; if (sy < 0) sy += h; }
+		else { if (nc) { sy = (y - cs[0]) % h; if (sy < 0) sy += h; } if (nr) { sx = (x - rs[u32(sy) * nr / u32(h)]) % w; if (sx < 0) sx += w; } }
+		if (sx >= w || sy >= h) continue; const u16 v = s.pix(sy, sx); if (v != tp) d.pix(y, x) = v;
+	}
+}
+void copyscrollbitmap(bitmap_ind16 &d, const bitmap_ind16 &s, u32 nr, const s32 *rs, u32 nc, const s32 *cs, const rectangle &r) { copyscrollbitmap_trans(d, s, nr, rs, nc, cs, r, ~0u); }
+void draw_scanline16(bitmap_ind16 &d, s32 x, s32 y, s32 n, const u16 *src, const pen_t *) { if (y < d.m_win.min_y || y > d.m_win.max_y) return; for (s32 i = 0; i < n; i++, x++) if (x >= d.m_win.min_x && x <= d.m_win.max_x) d.pix(y, x) = src[i]; }
+void draw_scanline8(bitmap_ind16 &d, s32 x, s32 y, s32 n, const u8 *src, const pen_t *) { if (y < d.m_win.min_y || y > d.m_win.max_y) return; for (s32 i = 0; i < n; i++, x++) if (x >= d.m_win.min_x && x <= d.m_win.max_x) d.pix(y, x) = src[i]; }
 
 /* --- tilemaps ----------------------------------------------------------------------------- */
 tilemap_t &tilemap_manager::add(gfx_element *const *d, tilemap_get_info_delegate i, tilemap_mapper_delegate m, int std, u16 tw, u16 th, u32 c, u32 r)
@@ -440,7 +486,7 @@ void MM_HOTF(tilemap_t::one)(screen_device &s, bitmap_ind16 &b, const rectangle 
 			continue;
 		}
 		g.fresh(t.code); if (g.m_usage && !(g.m_usage[t.code] & ~tm)) continue;
-		const u32 *d = g.m_data + t.code * g.m_words; const u32 base = t.pal + m_paloff;
+		const u32 *d = g.m_data + t.code * g.m_words + g.m_oy * g.m_wpr; const u32 base = t.pal + m_paloff;
 		const bool solid = tm == 0 || (g.m_usage && !(g.m_usage[t.code] & tm));
 		if (g.m_bpp == 4 && g.m_wpr == 1 && g.m_dh == 8 && !g.m_ox && (solid || tm == 1))
 		{
@@ -575,9 +621,9 @@ void MM_HOTF(tilemap_t::draw_roz)(screen_device &s, bitmap_ind16 &b, const recta
 
 /* --- the screen ------------------------------------------------------------------------------- */
 screen_device::screen_device(const machine_config &mc, const char *tag, device_t *o, screen_type_enum) : device_t(mc, SCREEN, tag, o, 0), m_vbl(*this) { g_machine->m_screen = this; }
-int screen_device::vpos() const { const s64 t = g_machine->time().ps - g_machine->m_frame_start; int l = int(t * g_machine->m_lines / m_refresh_ps); return (l + m_vis.max_y + 1) % g_machine->m_lines; }
+int screen_device::vpos() const { const s64 t = g_machine->time().ps - g_machine->m_frame_start; int l = int((t + 2000) * g_machine->m_lines / m_refresh_ps); /* the start of a line is already that line */ return (l + m_vis.max_y + 1) % g_machine->m_lines; }
 int screen_device::hpos() const { const s64 line = m_refresh_ps / g_machine->m_lines, t = (g_machine->time().ps - g_machine->m_frame_start) % line; return int(t * m_w / line); }
-bool screen_device::vblank() const { const int v = vpos(); return v > m_vis.max_y || v < m_vis.min_y; }
+bool screen_device::vblank() const { if (m_vbl_given) return g_machine->time().ps - g_machine->m_frame_start < m_vblank_ps; const int v = vpos(); return v > m_vis.max_y || v < m_vis.min_y; }
 attotime screen_device::time_until_pos(int v, int h) const
 { const s64 line = m_refresh_ps / g_machine->m_lines, now = (g_machine->time().ps - g_machine->m_frame_start) % m_refresh_ps; s64 at = ((v - m_vis.max_y - 1 + 2 * g_machine->m_lines) % g_machine->m_lines) * line + h * line / m_w; if (at <= now) at += m_refresh_ps; return attotime(at - now); }
 void screen_device::register_vblank_callback(const vblank_state_delegate &d) { vbl_cb *c = static_cast<vbl_cb *>(mm_alloc(sizeof(vbl_cb), MM_HOT)); c->fn = d.fn; c->next = m_vcbs; m_vcbs = c; }
@@ -609,8 +655,8 @@ u32 mm_tile_gen;
 void screen_device::raster_put(const u8 *d) { mm_tile_gen++; for (int i = 0; i < m_rsn; i++) { memcpy(m_rs[i].p, d, m_rs[i].n); d += m_rs[i].n; } }
 bool MM_HOTF(screen_device::update_partial)(int v)
 {
-	if (!m_rsn || v < m_vis.min_y || v > m_vis.max_y || m_segs >= 12 || (m_segs && m_seg[m_segs - 1].end >= v)) return true;
-	if (!m_seg) { int n = 0; for (int i = 0; i < m_rsn; i++) n += m_rs[i].n; if (n > int(sizeof m_seg->d)) { mm_fatal("too much to keep of each line", tag()); return true; } m_seg = static_cast<seg *>(mm_alloc(12 * sizeof(seg), MM_HOT)); }
+	if (!m_rsn || v < m_vis.min_y || v > m_vis.max_y || m_segs >= m_segmax || (m_segs && m_seg[m_segs - 1].end >= v)) return true;
+	if (!m_seg) { int n = 0; for (int i = 0; i < m_rsn; i++) n += m_rs[i].n; if (n > int(sizeof m_seg->d)) { mm_fatal("too much to keep of each line", tag()); return true; } m_seg = static_cast<seg *>(mm_alloc(size_t(m_segmax) * sizeof(seg), MM_HOT)); }
 	m_seg[m_segs].end = s16(v); raster_get(m_seg[m_segs++].d); return true;
 }
 void mm_strips()
@@ -640,9 +686,12 @@ static void MM_HOTF(mix)(u16 *d, const u16 *a, const u16 *b, int n, u32 w)
 	for (; n > 0; n--) { const u32 e = *a++, f = *b++; *d++ = u16((((e & m1) * v + (f & m1) * w) >> 2 & m1) | (((e & m2) * v + (f & m2) * w) >> 2 & m2)); }
 }
 int mm_canvas_w = MM_CANVAS_W, mm_canvas_h = MM_CANVAS_H;
+/* a medium resolution monitor, 512x384: half as fine here, each pixel mixed from its neighbours */
+static inline bool mm_hires(const rectangle &v) { return v.width() == 512 && v.height() > 300 && !mm_is_vertical(); }
 void mm_picture_size(int *w, int *h)
 {
 	const rectangle &v = g_machine->m_screen->visible_area(); const bool swap = mm_is_vertical() && !s_rot; const int vw = v.width() == 512 ? 256 : v.width();
+	if (mm_hires(v)) { *w = MM_CANVAS_W; *h = MM_CANVAS_H; return; }
 	*w = swap ? v.height() : vw; *h = swap ? v.width() : v.height();
 }
 void MM_HOTF(mm_render_rows)(uint16_t *fb, int stride, int cy0, int cy1)
@@ -652,7 +701,7 @@ void MM_HOTF(mm_render_rows)(uint16_t *fb, int stride, int cy0, int cy1)
 	int o = g_driver->orient; const bool vert = o & ORIENTATION_SWAP_XY;
 	if (s_rot && vert) o = ((o & ORIENTATION_FLIP_X) != 0) == (s_rot == 1) ? 0 : ORIENTATION_FLIP_X | ORIENTATION_FLIP_Y; /* the native raster, on a turned monitor */
 	const bool swap = o & ORIENTATION_SWAP_XY; const rectangle &v = s.visible_area(); const int vw = v.width(), vh = v.height(), pw = swap ? vh : vw, ph = swap ? vw : vh;
-	const int dw = pw == 512 ? 256 /* doubled pixels: every other one */ : std::min(pw, cw), dh = std::min(ph, ch), ox = (cw - dw) / 2, oy = (ch - dh) / 2;
+	const bool fine = mm_hires(v); const int dw = fine ? std::min(pw, cw) : pw == 512 ? 256 /* doubled pixels: every other one */ : std::min(pw, cw), dh = std::min(ph, ch), ox = (cw - dw) / 2, oy = (ch - dh) / 2;
 	const u16 *lut = mm_lut; const bool direct = s.m_ucall32 != nullptr || !lut; const u32 xstep = u32((u64(pw) << 16) / dw);
 	/* the flips are those of the canvas: MAME turns first, then flips */
 	const bool cfx = o & ORIENTATION_FLIP_X, cfy = o & ORIENTATION_FLIP_Y;
@@ -669,7 +718,7 @@ void MM_HOTF(mm_render_rows)(uint16_t *fb, int stride, int cy0, int cy1)
 		int a = soft ? row_(at(y) >> 2) : src(y), z = soft ? row_((at(ye - 1) >> 2) + 1) : src(ye - 1); if (a > z) std::swap(a, z);
 		rectangle r = v; if (swap) { r.min_x = v.min_x + a; r.max_x = v.min_x + z; } else { r.min_y = v.min_y + a; r.max_y = v.min_y + z; }
 		mm_need_x = nullptr;
-		if (!swap && pw != dw) { u32 f = 0; for (int x = 0; x < dw; x++, f += xstep) s_need[x] = u16(v.min_x + (cfx ? pw - 1 - int(f >> 16) : int(f >> 16))); mm_need_x = s_need; mm_need_n = dw; }
+		if (!swap && pw != dw && !fine) { u32 f = 0; for (int x = 0; x < dw; x++, f += xstep) s_need[x] = u16(v.min_x + (cfx ? pw - 1 - int(f >> 16) : int(f >> 16))); mm_need_x = s_need; mm_need_n = dw; }
 		s.render(r); const int row = r.width();
 		for (; y < ye; y++)
 		{
@@ -679,6 +728,7 @@ void MM_HOTF(mm_render_rows)(uint16_t *fb, int stride, int cy0, int cy1)
 				const int k = at(y), w = k & 3; const int t[2] = {row_(k >> 2) - a, row_((k >> 2) + 1) - a}; static int kept = -1; static u16 s_mixb[MM_CANVAS_W]; static u16 *line[2] = {s_mixa, s_mixb}; static const running_machine *of; if (y == std::max(cy0, oy) || of != g_machine) { kept = -1; of = g_machine; }
 				auto get = [&](int which, u16 *q) {
 					const u16 *p; int st; if (swap) { p = s_strip + t[which]; st = row; } else { p = s_strip + t[which] * row; st = 1; } if (cfx) { p += (pw - 1) * st; st = -st; }
+					if (fine) { const u32 mk = mm_fmt == MM_FMT_RGB444 ? 0x7777 : mm_fmt == MM_FMT_RGB565 ? 0x7bef : 0x3def; for (u32 x = 0, f = 0; x < u32(dw); x++, f += xstep) { const u16 *e = p + int(f >> 16) * st; const u32 i = lut[e[0]], j = lut[e[st]]; q[x] = u16((i & j) + (((i ^ j) >> 1) & mk)); } return; }
 					if (dw != pw) { for (u32 x = 0, f = 0; x < u32(dw); x++, f += xstep) { const u16 c = p[int(f >> 16) * st]; q[x] = direct ? c : lut[c]; } return; }
 					int n = dw; if (direct) { for (; n > 0; n--, p += st) *q++ = *p; return; }
 					for (; n >= 4; n -= 4, q += 4) { q[0] = lut[*p]; p += st; q[1] = lut[*p]; p += st; q[2] = lut[*p]; p += st; q[3] = lut[*p]; p += st; } for (; n > 0; n--, p += st) *q++ = lut[*p]; };
@@ -704,3 +754,11 @@ void MM_HOTF(mm_render_rows)(uint16_t *fb, int stride, int cy0, int cy1)
 buffered_spriteram8_device::buffered_spriteram8_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : device_t(mc, BUFFERED_SPRITERAM8, tag, o, clk) {}
 void buffered_spriteram8_device::device_post_config() { memory_share *s = m_owner->memshare(m_tag); if (!s) { mm_fatal("no sprite RAM", m_tag); return; } m_live = static_cast<u8 *>(s->ptr()); m_bytes = u32(s->bytes()); m_buf = static_cast<u8 *>(mm_alloc(m_bytes, MM_HOT)); }
 void MM_HOTF(buffered_spriteram8_device::copy)() { const u32 *s = reinterpret_cast<u32 *>(m_live); u32 *d = reinterpret_cast<u32 *>(m_buf); for (u32 n = m_bytes / 4; n; n--) *d++ = *s++; }
+
+u16 tilemap_t::probe(u32 x, u32 y, bool &solid)
+{
+	x %= m_w; y %= m_h; const u32 c = x / m_tw, r = y / m_th; tile_data &t = m_ptd;
+	if (c != m_pcol || r != m_prow || m_pgen != mm_tile_gen) { m_pcol = c; m_prow = r; m_pgen = mm_tile_gen; t.dec = m_dec; t.gfx = nullptr; t.category = t.group = t.flags = 0; t.pen_data = t.mask_data = nullptr; m_info.call(m_info.obj, m_info.mf, *this, t, index(c, r)); }
+	int px = int(x - c * m_tw), py = int(y - r * m_th); if (t.flags & TILE_FLIPX) px = m_tw - 1 - px; if (t.flags & TILE_FLIPY) py = m_th - 1 - py; const u8 p = t.pen_data ? t.pen_data[py * m_tw + px] : t.gfx->getpixel(t.code, px, py);
+	solid = !((m_mask[m_ngrp ? t.group % m_ngrp : 0][0] >> (p & 31)) & 1); return u16(t.pal + p);
+}

@@ -1,0 +1,576 @@
+# What each program has. tools/programs.py makes from this the lists
+# (mame/games_*.cpp), games.cmake, the menus' pictures' order and GAMES.txt.
+# [family] file on the card | project | save folder | KB of fast memory | options | comment
+# FOLDER ; Title ; sets, the first one the default
+
+[alpha68] SNK2_POW | picoSNK68 | ALPHA68 | 92 | GR_Z80_SMALL=1 | SNK and Alpha Denshi, their 68000 boards, 1987 to 1990
+GANGWARS ; Gang Wars ; gangwars gangwarsj gangwarsu gangwarsb
+GOLDMEDL ; Gold Medalist ; goldmedl goldmedla goldmedlb
+IKARI3 ; Ikari III: The Rescue ; ikari3 ikari3w ikari3u ikari3j ikari3k
+KYROS ; Kyros ; kyros kyrosj
+TNEXTSPC ; The Next Space ; tnextspc tnextspc2 tnextspcj
+POW ; P.O.W. ; pow powa powj powb
+PADDLEMA ; Paddle Mania ; paddlema
+PREHISLE ; Prehistoric Isle in 1930 ; prehisle prehisleu prehislek gensitou prehisleb
+SEARCHAR ; S.A.R. ; searchar searcharu searcharj
+SKYADVNT ; Sky Adventure ; skyadvnt skyadvntu skyadvntj
+SKYSOLDR ; Sky Soldiers ; skysoldr skysoldrbl
+STREETSM ; Street Smart ; streetsm streetsm1 streetsmw streetsmj
+SBASEBAL ; Super Champion Baseball ; sbasebal sbasebalj
+TIMESOLD ; Time Soldiers ; timesold timesold1 btlfield btlfieldb
+
+[snk] SNK1_Ikari | picoSNK | SNK | 118 | GR_Z80_SMALL=1 | SNK, 1984 to 1988: three Z80s
+ASO ; ASO: Armored Scrum Object ; aso alphamis arian
+ATHENA ; Athena ; athena athenab sathena
+BERMUDAT ; Bermuda Triangle ; bermudat bermudatj
+CANVAS ; Canvas Croquis ; canvas
+CHOPPER ; Chopper I ; chopper choppera chopperb legofair
+FSOCCER ; Fighting Soccer ; fsoccer fsoccerj fsoccerb fsoccerba
+GWAR ; Guerrilla War ; gwar gwarj gwara gwarab gwarb
+IKARI ; Ikari Warriors ; ikari ikaria ikaria2 ikarinc ikarijp ikarijpb ikariram
+MAINSNK ; Main Event ; mainsnk
+PSYCHOS ; Psycho Soldier ; psychos psychosj
+TNK3 ; T.N.K. III ; tnk3 tnk3j tnk3b
+VICTROAD ; Victory Road ; victroad dogosoke dogosokb
+
+[atari8] Atari1_Centipede | picoAtari8 | ATARI8 | 165 |  | Atari, the 6502 boards, 1980 to 1988
+CENTIPED ; Centipede ; centiped centiped3 centiped2 centiped1 centipedj centipdb centipdb2 centipdd caterplr millpac magworm
+CCASTLES ; Crystal Castles ; ccastles ccastlesg ccastlesp ccastlesf ccastles3 ccastles2 ccastles1 ccastlesj
+MILLIPED ; Millipede ; milliped millipdd
+MISSILE ; Missile Command ; missile missile2 missile1 suprmatk suprmatkd missilea x80wc
+ATETRIS ; Tetris ; atetris atetrisa atetrisb atetrisb2 atetrisb4 atetb3482 atetrisbp atetrisc atetrisc2
+WARLORDS ; Warlords ; warlords
+
+[atari16] Atari2_Gauntlet | picoAtari16 | ATARI16 | 125 | GR_Z80_SMALL=1 M68K_WITH_010=1 | Atari Games, 1984 to 1989: 68000 and T11
+720 ; 720 Degrees ; 720 720r3 720r2 720r1 720g 720gr1
+GAUNTLET ; Gauntlet ; gauntlet gauntlets gauntletj gauntletg gauntletj12 gauntletr9 gauntletgr8 gauntletr7 gauntletgr6 gauntletr5 gauntletr4 gauntletgr3 gauntletr2 gauntletr1 gauntlet2p gauntlet2pj gauntlet2pg gauntlet2pr3 gauntlet2pj2 gauntlet2pg1
+GAUNT2 ; Gauntlet II ; gaunt2 gaunt2g gaunt22p gaunt22p1 gaunt22pg
+INDYTEMP ; Indiana Jones and the Temple of Doom ; indytemp indytemp2 indytemp3 indytemp4 indytempd indytempc
+KLAX ; Klax ; klax klax5 klax4 klaxj4 klaxj3 klaxd2
+MARBLE ; Marble Madness ; marble marble2 marble3 marble4 marble5
+PAPERBOY ; Paperboy ; paperboy paperboyr2 paperboyr1
+PETERPAK ; Peter Pack Rat ; peterpak
+ROADBLST ; Road Blasters ; roadblst roadblstg roadblst3 roadblstg2 roadblst2 roadblstg1 roadblst1 roadblstc roadblstcg roadblstc1 roadblstgu
+ROADRUNN ; Road Runner ; roadrunn roadrunn2 roadrunn1
+VINDCTR2 ; Vindicators Part II ; vindctr2
+
+[capcom] Capcom1_Commando | picoCapcom | CAPCOM8 | 82 |  | Capcom, 1984 to 1987: Z80 and 6809
+BLKTIGER ; Black Tiger ; blktiger blktigera blkdrgon blktigerb1 blktigerb2 blkdrgonb
+COMMANDO ; Commando ; commando commandou commandoj sinvasn
+EXEDEXES ; Exed Exes ; exedexes savgbees
+GNG ; Ghosts'n Goblins ; gng gngt gnga gngc makaimur makaimurc makaimurg gngbl
+GUNSMOKE ; Gun.Smoke ; gunsmoke gunsmokeu gunsmokeua gunsmokeub gunsmokej
+LWINGS ; Legendary Wings ; lwings lwings2 lwingsj
+HIGEMARU ; Pirate Ship Higemaru ; higemaru
+SECTIONZ ; Section Z ; sectionz sectionza
+SIDEARMS ; Side Arms ; sidearms sidearmsu sidearmsj
+SONSON ; Son Son ; sonson sonsonj
+SRUMBLER ; The Speed Rumbler ; srumbler srumbler2 srumbler3 rushcrsh
+TROJAN ; Trojan ; trojan trojana trojanr trojanj
+VULGUS ; Vulgus ; vulgus vulgusa vulgusj
+
+[capcom68] Capcom2_StreetFighter | picoCapcom68 | CAPCOM68 | 87 | GR_Z80_SMALL=1 | Capcom before CPS, and Mitchell, 1987 to 1991
+BIONICC ; Bionic Commando ; bionicc bionicc1 bionicc2 topsecrt topsecrt2 bioniccbl bioniccbl2
+BLOCK ; Block Block ; block blockr1 blockr2 blockj blockbl
+LASTDUEL ; Last Duel ; lastduel lastduelo lastduelj lastduelb
+LEDS2011 ; Led Storm Rally 2011 ; leds2011 leds2011u leds2011p
+MADGEAR ; Mad Gear ; madgear madgearj ledstorm
+PANG ; Pang ; pang bbros pompingw pangb pangbold pangba pangb2 pangbb pangbc
+SF ; Street Fighter ; sf sfua sfj sfjan sfjbl sfan sfp sfw
+SPANG ; Super Pang ; spang sbbros spangj spangbl
+TIGEROAD ; Tiger Road ; tigeroad tigeroadu toramich tigeroadb
+
+[clasicos] Clasicos | picoClasicos | ARCADE83 | 85 | GR_Z80_SMALL=1 | Classics of many makers, 1982 to 1987: Universal, Gottlieb, Kyugo, Taiyo, Nihon System
+AIRWOLF ; Airwolf ; airwolf airwolfa skywolf skywolf2 skywolf3
+CHINHERO ; Chinese Hero ; chinhero chinhero2 chinhero3 chinherot
+DORUNRUN ; Do! Run Run ; dorunrun dorunrun2 dorunrunc dorunrunca runrun spiero
+FGHTBSKT ; Fighting Basketball ; fghtbskt
+FLASHGAL ; Flashgal ; flashgal flashgalk flashgala
+FREEKICK ; Free Kick ; freekick freekicka freekickb1 freekickb2 freekickb3
+GYRODINE ; Gyrodine ; gyrodine gyrodinet buzzard
+IDSOCCER ; Indoor Soccer ; idsoccer
+JJACK ; Jumping Jack ; jjack
+KICKRIDR ; Kick Rider ; kickridr
+KRULL ; Krull ; krull
+LEGEND ; Legend ; legend legendb
+MPLANETS ; Mad Planets ; mplanets mplanetsuk
+MIRAX ; Mirax ; mirax miraxa
+DOCASTLE ; Mr. Do's Castle ; docastle docastle2 docastleo douni
+DOWILD ; Mr. Do's Wild Ride ; dowild
+PBILLRD ; Perfect Billiard ; pbillrd pbillrds pbillrdsa pbillrdbl
+PPROBE ; Planet Probe ; pprobe
+QBERT ; Q*bert ; qbert qberta qbertj myqbert qberttst qbtrktst
+QBERTQUB ; Q*bert's Qubes ; qbertqub
+REACTOR ; Reactor ; reactor
+REPULSE ; Repulse ; repulse 99lstwar 99lstwara 99lstwark 99lstwarb sonofphx
+SRDMISSN ; S.R.D. Mission ; srdmissn fx
+SHANGKID ; Shanghai Kid ; shangkid hiryuken
+VASTAR ; Vastar ; vastar vastar2 vastar3 vastar4
+
+[dataeast2] DataEast1_Karnov | picoDataEast84 | DATAEAS2 | 136 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 MM_6801_FLASH=1 | Data East, 1984 to 1988
+BRKTHRU ; Break Thru ; brkthru brkthruj brkthrut forcebrk brkthrubl
+CSILVER ; Captain Silver ; csilver csilverj csilverja
+CHELNOV ; Chelnov: Atomic Runner ; chelnov chelnovu chelnovj
+COBRACOM ; Cobra-Command ; cobracom cobracoma cobracomb cobracomj cobracomjb
+DARWIN ; Darwin 4078 ; darwin
+EXPRRAID ; Express Raider ; exprraid exprraidu exprraidi wexpress wexpressb1 wexpressb2 wexpressb3
+FIRETRAP ; Fire Trap ; firetrap firetrapa firetrapj firetrapbl
+GARYORET ; Garyo Retsuden ; garyoret
+GONDO ; Gondomania ; gondo gondou makyosen
+KCHAMP ; Karate Champ ; kchamp kchamp2p karatedo kchamptec karateda
+KCHAMPVS ; Karate Champ VS ; kchampvs kchampvs2 kchampvs3 kchampvs4 karatevs
+KARNOV ; Karnov ; karnov karnova karnovj
+LASTMISN ; Last Mission ; lastmisn lastmisnu6 lastmisnu5 lastmisnj
+OSCAR ; Psycho-Nics Oscar ; oscar oscarbl oscaru oscarj1 oscarj2
+GHOSTB ; The Real Ghostbusters ; ghostb ghostb2a ghostb3 meikyuh meikyuhbl
+SHACKLED ; Shackled ; shackled breywood
+SHOOTOUT ; Shoot Out ; shootout shootoutj shootoutb
+SIDEPCKT ; Side Pocket ; sidepckt sidepcktj sidepcktb
+SRDARWIN ; Super Real Darwin ; srdarwin srdarwinj
+WNDRPLNT ; Wonder Planet ; wndrplnt
+
+[dataeast] DataEast2_BadDudes | picoDataEast88 | DATAEAST | 93 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Data East, 1988 to 1992: 68000 and HuC6280
+ACTFANCR ; Act-Fancer Cybernetick Hyper Weapon ; actfancr actfancr2 actfancr1 actfancrj
+BADDUDES ; Bad Dudes vs. DragonNinja ; baddudes drgninja
+BOULDASH ; Boulder Dash ; bouldash bouldashj
+CNINJA ; Caveman Ninja ; cninja cninja1 cninjau joemac stoneage cninjabl cninjabl2
+CHINATWN ; China Town ; chinatwn
+FUNKYJET ; Funky Jet ; funkyjet funkyjeta funkyjeta2 funkyjetj
+HBARREL ; Heavy Barrel ; hbarrel hbarrelu
+HIPPODRM ; Hippodrome ; hippodrm ffantasy ffantasyj ffantasya ffantasyb
+MIDRES ; Midnight Resistance ; midres midresu midres2 midresj
+SLYSPY ; Sly Spy ; slyspy secretag slyspy3 slyspy2 secretagj
+SUPBTIME ; Super Burger Time ; supbtime supbtimea supbtimej
+TRIOTHEP ; Trio The Punch - Never Forget Me... ; triothep triothepj
+TUMBLEP ; Tumble Pop ; tumblep tumblepj
+
+[irem] Irem1_KungFu | picoIrem82 | IREMM62 | 125 | GR_Z80_SMALL=1 MM_6801_FLASH=1 | Irem, 1982 to 1986
+TENYARD ; 10-Yard Fight ; 10yard 10yardj vs10yard vs10yardj vs10yardu 10yard85
+KIDNIKI ; Kid Niki ; kidniki kidnikiu yanchamr
+KUNGFUM ; Kung-Fu Master ; kungfum kungfumd spartanx kungfub kungfub2
+LDRUN ; Lode Runner ; ldrun ldruna
+LDRUN2 ; Lode Runner II ; ldrun2
+LDRUN3 ; Lode Runner III ; ldrun3
+LDRUN4 ; Lode Runner IV ; ldrun4
+LOTLOT ; Lot Lot ; lotlot
+MPATROL ; Moon Patrol ; mpatrol mpatrolw mranger
+SPELUNKR ; Spelunker ; spelunkr spelunkrj
+SPELUNK2 ; Spelunker II ; spelunk2
+TRAVRUSA ; Traverse USA ; travrusa travrusab travrusab2 mototour motorace
+TROANGEL ; Tropical Angel ; troangel newtangl
+WILYTOWR ; Wily Tower ; wilytowr atomboy atomboya
+
+[m72] Irem2_RType | picoIremM72 | IREMM72 | 126 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Irem M72 and M75, 1987 to 1990
+AIRDUEL ; Air Duel ; airduel airduelm72 airdueljm72 airduelu
+BCHOPPER ; Battle Chopper ; bchopper mrheli
+BUCCANRS ; Buccaneers ; buccanrs buccanrsa buccanrsb
+DBREED ; Dragon Breed ; dbreed dbreedm72 dbreedjm72
+HHARRY ; Hammerin' Harry ; hharry dkgensanm72 dkgensanm82 hharryu dkgensan hharryb
+IMGFIGHT ; Image Fight ; imgfight imgfightj
+KIKCUBIC ; Kickle Cubicle ; kikcubic kikcubicb
+LOHT ; Legend of Hero Tonma ; loht lohtj lohtb2 lohtb3
+NSPIRIT ; Ninja Spirit ; nspirit nspiritj
+RTYPE ; R-Type ; rtype rtypej rtypejp rtypeu rtypeb
+RTYPE2 ; R-Type II ; rtype2 rtype2j rtype2jc
+VIGILANT ; Vigilante ; vigilant vigilantg vigilanto vigilanta vigilantb vigilantc vigilantd vigilantbl
+XMULTIPL ; X Multiply ; xmultipl xmultiplm72
+
+[jaleco] Jaleco1_CityConnection | picoJaleco | JALECO | 125 | GR_Z80_SMALL=1 | Jaleco and NMK, 1983 to 1988
+ARGUS ; Argus ; argus
+BOMBSA ; Bombs Away ; bombsa
+BUTASAN ; Butasan ; butasan butasanj
+CITYCON ; City Connection ; citycon citycona cruisin
+EXERION ; Exerion ; exerion exeriont exerionb exerionb2 exerionba irion
+FORMATZ ; Formation Z ; formatz aeroboto
+MOMOKO ; Momoko 120% ; momoko momokoe momokob
+PSYCHIC5 ; Psychic 5 ; psychic5 psychic5j
+SKYFOX ; Sky Fox ; skyfox exerizer exerizerb
+VALTRIC ; Valtric ; valtric
+
+[megasys1] Jaleco2_Astyanax | picoMegaSys1 | MEGASYS1 | 138 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 MM_TWO_68K=1 | Jaleco Mega System 1, 1988 to 1993
+64STREET ; 64th. Street - A Detective Story ; 64street 64streetj 64streetja
+ASTYANAX ; The Astyanax ; astyanax astyanaxa lordofk lordofkb lordofkbp
+AVSPIRIT ; Avenging Spirit ; avspirit phantasm monkelf
+BIGSTRIK ; Big Striker ; bigstrik
+CHIMERAB ; Chimera Beast ; chimerab chimeraba
+CYBATTLR ; Cybattler ; cybattlr
+EDF ; E.D.F. : Earth Defense Force ; edf edfp edfa edfu edfbl
+HACHOO ; Hachoo! ; hachoo hachooa hachooj
+JITSUPRO ; Jitsuryoku!! Pro Yakyuu ; jitsupro
+KICKOFF ; Kick Off - Jaleco Cup ; kickoff kickoffb
+LOMAKAI ; Legend of Makai ; lomakai makaiden
+KAZAN ; Ninja Kazan ; kazan iganinju iganinjub
+P47 ; P-47 - The Phantom Fighter ; p47 p47j p47je p47b
+PEEKABOO ; Peek-a-Boo! ; peekaboo peekaboou
+PLUSALPH ; Plus Alpha ; plusalph
+RODLAND ; Rod-Land ; rodland rodlanda rodlandj rittam rodlandjb rodlandjb2
+STDRAGON ; Saint Dragon ; stdragon stdragona stdragonb
+SOLDAM ; Soldam ; soldam soldamj
+
+[kaneko] Kaneko | picoKaneko | KANEKO | 85 | GR_Z80_SMALL=1 | Kaneko, 1984 to 1993
+AIRBUSTR ; Air Buster: Trouble Specialty Raid Unit ; airbustr airbustrj airbustrb
+BERLWALL ; The Berlin Wall ; berlwall berlwallt berlwallk
+BLAZEON ; Blaze On ; blazeon blazeonj
+DJBOY ; DJ Boy ; djboy djboyu djboyua djboyj djboyja
+DRTOPPEL ; Dr. Toppel's Adventure ; drtoppel drtoppelu drtoppelj
+YAMAGCHI ; Go Go Mr. Yamaguchi ; yamagchi
+HVYUNIT ; Heavy Unit ; hvyunit hvyunitj hvyunitja hvyunitjo hvyunitu
+KAGEKI ; Kageki ; kageki kagekiu kagekij kagekih
+LADYMSTR ; Lady Master of Kung Fu ; ladymstr ladymstr2 nunchaku
+MGCRYSTL ; Magical Crystals ; mgcrystl mgcrystlo mgcrystlj
+M660 ; Mission 660 ; m660 m660j m660b alphaxz the26thz
+PBILLIAN ; Prebillian ; pbillian
+TSAMURAI ; Samurai Nihon-Ichi ; tsamurai tsamurai2 tsamuraih
+SANDSCRP ; Sand Scorpion ; sandscrp sandscrpa sandscrpb
+VSGONGF ; VS Gong Fight ; vsgongf ringfgt ringfgt2
+HOTSMASH ; Vs. Hot Smash ; hotsmash
+WINGFORC ; Wing Force ; wingforc
+
+[konami] Konami2_Jackal | picoKonami2 | KONAMI2 | 119 | GR_Z80_SMALL=1 | Konami, 1983 to 1986
+DDRIBBLE ; Double Dribble ; ddribble ddribblep
+FINALIZR ; Finalizer ; finalizr finalizra finalizro finalizrb
+IRONHORS ; Iron Horse ; ironhors ironhorsh dairesya
+JACKAL ; Jackal ; jackal jackalr topgunr jackalj
+JUNOFRST ; Juno First ; junofrst junofrstg
+MEGAZONE ; Mega Zone ; megazone megazonea megazoneb megazonej megazoneh megazonei
+PANDORAS ; Pandora's Palace ; pandoras
+SCOTRSHT ; Scooter Shooter ; scotrsht
+
+[konami87] Konami3_CombatSchool | picoKonami87 | KONAMI87 | 96 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 CT_HD6309_IN_SRAM=1 CT_KONAMI_IN_FLASH=1 | Konami, 1986 to 1992: HD6309
+BATTLNTS ; Battlantis ; battlnts battlntsa battlntsj
+BLADESTL ; Blades of Steel ; bladestl bladestll bladestle
+COMBATSC ; Combat School ; combatsc combatscb
+DEVSTORS ; Devastators ; devstors devstorsx devstorsv devstors2 garuka
+FASTLANE ; Fast Lane ; fastlane
+HCASTLE ; Haunted Castle ; hcastle hcastlek hcastlee akumajou akumajoun
+HEXION ; Hexion ; hexion hexionb
+TRICKTRP ; Labyrinth Runner ; tricktrp labyrunr labyrunrk
+MAINEVT ; The Main Event ; mainevt mainevto mainevt2p ringohja
+MX5000 ; MX5000 ; mx5000 flkatck flkatcka
+ROCKRAGE ; Rock'n Rage ; rockrage rockragea rockragej
+
+[konami88] Konami4_Simpsons | picoKonami88 | KONAMI88 | 118 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 CT_KONAMI_IN_SRAM=1 MM_NEW_HOT=0x6000 | Konami, 1987 to 1991: its own CPU
+88GAMES ; 88 Games ; 88games konami88 hypsptsp
+AJAX ; Ajax ; ajax typhoon ajaxj
+ALIENS ; Aliens ; aliens aliens2 aliens3 aliens4 aliensu aliensj aliensj2 aliensa
+BLOCKHL ; Block Hole ; blockhl quarth
+BOTTOM9 ; Bottom of the Ninth ; bottom9 bottom9n mstadium
+CRIMFGHT ; Crime Fighters ; crimfght crimfghtu crimfghtj
+ESCKIDS ; Escape Kids ; esckids esckidsj
+GBUSTERS ; Gang Busters ; gbusters gbustersa crazycop
+PARODIUS ; Parodius DA! ; parodius parodiuse parodiusj parodiusa
+ROLLERG ; Rollergames ; rollerg rollergj
+SPY ; S.P.Y. ; spy spyu
+SIMPSONS ; The Simpsons ; simpsons simpsons4pe simpsons4pe2 simpsons4pa simpsons2p simpsons2p2 simpsons2p3 simpsons2pa simpsons2pj
+SCONTRA ; Super Contra ; scontra scontraa scontraj
+SURATK ; Surprise Attack ; suratk suratka suratkj
+THUNDERX ; Thunder Cross ; thunderx thunderxa thunderxb thunderxj
+VENDETTA ; Vendetta ; vendetta vendettar vendettaz vendettaun vendetta2pw vendetta2peba vendetta2pun vendetta2pu vendetta2pd vendettan vendetta2pp
+
+[konami90] Konami5_Tortugas | picoKonami90 | KONAMI90 | 125 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 CT_KONAMI_IN_SRAM=1 MM_NEW_HOT=0x6000 | Konami, the 68000 boards of 1989 to 1991
+BLSWHSTL ; Bells & Whistles ; blswhstl blswhstla detatwin
+CUEBRICK ; Cue Brick ; cuebrick
+LGTNFGHT ; Lightning Fighters ; lgtnfght lgtnfghta lgtnfghtu trigon
+MIA ; M.I.A. ; mia mia2
+PUNKSHOT ; Punk Shot ; punkshot punkshot2 punkshot2e punkshotj
+SSRIDERS ; Sunset Riders ; ssriders ssriderseaa ssridersebd ssridersebc ssridersuda ssridersuac ssridersuab ssridersubc ssridersadd ssridersabd ssridersjad ssridersjac ssridersjbd
+TMNT ; Teenage Mutant Ninja Turtles ; tmnt tmntu tmntua tmntub tmntuc tmht tmhta tmhtb tmntj tmnta tmht2p tmht2pa tmnt2pj tmnt2po
+THNDRX2 ; Thunder Cross II ; thndrx2 thndrx2a thndrx2j
+TMNT2 ; TMNT: Turtles in Time ; tmnt2 tmnt2a tmht22pe tmht24pe tmnt22pu tmnt24pu
+ULTRAMAN ; Ultraman ; ultraman
+
+[midway] Midway | picoMidway | MIDWAY | 95 | GR_Z80_SMALL=1 | Williams and Bally Midway, 1980 to 1986
+BUBBLES ; Bubbles ; bubbles bubblesr bubblesp
+DEFENDER ; Defender ; defender defenderg defenderb defenderw defenderj tornado1 zero zero2 defenderom defcmnd defence defenseb startrkd attackf galwars2
+DOMINO ; Domino Man ; domino dominoa
+JOURNEY ; Journey ; journey
+JOUST ; Joust ; joust joustr jousty
+KICK ; Kick ; kick kickman
+RAMPAGE ; Rampage ; rampage rampage2
+ROBOTRON ; Robotron 2084 ; robotron robotronyo robotronun robotron87 robotron12 robotrontd
+SHOLLOW ; Satan's Hollow ; shollow shollow2
+SINISTAR ; Sinistar ; sinistar sinistarc sinistar2 sinistarc2 sinistarp
+SPLAT ; Splat! ; splat
+SPYHUNT ; Spy Hunter ; spyhunt spyhuntp
+STARGATE ; Stargate ; stargate
+TAPPER ; Tapper ; tapper tapperg tappera tapperb sutapper rbtapper
+TIMBER ; Timber ; timber
+TRON ; Tron ; tron
+WACKO ; Wacko ; wacko
+
+[namco83] Namco1_SuperPacMan | picoNamco83 | NAMCO83 | 144 |  | Namco, 1982 to 1986: Super Pac-Man and Mappy boards
+DIGDUG2 ; Dig Dug II ; digdug2 digdug2o
+GROBDA ; Grobda ; grobda grobda2 grobda3
+LIBLRABL ; Libble Rabble ; liblrabl
+MOTOS ; Motos ; motos
+PACNPAL ; Pac & Pal ; pacnpal pacnpal2 pacnchmp
+PHOZON ; Phozon ; phozon phozons
+SUPERPAC ; Super Pac-Man ; superpac superpacm
+TOYPOP ; Toypop ; toypop
+
+[namco] Namco2_RollingThunder | picoNamco86 | NAMCO86 | 130 |  | Namco System 86 and its forerunners, 1984 to 1987
+BARADUKE ; Baraduke ; baraduke aliensec
+DRGNBSTR ; Dragon Buster ; drgnbstr
+GENPEI ; Genpei ToumaDen ; genpeitd
+HOPMAPPY ; Hopping Mappy ; hopmappy
+METROCRS ; Metro-Cross ; metrocrs metrocrsa
+PACLAND ; Pac-Land ; pacland paclandm paclandm2 paclandj paclandjo paclandjo2
+ISHTAR ; The Return of Ishtar ; roishtar
+RTHUNDER ; Rolling Thunder ; rthunder rthunder2 rthunder1 rthunder0 rthundera
+SKYKID ; Sky Kid ; skykid skykido skykidd skykids
+SKYKIDDX ; Sky Kid Deluxe ; skykiddx skykiddxo
+WNDRMOMO ; Wonder Momo ; wndrmomo
+
+[nichibutsu] Nichibutsu | picoNichibutsu | NICHIBUT | 89 | GR_Z80_SMALL=1 | Nichibutsu, 1981 to 1988
+ARMEDF ; Armed F ; armedf armedff
+COP01 ; Cop 01 ; cop01 cop01a
+GALIVAN ; Cosmo Police Galivan ; galivan galivan2 galivan3
+CCLIMBR2 ; Crazy Climber 2 ; cclimbr2 cclimbr2a
+DYNAMSKI ; Dynamic Ski ; dynamski
+FRISKYT ; Frisky Tom ; friskyt friskyta friskytb
+HOREKID ; Kid no Hore Hore Daisakusen ; horekid horekidb horekidb2 boobhack
+KOZURE ; Kozure Ookami ; kozure
+LEGION ; Legion ; legion legionj legionj2 legionjb legionjb2
+MAGMAX ; Mag Max ; magmax magmaxa
+MIGHTGUY ; Mighty Guy ; mightguy
+NINJEMAK ; Ninja Emaki ; ninjemak youma youma2
+RADRAD ; Radical Radial ; radrad radradj
+RJAMMER ; Roller Jammer ; rjammer
+SEICROSS ; Seicross ; seicross seicrossa sectrzon sectrzont sectrzona
+AMAZON ; Soldier Girl Amazon ; amazon amazont amatelas
+TERRACRE ; Terra Cresta ; terracre terracreo terracrea terracren
+TERRAF ; Terra Force ; terraf terrafu terrafua terrafj terrafjb terrafb
+TUBEP ; Tube Panic ; tubep tubepb
+DANGAR ; Ufo Robo Dangar ; dangar dangara dangarj dangarb dangarbt
+
+[nintendo] Nintendo | picoNintendo | NINTENDO | 120 | GR_Z80_SMALL=1 | Nintendo, 1981 to 1985
+ARMWREST ; Arm Wrestling ; armwrest
+MARIO ; Mario Bros. ; mario mariof marioe marioj
+POPEYE ; Popeye ; popeye popeyeu popeyef popeyebl popeyeb2 popeyeb3 popeyej popeyejo popeyehs
+PUNCHOUT ; Punch-Out!! ; punchout punchouta punchoutj punchita
+SKYSKIPR ; Sky Skipper ; skyskipr
+SPNCHOUT ; Super Punch-Out!! ; spnchout spnchouta spnchoutj
+
+[sega] Sega1_WonderBoy | picoSegaSys1 | SEGASYS1 | 121 | GR_Z80_SMALL=1 MM_MIXES=1 | Sega System 1 and 2 and others, 1982 to 1986
+4DWARRIO ; 4-D Warriors ; 4dwarrio
+CALORIE ; Calorie Kun vs Moguranian ; calorie calorieb
+CHOPLIFT ; Choplifter ; choplift chopliftu chopliftbl
+FLICKY ; Flicky ; flicky flickya flickyb flickys2 flickyo flickys1 flickyup flickyupa
+GIGAS ; Gigas ; gigas gigasb oigas
+GIGASM2 ; Gigas Mark II ; gigasm2 gigasm2b
+HVYMETAL ; Heavy Metal ; hvymetal
+MRVIKING ; Mister Viking ; mrviking mrvikingj
+MYHERO ; My Hero ; myhero sscandal myherobl myherok
+PITFALL2 ; Pitfall II ; pitfall2 pitfall2a pitfall2u
+REGULUS ; Regulus ; regulus reguluso regulusu
+SEGANINJ ; Sega Ninja ; seganinj seganinju seganinja ninja nprinceso nprincesb nprinces nprincesu
+SPATTER ; Spatter ; spatter spattera ssanchan
+SUPRLOCO ; Super Locomotive ; suprloco suprlocoo
+TEDDYBB ; Teddy Boy Blues ; teddybb teddybbo teddybboa teddybbobl
+UPNDOWN ; Up'n Down ; upndown upndownu
+WBOY ; Wonder Boy ; wboy wboyo wboy3 wboy4 wboyu wboy5 wboyub wboyblt wboy2 wboy2u wboy6 wbdeluxe wboysys2 wboysys2a
+WBML ; Wonder Boy in Monster Land ; wbmlb wbmlbg wbmlbge wbml wbmljo wbmljb wbmlvc wbmlvcd wbmld wbmljod wbmlh
+
+[sega16] Sega2_Shinobi | picoSega16 | SEGA16 | 127 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Sega System 16
+AFIGHTER ; Action Fighter ; afightera
+ALEXKIDD ; Alex Kidd: The Lost Stars ; alexkidd
+ALIENSYN ; Alien Syndrome ; aliensyn
+BAYROUTE ; Bay Route ; bayrouted bayroutejd bayroute1
+BODYSLAM ; Body Slam ; bodyslam
+BULLET ; Bullet ; bulletd
+COTTON ; Cotton ; cottond cottonud cottonjd cottonjad
+ESWAT ; E-Swat ; eswatd eswatud eswatjd eswatj1d
+FANTZONE ; Fantasy Zone ; fantzone fantzone1 fantzoneta
+FANTZTA ; Fantasy Zone (Time Attack) ; fantzoneta
+FANTZN2X ; Fantasy Zone II ; fantzn2x fantzn2xp
+FPOINT ; Flash Point ; fpointd fpoint1d
+MVP ; MVP ; mvpd mvpjd
+PASSSHT ; Passing Shot ; passshtd passshtad passshtjd
+QUARTET ; Quartet ; quartet quarteta quartet2 quartet2a
+RIOTCITY ; Riot City ; riotcity
+RYUKYU ; RyuKyu ; ryukyud
+SHINOBI ; Shinobi ; shinobi6 shinobi5 shinobi2d shinobi shinobi1d
+SONICBOM ; Sonic Boom ; sonicbomd
+SEGATET ; Tetris (Sega) ; tetrisd tetris3d tetris2d tetris1d
+TIMESCAN ; Time Scanner ; timescan
+TORYUMON ; Toryumon ; toryumon
+TTURF ; Tough Turf ; tturf tturfu
+ULTRACIN ; Waku Waku Ultraman Racing ; ultracin
+WRESTWAR ; Wrestle War ; wrestwar wrestwar2d wrestwar1d
+
+[seibu] Seibu_TAD | picoSeibu | SEIBU | 47 | GR_Z80_SMALL=1 | Seibu Kaihatsu and TAD, 1983 to 1990
+BLOODBRO ; Blood Bros. ; bloodbro bloodbroj bloodbroja bloodbrou bloodbrok
+CABAL ; Cabal ; cabal cabala cabalukj cabalbl cabalbl2 cabalus cabalus2 cabaluk
+DEADANG ; Dead Angle ; deadang leadang ghunter ghunters
+DYNDUKE ; Dynamite Duke ; dynduke dyndukea dyndukej dyndukeja dyndukeu
+EMPCITY ; Empire City: 1931 ; empcity empcityu empcityj empcityi empcityfr stfight stfighta stfightgb
+KUNGFUT ; Kung-Fu Taikun ; kungfut kungfuta
+MATCHIT ; Match It ; matchit shisen sichuan2 sichuan2a
+RAIDEN ; Raiden ; raiden raidenj raidenu raident raidenk raidenkb raidenua raidenb raidenub
+SCION ; Scion ; scion scionc
+SKYSMASH ; Sky Smasher ; skysmash
+STINGER ; Stinger ; stinger stinger2 finger
+TOKI ; Toki ; toki tokiu tokip tokia tokiua juju tokib jujub jujuba
+WIZ ; Wiz ; wiz wizt wizta
+
+[seta] Seta | picoSeta | SETA | 130 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Seta, Allumer and Athena, 1987 to 1992
+ARBALEST ; Arbalester ; arbalest
+DOWNTOWN ; DownTown / Mokugeki ; downtown downtown2 downtownj downtownp
+DRGNUNIT ; Dragon Unit / Castle of Dragon ; drgnunit
+METAFOX ; Meta Fox ; metafox
+REZON ; Rezon ; rezon rezono
+STG ; Strike Gunner S.T.G ; stg
+THUNDERL ; Thunder & Lightning ; thunderl thunderla thunderlbl thunderlbl2
+TNDRCADE ; Thundercade / Twin Formation ; tndrcade tndrcadej
+TWINEAGL ; Twin Eagle - Revenge Joe's Brother ; twineagl
+WITS ; Wit's ; wits
+
+[taito82] Taito1_ElevatorAction | picoTaito82 | TAITO82 | 113 | GR_Z80_SMALL=1 MM_6801_FLASH=1 | Taito, 1981 to 1985
+ALPINE ; Alpine Ski ; alpine alpinea
+CHAKNPOP ; Chack'n Pop ; chaknpop
+ELEVATOR ; Elevator Action ; elevator elevatora elevatorb
+FLSTORY ; The FairyLand Story ; flstory flstoryo
+FRONTLIN ; Front Line ; frontlin frontlina
+JUNGLEK ; Jungle King / Jungle Hunt ; junglek junglekas junglekj2 junglekj2a jungleh piratpet jungleby
+LKAGE ; The Legend of Kage ; lkage lkageo lkageo2 lkagem lkageb lkageb2 lkageb3 lkageb4
+ONNA34RO ; Onna Sanshirou ; onna34ro onna34roa
+QIX ; Qix ; qix qixa qixb qixo qix2
+RETOFINV ; Return of the Invaders ; retofinv retofinvb retofinvb1 retofinvb2 retofinvb3
+WWESTERN ; Wild Western ; wwestern wwestern1
+ZOOKEEP ; Zoo Keeper ; zookeep zookeep2 zookeep3
+
+[taito8] Taito2_Gladiator | picoTaito8 | TAITO8 | 104 | GR_Z80_SMALL=1 MM_6801_FLASH=1 | Taito, 1984 to 1987
+BUGGYCHL ; Buggy Challenge ; buggychl buggychlt
+CYCLSHTG ; Cycle Shooting ; cyclshtg bronx
+EXZISUS ; Exzisus ; exzisus exzisusa exzisust
+FIELDDAY ; Field Day ; fieldday undoukai
+40LOVE ; Forty-Love ; 40love 40lovej 40lovebl
+GLADIATR ; Gladiator ; gladiatr ogonsiro greatgur gcastle
+GSWORD ; Great Swordsman ; gsword gsword2
+LSASQUAD ; Land Sea Air Squad ; lsasquad storming storminga
+MSISAAC ; Metal Soldier Isaac II ; msisaac
+NYCAPTOR ; N.Y. Captor ; nycaptor colt
+PPKING ; Ping-Pong King ; ppking
+TOKIO ; Tokio ; tokio tokioo tokiou tokiob
+
+[taito] Taito3_Arkanoid | picoTaito | TAITO | 83 | GR_Z80_SMALL=1 MM_6801_FLASH=1 | Taito, 1986 to 1990: Arkanoid, The NewZealand Story, L system
+ARKANOID ; Arkanoid ; arkanoid arkanoidu arkanoiduo arkanoidj arkanoidja arkanoidjb arkanoidpe arkanoidjbl arkanoidjbl2 ark1ball arkangc arkangc2 arkblock arkbloc2 arkbloc3 block2 arkgcbl arkgcbla paddle2 arkatayt arktayt2
+ARKNOID2 ; Arkanoid: Revenge of Doh ; arknoid2 arknoid2u arknoid2j arknoid2b
+CHAMPWR ; Champion Wrestler ; champwr champwru champwrj
+EXTRMATN ; Extermination ; extrmatn extrmatnu extrmatnur extrmatnj
+FHAWK ; Fighting Hawk ; fhawk fhawkj
+INSECTX ; Insector X ; insectx insectxj insectxbl
+KICKNRUN ; Kick and Run ; kicknrun kicknrunu mexico86
+KIKIKAI ; KiKi KaiKai ; kikikai knightb
+KURIKINT ; Kuri Kinton ; kurikint kurikintw kurikintu kurikintj kurikinta
+TNZS ; The NewZealand Story ; tnzs tnzsj tnzso tnzsjo tnzsuo tnzsoa tnzsop
+PALAMED ; Palamedes ; palamed palamedj
+PLOTTING ; Plotting ; plotting plottinga plottingb plottingu flipull
+PLUMPPOP ; Plump Pop ; plumppop
+PUZZNIC ; Puzznic ; puzznic puzznicu puzznicj puzznici puzznicb puzznicba
+RAIMAIS ; Raimais ; raimais raimaisj raimaisjo
+RBISLAND ; Rainbow Islands ; rbisland rbislando jumping jumpinga jumpingi
+RBISLNDE ; Rainbow Islands Extra ; rbislande
+VOLFIED ; Volfied ; volfied volfiedu volfiedj volfiedo volfieduo volfiedjo
+
+[taitob] Taito4_Rambo | picoTaitoB | TAITOB | 131 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Taito B, H and X systems, 1988 to 1994
+ASHURA ; Ashura Blaster ; ashura ashuraj ashurau
+BALLBROS ; Balloon Brothers ; ballbros
+CRIMEC ; Crime City ; crimec crimecu crimecj
+DLEAGUE ; Dynamite League ; dleague dleaguej
+GIGANDES ; Gigandes ; gigandes gigandesa
+HITICE ; Hit the Ice ; hitice hiticerb hiticej
+KYUSTRKR ; Last Striker / Kyuukyoku no Striker ; kyustrkr
+MASTERW ; Master of Weapon ; masterw masterwu masterwj yukiwo
+NASTAR ; Nastar ; nastar nastarw rastsag2
+PBOBBLE ; Puzzle Bobble ; pbobble bublbust
+RAMBO3 ; Rambo III ; rambo3 rambo3u rambo3p
+RECORDBR ; Recordbreaker ; recordbr gogold
+RYUJIN ; Ryu Jin ; ryujin ryujina
+SELFEENA ; Sel Feena ; selfeena
+SILENTD ; Silent Dragon ; silentd silentdj silentdu
+SBM ; Sonic Blast Man ; sbm sbmj
+SPACEDX ; Space Invaders DX ; spacedx spacedxj spacedxo
+SUPERMAN ; Superman ; superman supermanu supermanj
+TWINHAWK ; Twin Hawk ; twinhawk twinhawku daisenpu
+VIOFIGHT ; Violence Fight ; viofight viofightu viofightj
+
+[taitof2] Taito5_LiquidKids | picoTaitoF2 | TAITOF2 | 130 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 | Taito F2 system and its sisters, 1988 to 1994
+ASUKA ; Asuka & Asuka ; asuka asukaj asukaja
+BONZEADV ; Bonze Adventure ; bonzeadv bonzeadvo bonzeadvu jigkmgri bonzeadvp bonzeadvp2
+CADASH ; Cadash ; cadash cadashj cadashj1 cadashjo cadashu cadashu1 cadashi cadashf cadashg cadashgo cadashp cadashs
+CAMELTRY ; Cameltry ; cameltry cameltryj cameltrya cameltryau
+DEADCONX ; Dead Connection ; deadconx deadconxj
+DONDOKOD ; Don Doko Don ; dondokod dondokodu dondokodj
+DRIFTOUT ; Drift Out ; driftout driftoutct driftoutj driveout
+FINALB ; Final Blow ; finalb finalbu finalbj
+FOOTCHMP ; Football Champ / Euro Football Champ ; footchmp htherou htheroj
+GALMEDES ; Galmedes ; galmedes
+GROWL ; Growl ; growl growla growlu runark growlp
+GUNFRONT ; Gun & Frontier ; gunfront gunfrontj
+ETO ; Kokontouzai Eto Monogatari ; eto
+LIQUIDK ; Liquid Kids ; liquidk liquidku mizubaku
+MOFFLOTT ; Maze of Flott ; mofflott
+METALB ; Metal Black ; metalb metalbj
+NINJAK ; The Ninja Kids ; ninjak ninjaku ninjakj
+PULIRULA ; PuLiRuLa ; pulirula pulirulaa pulirulaj
+SOLFIGTR ; Solitary Fighter ; solfigtr
+SSI ; Super Space Invaders '91 ; ssi ssia ssib majest12u majest12ua majest12ub majest12j
+THUNDFOX ; Thunder Fox ; thundfox thundfoxu thundfoxj
+EARTHJKR ; U.N. Defense Force: Earth Joker ; earthjkr earthjkra earthjkrb earthjkrp
+
+[technos] Technos | picoTechnos | TECHNOS | 127 | GR_Z80_SMALL=1 GR_Z80_IN_FLASH=1 MM_6801_FLASH=1 MM_MIXES=4 | Technos Japan, 1985 to 1990
+AGRESS ; Agress - Missile Daisenryaku ; agress agressb
+BATTLANE ; Battle Lane! Vol. 5 ; battlane battlane2 battlane3
+BLOCKOUT ; Block Out ; blockout blockout2 blockout3 blockoutj
+CHINAGAT ; China Gate ; chinagat saiyugou saiyugoub1 saiyugoub2
+DDRAGON3 ; Double Dragon 3 ; ddragon3 ddragon3j ddragon3p ddragon3b
+MANIACH ; Mania Challenge ; maniach maniach2
+MATMANIA ; Mat Mania ; matmania excthour
+RENEGADE ; Renegade ; renegade renegadeb kuniokun kuniokunb
+SPDODGEB ; Super Dodge Ball ; spdodgeb nkdodge nkdodgeb
+VBALL ; V'Ball ; vball vball2pj vballb vball2pjb
+WWFSSTAR ; WWF Superstars ; wwfsstar wwfsstaru7 wwfsstaru6 wwfsstaru4 wwfsstarj wwfsstarc wwfsstarb wwfsstarb2
+XSLEENA ; Xain'd Sleena ; xsleena xsleenaj solrwarr xsleenab xsleenaba xsleenabb
+
+[tecmo] Tecmo | picoTecmo | TECMO | 87 | GR_Z80_SMALL=1 MM_MIXES=4 | Tehkan and Tecmo, 1983 to 1995
+BALUBA ; Baluba-louk no Densetsu ; baluba
+FSTARFRC ; Final Star Force ; fstarfrc fstarfrcj fstarfrcja fstarfrcw
+GINKUN ; Ganbare Ginkun ; ginkun
+GEMINI ; Gemini Wing ; gemini geminij geminib
+NGAIDEN ; Ninja Gaiden ; shadoww shadowwa gaiden ryukendn ryukendna
+STRATOF ; Raiga: Strato Fighter ; stratof raiga
+RIOT ; Riot ; riot riotw
+RYGAR ; Rygar ; rygar rygar2 rygar3 rygarj
+SENJYO ; Senjyo ; senjyo
+SILKWORM ; Silk Worm ; silkworm silkwormj silkwormp
+SOLOMON ; Solomon's Key ; solomon solomonj
+STARFORC ; Star Force ; starforc starforce starforcb starforca megaforc megaforcu
+WILDFANG ; Tecmo Knight ; wildfang wildfangs tknight wildfangh
+TEHKANWC ; Tehkan World Cup ; tehkanwc tehkanwcb tehkanwcd tehkanwch
+
+[toaplan] Toaplan | picoToaplan1 | TOAPLAN1 | 84 | GR_Z80_SMALL=1 | Toaplan, 1985 to 1994
+FSHARK ; Flying Shark ; fshark skyshark skysharka hishouza fsharkb hishouzab fnshark skysharkb
+GRDIAN ; Guardian ; grdian getstarj getstarb1 getstarb2
+GULFWAR2 ; Gulf War II ; gulfwar2 gulfwar2a
+PERFRMAN ; Performan ; perfrman perfrmanu
+PIPIBIBS ; Pipi & Bibis / Whoopee!! ; pipibibs pipibibsa
+ALCON ; Slap Fight / Alcon ; alcon slapfigh slapfigha slapfighb1 slapfighb2 slapfighb3
+SNOWBROS ; Snow Bros. ; snowbros snowbrosa snowbrosb snowbrosc snowbrosj snowbrosd wintbob snowbroswb
+SNOWBRO2 ; Snow Bros. 2 - With New Elves / Otenki Paradise ; snowbro2 snowbro2ny
+TIGERH ; Tiger-Heli ; tigerh tigerhj tigerhb1 tigerhb2 tigerhb3
+TRUXTON2 ; Truxton II / Tatsujin Oh ; truxton2
+TWINCOBR ; Twin Cobra ; twincobr twincobru ktiger ktigera
+WARDNER ; Wardner ; wardner wardnerb pyros wardnerj wardnerjb
+
+[upl] UPL | picoUPL | UPL | 125 | GR_Z80_SMALL=1 | UPL, 1983 to 1989
+ARKAREA ; Ark Area ; arkarea
+ROBOKID ; Atomic Robo-Kid ; robokid robokidj robokidj2 robokidj3
+MNIGHT ; Mutant Night ; mnight mnightj
+NINJAKD2 ; Ninja-Kid II ; ninjakd2 ninjakd2a ninjakd2b ninjakd2c rdaction jt104
+NINJAKUN ; Ninjakun: Majou no Bouken ; ninjakun
+NOVA2001 ; Nova 2001 ; nova2001 nova2001h nova2001u
+OMEGAF ; Omega Fighter ; omegaf omegafs
+PKUNWAR ; Penguin-Kun Wars ; pkunwar pkunwarj pkunwarja
+RAIDERS5 ; Raiders5 ; raiders5 raiders5t raiders5ta
+XXMISSIO ; XX Mission ; xxmissio

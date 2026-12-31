@@ -104,6 +104,7 @@ list(TRANSFORM GAME_SRC PREPEND mame/)
 
 add_executable(${projectname}
     main.cpp
+    launch.cpp
     splash.cpp
     ${CORE_SRC}
     ${MM_SRC}
@@ -125,7 +126,7 @@ target_compile_definitions(${projectname} PRIVATE
     EMU8950_LINEAR_SKIP=1 EMU8950_LINEAR_END_OF_NOTE_OPTIMIZATION=1 EMU8950_NO_PERCUSSION_MODE=1 EMU8950_LINEAR=1
     EMU8950_SLOT_RENDER=1 EMU8950_ASM=1
     MM_SAVENAME="${savename}"
-    ${GAME_DEFS} GR_ARENA_SIZE=${ARENA_BYTES}
+    ${GAME_DEFS}
     MM_ATTRACT_DIRS="${GAME_DIRS}"
     PICO_CXX_DISABLE_ALLOCATION_OVERRIDES=1
     MINIZ_NO_STDIO
@@ -149,6 +150,8 @@ set_source_files_properties(${CORE_SRC} ${MM_SRC} mame/games_${GAMES}.cpp ${GAME
 if(GR_FRAME_STATS)
     target_compile_definitions(${projectname} PRIVATE GR_FRAME_STATS=1)
 endif()
+
+set_property(SOURCE main.cpp APPEND PROPERTY COMPILE_DEFINITIONS GR_ARENA_SIZE=${ARENA_BYTES})
 
 pico_set_program_name(${projectname} "${projectname}")
 pico_set_program_version(${projectname} "0.1")

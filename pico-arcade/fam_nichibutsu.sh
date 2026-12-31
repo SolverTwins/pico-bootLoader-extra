@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh nichibutsu mame/games_nichibutsu.cpp mame/armedf.cpp mame/cop01.cpp mame/galivan.cpp mame/shangkid.cpp mame/seicross.cpp mame/terracre.cpp mame/magmax.cpp mame/tubep.cpp mame/armedf_v.cpp mame/nb1414m4.cpp mame/nb1412m2.cpp mame/galivan_v.cpp mame/shangkid_v.cpp mame/tubep_v.cpp 2>&1 | cut -c1-230

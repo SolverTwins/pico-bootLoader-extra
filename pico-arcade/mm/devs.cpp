@@ -91,6 +91,42 @@ void MM_HOTF(ym_device::upd)() { const bool l = (m_status & m_enable) != 0; if (
 void MM_HOTF(ym_device::tick)(s32 n) { if (!m_run[n]) return; if (m_kind != SYN_OPL || true) m_status |= u8(1 << n); m_t[n]->adjust(attotime(period(n)), n); upd(); }
 void ym_device::run_timer(int n, bool on) { if (on == m_run[n]) return; m_run[n] = on; m_t[n]->adjust(on ? attotime(period(n)) : attotime::never, n); }
 
+DEV(YM2610, ym2610_device, "ym2610") DEV(YM2610B, ym2610b_device, "ym2610b")
+ym2610_device::ym2610_device(const machine_config &mc, device_type t, const char *tag, device_t *o, u32 clk, int b) : ym_device(mc, t, tag, o, clk, SYN_OPNB, 3), m_b(b) {}
+ym2610_device::ym2610_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : ym2610_device(mc, YM2610, tag, o, clk, 0) {}
+ym2610b_device::ym2610b_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : ym2610_device(mc, YM2610B, tag, o, clk, 1) {}
+void ym2610_device::device_start()
+{
+	m_opt = m_b; ym_device::device_start(); char t[64]; snprintf(t, sizeof t, "%s:adpcma", basetag()); memory_region *a = m_owner->memregion(t); snprintf(t, sizeof t, "%s:adpcmb", basetag()); memory_region *b = m_owner->memregion(t);
+	if (a) syn_rom(m_id, a->base(), a->bytes()); if (!b) b = a; if (b) syn_rom2(m_id, b->base(), b->bytes());
+}
+void ym2610_device::device_reset() { ym_device::device_reset(); memset(m_hi, 0, sizeof m_hi); m_eos = 0; m_up = false; m_fmask = 0xbf; for (s64 &e : m_end) e = 0; }
+s64 ym2610_device::period(int n) { const u32 c = n ? 2304u * (256 - m_reg[0x26]) : 144u * (1024 - ((u32(m_reg[0x24]) << 2) | (m_reg[0x25] & 3))); return s64(double(c) * 1e12 / m_clock); }
+u8 ym2610_device::status_hi() { const s64 now = g_machine->time().ps; for (int i = 0; i < 7; i++) if (m_end[i] && now >= m_end[i]) { m_end[i] = 0; m_eos |= u8(i == 6 ? 0x80 : 1 << i); } return m_eos & m_fmask; }
+u8 ym2610_device::read(offs_t o) { switch (o & 3) { case 0: return m_status & 3; case 1: return m_up ? 0 : m_addr < 14 ? m_reg[m_addr] : m_addr < 16 || m_addr == 0xff ? (m_addr == 0xff ? 1 : 0xff) : 0; case 2: return status_hi(); default: return 0; } }
+void MM_HOTF(ym2610_device::write)(offs_t o, u8 d)
+{
+	o &= 3; if (!(o & 1)) { m_addr = d; m_up = o == 2; return; } if ((o == 3) != m_up) return;
+	const s64 now = g_machine->time().ps;
+	if (!m_up)
+	{
+		m_reg[m_addr] = d;
+		switch (m_addr)
+		{
+		case 0x10: m_end[6] = 0; if ((d & 0x80) && !(d & 0x11)) { const double r = double(m_reg[0x19] | (m_reg[0x1a] << 8)) / 65536 * m_clock / 144; const int n = (m_reg[0x14] | (m_reg[0x15] << 8)) + 1 - (m_reg[0x12] | (m_reg[0x13] << 8)); if (r > 0 && n > 0) m_end[6] = now + s64(n * 512 / r * 1e12); } break;
+		case 0x1c: status_hi(); m_fmask = u8(~d & 0xbf); m_eos &= u8(~d); return;
+		case 0x24: case 0x25: case 0x26: return;
+		case 0x27: run_timer(0, d & 1); run_timer(1, d & 2); m_enable = (d >> 2) & 3; if (d & 0x10) m_status &= ~1; if (d & 0x20) m_status &= ~2; upd(); break;
+		}
+		put(m_addr, d); return;
+	}
+	if (m_addr < 0x30)
+	{
+		m_hi[m_addr] = d; if (!m_addr) for (int i = 0; i < 6; i++) if ((d >> i) & 1) { m_end[i] = 0; if (!(d & 0x80)) { const int n = (m_hi[0x20 + i] | (m_hi[0x28 + i] << 8)) + 1 - (m_hi[0x10 + i] | (m_hi[0x18 + i] << 8)); if (n > 0) m_end[i] = now + s64(n * 512.0 * 432 / m_clock * 1e12); } }
+	}
+	put(0x100 | m_addr, d);
+}
+
 DEV(YM2203, ym2203_device, "ym2203") ym2203_device::ym2203_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : ym_device(mc, YM2203, tag, o, clk, SYN_OPN, 4) {}
 void ym2203_device::device_start() { ym_device::device_start(); m_ar.resolve(); m_br.resolve(); m_aw.resolve(); m_bw.resolve(); }
 s64 ym2203_device::period(int n) { const u32 c = n ? 1152u * (256 - m_reg[0x26]) : 72u * (1024 - ((u32(m_reg[0x24]) << 2) | (m_reg[0x25] & 3))); return s64(double(c * u32(m_pre)) / 6.0 * 1e12 / m_clock); }
@@ -207,7 +243,7 @@ void msm5205_device::retune() { static const u8 pre[4] = {96, 48, 64, 0}; const 
 void MM_HOTF(msm5205_device::tick)(s32) { if (!m_vck.isnull()) m_vck(1); m_vck2(1); if (m_rst) put(1, 0); else put(0, (m_sel & 4) ? m_data & 15 : (m_data & 7) << 1); m_vck2(0); }
 void msm5205_device::vclk_w(int s) { if (s != m_vclk) { m_vclk = s; if (!s) { if (m_rst) put(1, 0); else put(0, (m_sel & 4) ? m_data & 15 : (m_data & 7) << 1); } } }
 DEV(OKIM6295, okim6295_device, "okim6295") okim6295_device::okim6295_device(const machine_config &mc, const char *tag, device_t *o, u32 clk, int p) : snd_device(mc, OKIM6295, tag, o, clk, SYN_OKI, 1), m_pin7(p) {}
-void okim6295_device::device_start() { memory_region *r = m_owner->memregion(basetag()); if (!r) { mm_fatal("no samples", tag()); return; } m_rom = r->base(); m_len = r->bytes(); u32 n = 0x40000; while (n > m_len) n >>= 1; m_len = n; add_chip(m_rom, n, m_pin7); }
+void okim6295_device::device_start() { memory_region *r = m_owner->memregion(m_romtag ? m_romtag : basetag()); if (!r) { mm_fatal("no samples", tag()); return; } m_whole = m_rom = r->base(); m_all = m_len = r->bytes(); u32 n = 0x40000; while (n > m_len) n >>= 1; m_len = n; add_chip(m_rom, n, m_pin7); }
 void okim6295_device::write(u8 d)
 {
 	put(0, d); const s64 now = g_machine->time().ps;
@@ -232,6 +268,9 @@ void vlm5030_device::st(int s)
 }
 int vlm5030_device::bsy() { return m_st || g_machine->time().ps < m_until; }
 DEV(UPD7759, upd7759_device, "upd7759") upd7759_device::upd7759_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : snd_device(mc, UPD7759, tag, o, clk, SYN_UPD, 1) {}
+DEV(NAMCO_15XX, namco_15xx_device, "namco_15xx") namco_15xx_device::namco_15xx_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : snd_device(mc, NAMCO_15XX, tag, o, clk, SYN_WSG, 1) {}
+void namco_15xx_device::device_start() { memory_region *r = m_owner->memregion(basetag()); if (!r) { mm_fatal("no waveforms", tag()); return; } add_chip(r->base(), r->bytes(), m_nv); }
+void namco_15xx_device::device_reset() { memset(m_r, 0, sizeof m_r); }
 DEV(NAMCO_CUS30, namco_cus30_device, "cus30") namco_cus30_device::namco_cus30_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : snd_device(mc, NAMCO_CUS30, tag, o, clk, SYN_CUS30, 1) {}
 void namco_cus30_device::device_start() { snd_device::device_start(); m_ram = static_cast<u8 *>(mm_alloc(0x400, MM_HOT)); }
 void MM_HOTF(namco_cus30_device::namcos1_cus30_w)(offs_t o, u8 d) { if (o < 0x140 && m_ram[o] != d) put(o, d); m_ram[o] = d; }

@@ -14,6 +14,7 @@ static void *op(void *, const char *p) { return fopen(p, "rb"); } static uint32_
 static int rd(void *, void *f, uint32_t o, void *b, uint32_t n) { fseek((FILE *)f, o, SEEK_SET); return (int)fread(b, 1, n, (FILE *)f); } static void cl(void *, void *f) { fclose((FILE *)f); }
 static mm_io_t io = {nullptr, ld, op, sz, rd, cl, nullptr, nullptr}; static size_t cold; static void *ca(uint32_t n) { cold += n; return malloc(n); }
 static uint16_t fb[320 * 240]; static int CW = 320, CH = 240; extern int mm_snd_only; void mm_poke(const char *dev, const char *space, uint32_t a, uint32_t v); struct pk { int f; std::string d, s; uint32_t a, v; }; static std::vector<pk> pokes; void mm_dump(); void mm_save_share(const char *, const char *);
+void mm_debug_pcs(int);
 int main(int c, char **v)
 {
 	if (c < 5) { for (int t = 0; t < mm_ntitles; t++) printf("%d %s %s\n", t, mm_titles[t].folder, mm_titles[t].title); return 1; }
@@ -28,7 +29,7 @@ int main(int c, char **v)
 	for (int f = 0; f < frames; f++)
 	{
 		for (auto &p : pads) if (p.first == f) pad = p.second;
-		mm_run_frame(pad); for (auto &p : dumps) if (p.first == f) { char q[300]; snprintf(q, sizeof q, "%s/%s_%d", v[4], p.second.c_str(), f); mm_save_share(p.second.c_str(), q); } for (auto &p : pokes) if (p.f == f + 1) mm_poke(p.d.c_str(), p.s.c_str(), p.a, p.v); const uint32_t *ev; int n = mm_take_events(&ev); if (n > maxev) maxev = n; static int16_t a[1470]; clock_t q = clock(); mm_sound_frame(ev, n, a, 735); ts += clock() - q; if (w) nb += fwrite(a, 1, sizeof a, w);
+		mm_run_frame(pad); if (getenv("PCT") && f % (getenv("PCS") ? atoi(getenv("PCS")) : 97) == 0) mm_debug_pcs(f); for (auto &p : dumps) if (p.first == f) { char q[300]; snprintf(q, sizeof q, "%s/%s_%d", v[4], p.second.c_str(), f); mm_save_share(p.second.c_str(), q); } for (auto &p : pokes) if (p.f == f + 1) mm_poke(p.d.c_str(), p.s.c_str(), p.a, p.v); const uint32_t *ev; int n = mm_take_events(&ev); if (n > maxev) maxev = n; static int16_t a[1470]; clock_t q = clock(); mm_sound_frame(ev, n, a, 735); ts += clock() - q; if (w) nb += fwrite(a, 1, sizeof a, w);
 		if ((every && f % every == every - 1) || f == frames - 1) { q = clock(); for (int y = 0; y < CH; y += 16) mm_render_rows(fb + y * CW, CW, y, y + 16 < CH ? y + 16 : CH); tr += clock() - q; char p[256]; snprintf(p, sizeof p, "%s/%05d.ppm", v[4], f + 1); FILE *o = fopen(p, "wb"); fprintf(o, "P6 %d %d 255\n", CW, CH); for (int i = 0; i < CW * CH; i++) { uint16_t x = fb[i]; unsigned char b[3] = {(unsigned char)((x >> 11) * 255 / 31), (unsigned char)(((x >> 5) & 63) * 255 / 63), (unsigned char)((x & 31) * 255 / 31)}; fwrite(b, 1, 3, o); } fclose(o); }
 	}
 	if (w) { hd[1] = nb + 36; hd[10] = nb; fseek(w, 0, SEEK_SET); fwrite(hd, 1, 44, w); fclose(w); }

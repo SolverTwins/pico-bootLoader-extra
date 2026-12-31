@@ -21,7 +21,11 @@ typedef struct mm_block_s
     uint8_t *wr[32];
     uint16_t rl[32], wl[32]; /* the slow side's lists */
 } mm_block_t;
+#if MM_TWO_68K /* boards with two 68000s: the one that runs has its table here */
+extern mm_block_t **mm_m68k_blk;
+#else
 extern mm_block_t *mm_m68k_blk[256];
+#endif
 
 /* musashi/m68kcpu.c: for the polling loop detector, the I/O changes and the
  * words of RAM written since its last check, with what they held then */
@@ -64,6 +68,13 @@ static inline RC_INLINE_HOT unsigned rc_m68k_read16(unsigned a)
     if (p)
         return *(const uint16_t *)(p + (a & 0x7fe));
     return rc_m68k_read16_slow(a & 0xffffff);
+}
+
+/* a 68000 reads what it is going to clear: some boards count on it */
+static inline RC_INLINE_HOT void rc_m68k_clr(unsigned a)
+{
+    if (!mm_m68k_blk[(a >> 16) & 0xff]->wr[(a >> 11) & 31])
+        (void)rc_m68k_read16(a & ~1u);
 }
 
 static inline RC_INLINE_HOT unsigned rc_m68k_fetch16(unsigned a)

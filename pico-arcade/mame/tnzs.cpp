@@ -857,7 +857,7 @@ private:
 	required_ioport m_dswb;
 
 	// sound-related
-	int16_t *    m_sampledata[MAX_SAMPLES];
+	std::unique_ptr<int16_t[]>    m_sampledata[MAX_SAMPLES];
 	int      m_samplesize[MAX_SAMPLES]{};
 
 	int      m_csport_sel;
@@ -1436,14 +1436,14 @@ SAMPLES_START_CB_MEMBER(kageki_state::init_samples)
 			size++;
 
 		/* 2009-11 FP: should these be saved? */
-		m_sampledata[i] = static_cast<int16_t *>(mm_alloc(size * 2 + 2, MM_COLD));
+		m_sampledata[i] = std::make_unique<int16_t[]>(size);
 		m_samplesize[i] = size;
 
 		if (start < 0x100)
 			start = size = 0;
 
 		// signed 8-bit sample to unsigned 8-bit sample convert
-		int16_t *dest = m_sampledata[i];
+		int16_t *dest = m_sampledata[i].get();
 		scan = &src[start];
 		for (int n = 0; n < size; n++)
 		{
@@ -1495,7 +1495,7 @@ void kageki_state::csport_w(uint8_t data)
 		if (data < MAX_SAMPLES)
 		{
 			// play samples
-			m_samples->start_raw(0, m_sampledata[data], m_samplesize[data], 7000);
+			m_samples->start_raw(0, m_sampledata[data].get(), m_samplesize[data], 7000);
 			LOG("VOICE:%02X PLAY", data);
 		}
 		else

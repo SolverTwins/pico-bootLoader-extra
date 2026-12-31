@@ -1,7 +1,7 @@
 """art/<games>/carousel_art.*: from the pictures in the user's own collection; a plain card where there is none."""
 import sys,os,subprocess
 from PIL import Image,ImageDraw,ImageFont
-S=os.environ.get('SNAPS','snaps/')
+S='snaps/' # a folder of MAME's snapshots
 F={'capcom':['gng','commando v','gunsmoke v','blktiger','trojan','lwings v','sectionz','sidearms','srumbler v :The Speed Rumbler','sonson','vulgus v','exedexes v'],
 'konami':['jackal v','ironhors','finalizr v','ddribble','junofrst v','megazone v :Mega Zone','scotrsht v :Scooter Shooter'],
 'dataeast':['baddudes','hippodrm','secretag','midres','hbarrel v :Heavy Barrel','bouldash :Boulder Dash'],

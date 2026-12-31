@@ -7,14 +7,28 @@ public:
 	generic_latch_8_device(const machine_config &mc, const char *tag, device_t *o, u32 clk = 0);
 	devcb &data_pending_callback() { return m_pend; }
 	void set_separate_acknowledge(bool a) { m_sep = a; }
-	u8 read() { if (!m_sep && m_full) set(false); return m_v; }
-	void write(u8 d) { m_v = d; set(true); } void preset_w(u8 = 0) { m_v = 0xff; } void clear_w(u8 = 0) { m_v = 0; }
-	void acknowledge_w(u8 = 0) { set(false); } u8 acknowledge_r() { set(false); return 0; } int pending_r() { return m_full; }
+	/* the other CPU may still be living a moment before the write: for it, it has not happened yet */
+	/* (unless it has been told of it: by the line, or by asking) */
+	u8 &now() { if (m_now || !m_late && (m_told || !m_pend.isnull())) return m_v; const s64 t = machine().time().ps + 3000000; int i = 0; while (i < 3 && t < m_ht[i]) i++; return i ? m_hv[i] : m_v; }
+	void write(u8 d) { m_hv[0] = m_v; for (int i = 3; i > 0; i--) { m_hv[i] = m_hv[i - 1]; m_ht[i] = m_ht[i - 1]; } m_ht[0] = machine().time().ps; m_v = d; m_told = false; set(true); }
+	u8 read() { u8 &v = now(); if (&v == &m_v && !m_sep && m_full) set(false); return v; }
+	void preset_w(u8 = 0) { now() = 0xff; } void clear_w(u8 = 0) { now() = 0; }
+	void acknowledge_w(u8 = 0) { set(false); } u8 acknowledge_r() { set(false); return 0; } int pending_r() { m_told |= m_full; return m_full; }
 	void device_start() override { m_pend.resolve(); }
 	void set(bool f) { if (f != m_full) { m_full = f; m_pend(f ? 1 : 0); } }
-	devcb m_pend; u8 m_v = 0; bool m_full = false, m_sep = false;
+	bool m_told = false, m_late = false; void set_late() { m_late = true; } bool m_now = false; void set_now() { m_now = true; } devcb m_pend; s64 m_ht[4] = {}; u8 m_hv[4] = {}; u8 m_v = 0; bool m_full = false, m_sep = false;
 };
 extern const device_creator<generic_latch_8_device> GENERIC_LATCH_8;
+class generic_latch_16_device : public device_t
+{
+public:
+	generic_latch_16_device(const machine_config &mc, const char *tag, device_t *o, u32 clk = 0);
+	devcb &data_pending_callback() { return m_pend; } void set_separate_acknowledge(bool a) { m_sep = a; }
+	u16 read() { if (!m_sep && m_full) set(false); return m_v; } void write(u16 d) { m_v = d; set(true); } int pending_r() { return m_full; } void acknowledge_w(u16 = 0) { set(false); }
+	void device_start() override { m_pend.resolve(); } void set(bool f) { if (f != m_full) { m_full = f; m_pend(f ? 1 : 0); } }
+	devcb m_pend{*this}; u16 m_v = 0; bool m_full = false, m_sep = false;
+};
+extern const device_creator<generic_latch_16_device> GENERIC_LATCH_16;
 class addressable_latch_device : public device_t
 {
 public:
@@ -23,7 +37,7 @@ public:
 	void write_bit(u32 o, int d) { o &= 7; u8 n = u8((m_v & ~(1 << o)) | ((d & 1) << o)); if (n != m_v) { m_v = n; m_q[o](d & 1); m_par(0, n); } }
 	void write_d0(offs_t o, u8 d) { write_bit(o, d & 1); } void write_d1(offs_t o, u8 d) { write_bit(o, (d >> 1) & 1); } void write_d7(offs_t o, u8 d) { write_bit(o, d >> 7); }
 	void write_a0(offs_t o, u8 = 0) { write_bit(o >> 1, o & 1); } void write_a3(offs_t o, u8 = 0) { write_bit(o & 7, (o >> 3) & 1); } void write_nibble_d0(u8 d) { write_bit(d >> 1, d & 1); }
-	template <unsigned B> void q_w(int s) { write_bit(B, s); } u8 output_state() const { return m_v; } int q0_r() { return m_v & 1; }
+	template <unsigned B> void q_w(int s) { write_bit(B, s); } u8 output_state() const { return m_v; } int q0_r() { return m_v & 1; } int q1_r() { return BIT(m_v, 1); } int q2_r() { return BIT(m_v, 2); } int q3_r() { return BIT(m_v, 3); } int q4_r() { return BIT(m_v, 4); } int q5_r() { return BIT(m_v, 5); } int q6_r() { return BIT(m_v, 6); } int q7_r() { return BIT(m_v, 7); }
 	void clear_w(int s) { if (!s) clear(); } void clear() { for (int i = 0; i < 8; i++) write_bit(i, 0); }
 	void device_start() override { m_q.resolve_all(); m_par.resolve(); } void device_reset() override { m_v = 0; for (int i = 0; i < 8; i++) m_q[i](0); }
 	devcb_array<8> m_q; devcb m_par; u8 m_v = 0;
@@ -35,18 +49,21 @@ class ls157_device : public device_t
 public:
 	ls157_device(const machine_config &mc, const char *tag, device_t *o, u32 clk = 0);
 	devcb &a_in_callback() { return m_a; } devcb &b_in_callback() { return m_b; } devcb &out_callback() { return m_o; }
-	void a_w(u8 d) { m_av = d; } void b_w(u8 d) { m_bv = d; } void ab_w(u8 d) { m_av = d & 15; m_bv = d >> 4; upd(); } void ba_w(u8 d) { m_bv = d & 15; m_av = d >> 4; upd(); } void select_w(int s) { m_s = s; upd(); }
+	void a_w(u8 d) { m_av = d; } void bit_(u8 &v, int b, int s) { v = u8((v & ~(1 << b)) | ((s ? 1 : 0) << b)); upd(); } void a0_w(int s) { bit_(m_av, 0, s); } void a1_w(int s) { bit_(m_av, 1, s); } void a2_w(int s) { bit_(m_av, 2, s); } void a3_w(int s) { bit_(m_av, 3, s); } void b0_w(int s) { bit_(m_bv, 0, s); } void b1_w(int s) { bit_(m_bv, 1, s); } void b2_w(int s) { bit_(m_bv, 2, s); } void b3_w(int s) { bit_(m_bv, 3, s); } void b_w(u8 d) { m_bv = d; } void ab_w(u8 d) { m_av = d & 15; m_bv = d >> 4; upd(); } void ba_w(u8 d) { m_bv = d & 15; m_av = d >> 4; upd(); } void select_w(int s) { m_s = s; upd(); }
 	u8 output_r() { return m_s ? (m_b.isnull() ? m_bv : u8(m_b.read())) : (m_a.isnull() ? m_av : u8(m_a.read())); }
 	void upd() { m_o(0, output_r() & 15); } void device_start() override { m_a.resolve(); m_b.resolve(); m_o.resolve(); }
 	devcb m_a, m_b, m_o; u8 m_av = 0, m_bv = 0; int m_s = 0;
 };
-extern const device_creator<ls157_device> LS157;
+extern const device_creator<ls157_device> LS157; using ls157_x2_device = ls157_device;
+#define LS157_X2 LS157
+using hc157_device = ls157_device;
+#define HC157 LS157
 class watchdog_timer_device : public device_t
 {
 public:
 	watchdog_timer_device(const machine_config &mc, const char *tag, device_t *o, u32 clk = 0);
 	template <typename... A> watchdog_timer_device &set_vblank_count(A &&...) { return *this; } template <typename... A> watchdog_timer_device &set_time(A &&...) { return *this; }
-	void reset_w(u8 = 0) { m_left = m_n; } void reset_line_w(int) {} u8 reset_r() { m_left = m_n; return 0xff; } void reset16_w(u16 = 0) {} u16 reset16_r() { return 0xffff; } void watchdog_reset() {}
+	void reset_w(u8 = 0) { m_left = m_n; } void reset_line_w(int) { m_left = m_n; } u8 reset_r() { m_left = m_n; return 0xff; } void reset16_w(u16 = 0) { m_left = m_n; } u16 reset16_r() { m_left = m_n; return 0xffff; } void watchdog_reset() { m_left = m_n; }
 	/* it only bites in the few games that need to be reset by it to start (biting()) */
 	watchdog_timer_device &biting(int frames) { m_n = frames; return *this; } void device_reset() override { m_left = m_n; if (m_n) s_dog = this; } static watchdog_timer_device *s_dog; int m_n = 0, m_left = 0;
 };
@@ -59,6 +76,7 @@ public:
 		t.m_call = [](void *o, void *const *mf, timer_device &x, s32 p) { void (C::*g)(timer_device &, s32); memcpy((void *)&g, mf, sizeof g); (static_cast<C *>(o)->*g)(x, p); }; }
 	template <class C> timer_device &configure_scanline(void (C::*f)(timer_device &, s32), const char *, const char *, int first, int inc) { put(*this, f); m_first = first; m_incr = inc; m_scan = true; return *this; }
 	template <class C, typename T> timer_device &configure_scanline(void (C::*f)(timer_device &, s32), const char *n, T &&, int first, int inc) { return configure_scanline(f, n, "", first, inc); }
+	template <class C> void set_callback(void (C::*f)(timer_device &, s32), const char *) { put(*this, f); }
 	template <class C> timer_device &configure_periodic(void (C::*f)(timer_device &, s32), const char *, attotime p) { put(*this, f); m_period = p.ps; return *this; }
 	template <class C> timer_device &configure_generic(void (C::*f)(timer_device &, s32), const char *) { put(*this, f); return *this; }
 	void adjust(attotime d, s32 p = 0, attotime per = attotime::never) { m_t->adjust(d, p, per); } void reset() { m_t->adjust(attotime::never); }
@@ -91,7 +109,7 @@ class eeprom_serial_device : public device_t
 public:
 	eeprom_serial_device(const machine_config &mc, device_type t, const char *tag, device_t *o, int cells, int bits, int abits, bool er) : device_t(mc, t, tag, o, 0), m_cells(cells), m_bits(bits), m_abits(abits), m_er(er) {}
 	eeprom_serial_device &default_data(const void *d, u32 n) { m_def = static_cast<const u8 *>(d); m_defn = n; return *this; } template <typename T> eeprom_serial_device &default_data(const T &d) { return default_data(d, sizeof d); } eeprom_serial_device &default_value(u32 v) { m_defv = v; return *this; } template <typename... A> eeprom_serial_device &erase_time(A &&...) { return *this; } template <typename... A> eeprom_serial_device &write_time(A &&...) { return *this; } eeprom_serial_device &enable_streaming() { m_stream = true; return *this; }
-	int do_read() { return m_state == 3 ? int(m_sh >> 31) : m_state == 1 && !m_er ? ready_read() : 1; } int ready_read(); s64 m_busy = 0; void busy(int us); void cs_write(int s); void clk_write(int s); void di_write(int s) { m_di = s & 1; }
+	u16 internal_read(offs_t a) { return u16(cell(a)); } void internal_write(offs_t a, u16 d) { set(a, d); } int do_read() { return m_state == 3 ? int(m_sh >> 31) : m_state == 1 && !m_er ? ready_read() : 1; } int ready_read(); s64 m_busy = 0; void busy(int us); void cs_write(int s); void clk_write(int s); void di_write(int s) { m_di = s & 1; }
 	void device_start() override; u32 cell(u32 a) { a &= u32(m_cells - 1); return m_bits == 16 ? u32((m_data[2 * a] << 8) | m_data[2 * a + 1]) : m_data[a]; } void set(u32 a, u32 d) { a &= u32(m_cells - 1); if (m_bits == 16) { m_data[2 * a] = u8(d >> 8); m_data[2 * a + 1] = u8(d); } else m_data[a] = u8(d); }
 	int m_cells, m_bits, m_abits; bool m_er, m_stream = false; const u8 *m_def = nullptr; u32 m_defn = 0, m_defv = ~0u; u8 *m_data = nullptr; int m_state = 0 /* reset, start, command, reading, data, done */, m_cs = 0, m_clk = 0, m_di = 0, m_n = 0; u32 m_acc = 0, m_sh = 0, m_addr = 0; bool m_lock = true, m_all = false; s64 m_cst = 0;
 };
@@ -129,12 +147,13 @@ public:
 	float m_gain = 1;
 	enum { LOWPASS_3R = 0, LOWPASS_3R_VREF, LOWPASS_4R, HIGHPASS, AC };
 	template <unsigned N> void write_line(int) {} void write(offs_t, u8) {} void flt_volume_set_volume(float) {} void set_gain(float) {}
-	void filter_volume(float) {}
+	void filter_volume(float) {} void set_output_gain(int, float) {} template <typename... A> pass_device &opamp_sk_lowpass_setup(A &&...) { return *this; } template <typename... A> pass_device &opamp_mfb_lowpass_setup(A &&...) { return *this; } template <typename... A> pass_device &opamp_mfb_bandpass_setup(A &&...) { return *this; } template <typename... A> pass_device &opamp_sk_highpass_setup(A &&...) { return *this; }
 };
 #define CAP_P(x) (x)
 #define CAP_N(x) (x)
 #define CAP_U(x) (x)
 #define RES_K(x) (x)
+#define RES_M(x) (x)
 #define RES_R(x) (x)
 using filter_rc_device = pass_device; using filter_volume_device = pass_device; using discrete_device = pass_device; using discrete_sound_device = pass_device; using filter_biquad_device = pass_device;
 extern const device_creator<pass_device> FILTER_RC, FILTER_VOLUME, DISCRETE, FILTER_BIQUAD;
@@ -149,12 +168,33 @@ class ym_device : public snd_device
 {
 public:
 	using snd_device::snd_device;
+	virtual void write(offs_t, u8) {} virtual u8 read(offs_t) { return 0; }
 	devcb &irq_handler() { return m_irq; } u8 status() const { return m_status; }
 	void device_start() override; void device_reset() override; void tick(s32 n); virtual void upd();
 	virtual s64 period(int n) = 0; void run_timer(int n, bool on);
 	template <typename... A> void set_dummy(A &&...) {}
 	devcb m_irq{*this}; emu_timer *m_t[2] = {}; bool m_run[2] = {}; u8 m_status = 0, m_enable = 0, m_reg[256] = {}, m_addr = 0; bool m_line = false;
 };
+using ym_generic_device = ym_device;
+class ym2610_device : public ym_device
+{
+public:
+	ym2610_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); ym2610_device(const machine_config &mc, device_type t, const char *tag, device_t *o, u32 clk, int b);
+	void write(offs_t o, u8 d); u8 read(offs_t o); void device_start() override; void device_reset() override; s64 period(int n) override; void set_flags(int) {} void set_adpcm_banks(...) {}
+	u8 status_hi(); u8 m_hi[0x30] = {}, m_eos = 0, m_fmask = 0xbf; bool m_up = false; s64 m_end[7] = {}; int m_b;
+};
+extern const device_creator<ym2610_device> YM2610;
+class ym2610b_device : public ym2610_device { public: ym2610b_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); };
+extern const device_creator<ym2610b_device> YM2610B;
+class namco_15xx_device : public snd_device /* eight voices of 32 steps, their registers in its RAM */
+{
+public:
+	namco_15xx_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
+	void set_voices(int n) { m_nv = n; } void device_start() override; void device_reset() override; void sound_enable_w(int s) { put(0x3ff, s ? 1 : 0); }
+	u8 sharedram_r(offs_t o) { return m_r[o & 0x3ff]; } void sharedram_w(offs_t o, u8 d) { o &= 0x3ff; if (m_r[o] == d) return; m_r[o] = d; if (o < 0x40) put(o, d); } void namco_15xx_w(offs_t o, u8 d) { sharedram_w(o, d); }
+	u8 m_r[0x400] = {}; int m_nv = 8;
+};
+extern const device_creator<namco_15xx_device> NAMCO_15XX;
 class ym2203_device : public ym_device
 {
 public:
@@ -171,7 +211,7 @@ class ym2151_device : public ym_device
 public:
 	ym2151_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	void write(offs_t o, u8 d) { if (o & 1) data_w(d); else m_addr = d; } void register_w(u8 d) { m_addr = d; } void address_w(u8 d) { m_addr = d; } void data_w(u8 d);
-	u8 read(offs_t o) { return (o & 1) ? (m_status & 3) : 0xff; } u8 status_r() { return m_status & 3; } devcb &port_write_handler() { return m_pw; }
+	u8 read(offs_t o) { return (o & 1) ? (m_status & 3) : 0xff; } u8 status_r() { return m_status & 3; } devcb &port_write_handler() { return m_pw; } void reset_w(int s) { if (!s) reset(); }
 	void device_start() override { ym_device::device_start(); m_pw.resolve(); } s64 period(int n) override; devcb m_pw{*this};
 };
 class ym3526_device : public ym_device
@@ -246,8 +286,9 @@ class okim6295_device : public snd_device
 {
 public:
 	enum { PIN7_LOW = 0, PIN7_HIGH };
+	void bank_w(u32 lo, u32 at) { if (at >= m_all) return; put(0x100 | (lo >> 16), at >> 16); if (!lo && m_whole != nullptr) m_rom = m_whole + at; } const u8 *m_whole = nullptr; u32 m_all = 0; /* 64 KB at least: what is from lo on in its 256 KB comes from there */
 	okim6295_device(const machine_config &mc, const char *tag, device_t *o, u32 clk, int pin7);
-	u8 read(); void write(u8 d); void set_pin7(int p) {} void set_rom_bank(int) {} void set_addrmap_(...) {} void device_start() override;
+	u8 read(); void write(u8 d); void set_pin7(int p) {} void set_rom_bank(int) {} void set_device_rom_tag(const char *t) { m_romtag = t; } template <class U, bool R> void set_device_rom_tag(const device_finder<U, R> &f) { m_romtag = f.finder_tag(); } const char *m_romtag = nullptr; void set_addrmap_(...) {} void device_start() override;
 	int m_pin7; int m_cmd = -1; s64 m_until[4] = {}; const u8 *m_rom = nullptr; u32 m_len = 0;
 };
 extern const device_creator<okim6295_device> OKIM6295;
@@ -331,7 +372,7 @@ public:
 	z80ctc_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	devcb::ref intr_callback() { return m_intr.bind(); } template <int C> devcb::ref zc_callback() { return m_zc[C].bind(); }
 	u8 read(offs_t o); void write(offs_t o, u8 d); void trg(int c, int s); void trg0(int s) { trg(0, s); } void trg1(int s) { trg(1, s); } void trg2(int s) { trg(2, s); } void trg3(int s) { trg(3, s); }
-	int ack(); void reti(); void device_start() override; void device_reset() override; void fire(s32 c); void check(); s64 tick(int c) const { return s64(1e12 / m_clock * (m_c[c].mode & 0x20 ? 256 : 16)); }
+	int ack(); void reti(); int daisy_state() override { for (const ch &q : m_c) { if (q.irq & 2) return 1; if (q.irq & 1) return 2; } return 0; } bool daisy_served() override { for (const ch &q : m_c) if (q.irq & 2) return true; return false; } int daisy_ack() override { return ack(); } void daisy_reti() override { reti(); } void device_start() override; void device_reset() override; void fire(s32 c); void check(); s64 tick(int c) const { return s64(1e12 / m_clock * (m_c[c].mode & 0x20 ? 256 : 16)); }
 	struct ch { u16 mode, tc, down; bool ext; u8 irq; /* 1: asked for, 2: being served */ } m_c[4] = {}; emu_timer *m_t[4] = {}; devcb m_intr{*this}; devcb_array<4> m_zc{*this}; u8 m_vec = 0;
 };
 extern const device_creator<z80ctc_device> Z80CTC;
@@ -341,16 +382,16 @@ class hc55516_device : public snd_device
 extern const device_creator<hc55516_device> HC55516;
 
 /* --- CPUs ------------------------------------------------------------------------- */
-enum { Z80_BC = 0, Z80_DE, Z80_HL, Z80_SP };
+enum { Z80_BC = 0, Z80_DE, Z80_HL, Z80_SP, Z80_IM };
 class z80_device : public cpu_device
 {
 public:
 	z80_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	z80_device(const machine_config &mc, device_type t, const char *tag, device_t *o, u32 clk);
 	void run(int cy) override; void input(int line, int st) override; int left() override { return c.icount > 0 ? c.icount : 0; } void eat(int n) override { c.icount -= n; }
-	u32 pc() override { return c.pc.w; } void bind_spaces() override; void device_reset() override; void device_start() override; void z80_set_cycle_tables(...) {} u32 state_int(int n) override { return n == 0 ? c.bc.w : n == 1 ? c.de.w : n == 2 ? c.hl.w : c.sp.w; }
+	u32 pc() override { return c.pc.w; } void bind_spaces() override; void device_reset() override; void device_start() override; void z80_set_cycle_tables(...) {} u32 state_int(int n) override { return n == 0 ? c.bc.w : n == 1 ? c.de.w : n == 2 ? c.hl.w : n == 4 ? c.im : c.sp.w; }
 	/* a CPU whose ROM is encrypted: fills the opcodes (32 KB) from the ROM, and decrypts the data in place */
-	void set_daisy_config(const struct z80_daisy_config *d) { m_daisy = d; } const struct z80_daisy_config *m_daisy = nullptr;
+	void set_daisy_config(const struct z80_daisy_config *d) { m_daisy = d; } const struct z80_daisy_config *m_daisy = nullptr; device_t *m_chain[4] = {}; /* who interrupts, the one before the others first */
 	/* the only driver with a refresh callback adds two fifths of a cycle there */
 	struct m1cb { z80_device *d; template <typename... A> void set(A &&...) { d->m_m1 = 2; } }; m1cb refresh_cb() { return {this}; }
 	u8 m_m1 = 0; z80_t c; const u8 **m_op = nullptr;
@@ -381,14 +422,17 @@ extern const device_creator<konami_cpu_device> KONAMI;
 extern const device_creator<mc6809_device> MC6809; extern const device_creator<mc6809e_device> MC6809E; extern const device_creator<konami1_device> KONAMI1; extern const device_creator<hd6309_device> HD6309; extern const device_creator<hd6309e_device> HD6309E;
 class m6502_device : public cpu_device
 { public: m6502_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void bind_spaces() override; void device_reset() override; void device_start() override; struct m6502_s *c = nullptr; };
-extern const device_creator<m6502_device> M6502; enum { M6502_IRQ_LINE = 0, M6502_NMI_LINE = INPUT_LINE_NMI, W65C02_IRQ_LINE = 0 };
+extern const device_creator<m6502_device> M6502;
+class m65c02_device : public m6502_device { public: enum { IRQ_LINE = 0, NMI_LINE = INPUT_LINE_NMI }; m65c02_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); void device_start() override; };
+extern const device_creator<m65c02_device> M65C02;
+ enum { M6502_IRQ_LINE = 0, M6502_NMI_LINE = INPUT_LINE_NMI, W65C02_IRQ_LINE = 0 };
 class i8751_device : public cpu_device
 {
 public:
 	i8751_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	template <int P> devcb &port_in_cb() { return m_in[P]; } template <int P> devcb &port_out_cb() { return m_out[P]; }
 	u32 cpu_clock() const override { return m_clock / 12; } void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void device_reset() override; void device_start() override; void bind_spaces() override;
-	devcb_array<4> m_in{*this}, m_out{*this}; mcs51_t *c = nullptr; u8 m_forced[4] = {0xff, 0xff, 0xff, 0xff}; void set_port_forced_input(int p, u8 d) { m_forced[p & 3] = d; }
+	devcb_array<4> m_in{*this}, m_out{*this}; u32 m_romtop = 0x1000; mcs51_t *c = nullptr; u8 m_forced[4] = {0xff, 0xff, 0xff, 0xff}; void set_port_forced_input(int p, u8 d) { m_forced[p & 3] = d; }
 };
 using mcs51_cpu_device = i8751_device; using i8751_cpu_device = i8751_device;
 extern const device_creator<i8751_device> I8751;
@@ -399,7 +443,7 @@ public:
 	devcb &p1_out_cb() { return m_p1; } devcb &p2_out_cb() { return m_p2; } devcb &p1_in_cb() { return m_i1; } devcb &p2_in_cb() { return m_i2; } devcb &t0_in_cb() { return m_t0; } devcb &t1_in_cb() { return m_t1; } devcb &bus_in_cb() { return m_b; } devcb &bus_out_cb() { return m_bo; } devcb &prog_out_cb() { return m_pr; }
 	u32 cpu_clock() const override { return m_clock / 15; } void run(int) override; void input(int, int) override; int left() override { return m_ic > 0 ? m_ic : 0; } u32 pc() override; void device_reset() override; void device_start() override;
 	template <typename T> void set_t0_clk_cb(T &&) {} void set_irq_hold(bool) {}
-	devcb m_p1{*this}, m_p2{*this}, m_i1{*this}, m_i2{*this}, m_t0{*this}, m_t1{*this}, m_b{*this}, m_bo{*this}, m_pr{*this}; struct i8048_state_S *c = nullptr; int m_ic = 0; const u8 *m_rom = nullptr;
+	devcb m_p1{*this}, m_p2{*this}, m_i1{*this}, m_i2{*this}, m_t0{*this}, m_t1{*this}, m_b{*this}, m_bo{*this}, m_pr{*this}; struct i8048_state_S *c = nullptr; u8 m_out[4] = { 0xff, 0xff, 0xff, 0xff }; int m_ic = 0; const u8 *m_rom = nullptr;
 };
 using i8039_device = mcs48_cpu_device; using i8049_device = mcs48_cpu_device; using i8749_device = mcs48_cpu_device;
 #define MCS48_INPUT_IRQ 0
@@ -409,7 +453,7 @@ class m6800_cpu_device : public cpu_device
 public:
 	m6800_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); m6800_cpu_device(const machine_config &mc, device_type t, const char *tag, device_t *o, u32 clk, int div, bool ram) : cpu_device(mc, t, tag, o, clk), m_div(div), m_iram(ram) {}
 	bool bigend() const override { return true; } u32 cpu_clock() const override { return m_clock / m_div; } void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void bind_spaces() override; void device_reset() override;
-	struct m6800_cpu *c = nullptr; int m_div = 1; bool m_iram = false; u8 m_hold = 0; u8 *m_ram = nullptr;
+	struct m6800_cpu *c = nullptr; int m_div = 1; bool m_iram = false, m_ns = false; void set_ram_enable(bool e) { m_iram = e; } u8 m_hold = 0; u8 *m_ram = nullptr;
 };
 class m6802_cpu_device : public m6800_cpu_device { public: m6802_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); };
 class m6808_cpu_device : public m6800_cpu_device { public: m6808_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); };
@@ -444,7 +488,7 @@ public:
 	upi41_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); void bind_spaces() override; void device_start() override; void device_reset() override; void run(int n) override; void input(int, int) override {} int left() override; void eat(int) override; u32 pc() override;
 	u32 cpu_clock() const override { return m_clock / 15; } u8 upi41_master_r(offs_t a); void upi41_master_w(offs_t a, u8 d);
 	devcb &p1_in_cb() { return m_p[0]; } devcb &p2_in_cb() { return m_p[1]; } devcb &p1_out_cb() { return m_p[2]; } devcb &p2_out_cb() { return m_p[3]; } devcb &t0_in_cb() { return m_p[4]; } devcb &t1_in_cb() { return m_p[5]; } devcb &prog_out_cb() { return m_p[6]; }
-	devcb_array<7> m_p{*this}; struct upi41_cpu *c = nullptr;
+	devcb_array<7> m_p{*this}; struct upi41_cpu *c = nullptr; u8 p1_r(offs_t = 0); u8 p2_r(offs_t = 0);
 };
 extern const device_creator<upi41_cpu_device> I8742, I8042, I8041A, I8041AH, I8042AH, I8742AH;
 extern const device_creator<hd63701v0_cpu_device> HD63701V0; extern const device_creator<m6801_cpu_device> M6803, M6801;
@@ -454,9 +498,12 @@ class m68000_device : public cpu_device
 public:
 	m68000_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void bind_spaces() override; void device_reset() override; void device_start() override; void level();
-	int m_lines = 0, m_hold = 0, m_ic = 0; bool m_run = false;
+	int m_lines = 0, m_hold = 0, m_ic = 0; bool m_run = false, m_010 = false;
+#if MM_TWO_68K
+	void use(); void *m_ctx = nullptr; struct mm_block_s **m_tab = nullptr; bool m_late = false, m_boot = false; u32 m_pc = 0;
+#endif
 };
-extern const device_creator<m68000_device> M68000;
+extern const device_creator<m68000_device> M68000; class m68010_device : public m68000_device { public: m68010_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : m68000_device(mc, tag, o, clk) { m_010 = true; } }; extern const device_creator<m68010_device> M68010;
 /* 68705P3, P5, U3, R3 and the mask parts of the family */
 class m6805_hmos_device : public cpu_device
 {
@@ -479,8 +526,9 @@ class v30_device : public cpu_device
 public:
 	v30_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void bind_spaces() override; void device_reset() override; void device_start() override; void space_changed(address_space *) override;
-	class v30_cpu *c = nullptr; bool m_hold = false;
+	class v30_cpu *c = nullptr; bool m_hold = false, m_bytes8 = false;
 };
+class i8088_device : public v30_device { public: i8088_device(const machine_config &mc, const char *tag, device_t *o, u32 clk); }; extern const device_creator<i8088_device> I8088;
 extern const device_creator<v30_device> V30;
 #define NEC_INPUT_LINE_POLL 20
 enum { M68K_IRQ_1 = 1, M68K_IRQ_2, M68K_IRQ_3, M68K_IRQ_4, M68K_IRQ_5, M68K_IRQ_6, M68K_IRQ_7 };
@@ -491,6 +539,7 @@ public:
 	h6280_device(const machine_config &mc, const char *tag, device_t *o, u32 clk);
 	void run(int) override; void input(int, int) override; int left() override; void eat(int) override; u32 pc() override; void bind_spaces() override; void device_reset() override; void device_start() override; void space_changed(address_space *) override;
 	template <typename... A> h6280_device &add_route(A &&...) { return *this; } /* its own sound: not used by these boards */
+	devcb &port_in_cb() { return m_pi; } devcb &port_out_cb() { return m_po; } devcb m_pi{*this}, m_po{*this};
 	struct h6280 *c = nullptr; mm_block_s **m_blk = nullptr;
 };
 extern const device_creator<h6280_device> H6280;

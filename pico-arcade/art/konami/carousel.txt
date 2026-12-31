@@ -1,7 +1,1 @@
-jackal jackal.ppm 0 0 224 240 vertical
-ironhors ironhors.ppm 0 0 240 224
-finalizr finalizr.ppm 0 0 224 272 vertical
-ddribble ddribble.ppm 0 0 256 224
-junofrst junofrst.ppm 0 0 224 256 vertical
-megazone megazone.ppm 0 0 224 288 vertical
-scotrsht scotrsht.ppm 0 0 224 256 vertical
+# ddribble finalizr ironhors jackal junofrst megazone pandoras scotrsht

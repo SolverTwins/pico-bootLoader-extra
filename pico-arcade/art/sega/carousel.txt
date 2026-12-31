@@ -1,14 +1,1 @@
-wboy wboy.ppm 0 0 256 224
-wbml wbml.ppm 0 0 256 224
-flicky flicky.ppm 0 0 256 224
-pitfall2 pitfall2.ppm 0 0 256 224
-seganinj seganinj.ppm 0 0 256 224
-myhero myhero.ppm 0 0 256 224
-teddybb teddybb.ppm 0 0 256 224
-upndown upndown.ppm 0 0 224 256 vertical
-choplift choplift.ppm 0 0 256 192
-mrviking mrviking.ppm 0 0 224 240 vertical
-regulus regulus.ppm 0 0 224 240 vertical
-spatter spatter.ppm 0 0 240 224
-4dwarrio 4dwarrio.ppm 0 0 256 224
-hvymetal hvymetal.ppm 0 0 256 224
+# 4dwarrio calorie choplift flicky gigas gigasm2 hvymetal mrviking myhero pitfall2 regulus seganinj spatter suprloco teddybb upndown wboy wbml

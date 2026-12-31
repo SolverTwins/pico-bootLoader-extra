@@ -65,6 +65,7 @@ typedef struct
     uint32_t fn_max;
     int32_t dt_tab[8][32];
 
+    uint8_t opnb; /* one half (three channels) of a YM2610 */
     uint8_t address, mode, prescaler_sel, fn_h;
     struct
     {
@@ -94,6 +95,13 @@ void ym_fm_tables_init(void);
  * rendered at */
 void ym2203_init(ym2203_t *c, uint32_t clock, uint32_t fm_rate, uint32_t ssg_rate);
 void ym2203_reset(ym2203_t *c);
+
+/* The YM2610 (OPNB) is two of these, its channels 1-3 and 4-6 (the plain
+ * YM2610 has no 1 and no 4); the first one's SSG is the chip's. Neither its
+ * LFO nor CSM are played. Adds n samples; on: a bit for each channel. pan:
+ * for each channel, bit 0 left, bit 1 right. */
+void ym2610_half_init(ym2203_t *c, uint32_t clock, uint32_t fm_rate, uint32_t ssg_rate);
+void ym2610_half_render(ym2203_t *c, int32_t *l, int32_t *r, int n, int on, const uint8_t *pan);
 
 /* a0 = 0: the address port, 1: the data port */
 void ym2203_write(ym2203_t *c, int a0, uint8_t v);

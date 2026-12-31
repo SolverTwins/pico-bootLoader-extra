@@ -1,1 +1,1 @@
-cd "$(dirname "$0")"; ./hb.sh tecmo mame/games_tecmo.cpp mame/{tecmo,tecmo_v,tecmo_spr}.cpp 2>&1 | cut -c1-230
+cd "$(dirname "$0")"; ./hb.sh tecmo mame/games_tecmo.cpp mame/senjyo.cpp mame/tecmo16.cpp mame/tecmo.cpp mame/gaiden.cpp mame/solomon.cpp mame/tehkanwc.cpp mame/segacrpt_device.cpp mame/senjyo_v.cpp mame/z80pio.cpp mame/tecmo_mix.cpp mame/tecmo_spr.cpp mame/tecmo_v.cpp mame/gaiden_v.cpp 2>&1 | cut -c1-230

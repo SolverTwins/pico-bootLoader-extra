@@ -348,7 +348,14 @@ sei80bu_device::sei80bu_device(const machine_config &mconfig, const char *tag, d
 void sei80bu_device::device_start()
 {
 	memory_region *r = m_owner->memregion(m_rtag); cpu_device *c = static_cast<cpu_device *>(m_owner->subdevice(m_rtag)); if (!r || !c) return;
-	m_rom = r->base(); u8 *d = static_cast<u8 *>(mm_alloc(0x4000, MM_HOT)), *o = d + 0x2000;
+	m_rom = r->base();
+	if (m_whole)
+	{
+		u8 *o = static_cast<u8 *>(mm_alloc(0x8000, MM_HOT)), *b = r->base(); for (int i = 0; i < 0x8000; i++) o[i] = opcode_r(i);
+		for (u32 i = 0; i < r->bytes(); i++) { const u16 a = i < 0x8000 ? i : 0x8000 | (i & 0x7fff); const u8 *k = m_rom; m_rom = b + i - a; b[i] = data_r(a); m_rom = k; }
+		c->space(AS_OPCODES).install_rom(0, 0x7fff, o); return;
+	}
+	u8 *d = static_cast<u8 *>(mm_alloc(0x4000, MM_HOT)), *o = d + 0x2000;
 	for (int i = 0; i < 0x2000; i++) { d[i] = data_r(i); o[i] = opcode_r(i); }
 	c->space(AS_PROGRAM).install_rom(0, 0x1fff, d); c->space(AS_OPCODES).install_rom(0, 0x1fff, o);
 }

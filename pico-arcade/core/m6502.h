@@ -46,8 +46,12 @@ typedef struct m6502_s {
     /* Data East's DECO16: the vectors at fff0 to fff7, high byte first, and
      * the ports of its own */
     uint8_t  deco16;
+    /* a 65C02, with its bit instructions */
+    uint8_t  c02;
     uint8_t (*io_r)(struct m6502_s *cpu, uint8_t port);
     void    (*io_w)(struct m6502_s *cpu, uint8_t val);
+    uint8_t (*xr)(struct m6502_s *cpu, uint16_t addr);
+    void    (*xw)(struct m6502_s *cpu, uint16_t addr, uint8_t val);
     const uint8_t *rd_page[256];
     uint8_t *wr_page[256];
 } m6502_t;

@@ -1,12 +1,1 @@
-ngaiden ngaiden.ppm 0 0 256 224
-wildfang wildfang.ppm 0 0 256 224
-stratof stratof.ppm 0 0 256 224
-renegade renegade.ppm 0 0 240 240
-xsleena xsleena.ppm 0 0 256 240
-chinagat chinagat.ppm 0 0 240 224
-ddragon3 ddragon3.ppm 0 0 320 240
-wwfsstar wwfsstar.ppm 0 0 256 240
-vball vball.ppm 0 0 256 240
-spdodgeb spdodgeb.ppm 0 0 256 240
-tehkanwc tehkanwc.ppm 0 0 256 224
-solomon solomon.ppm 0 0 256 224
+# agress battlane blockout chinagat ddragon3 maniach matmania renegade spdodgeb vball wwfsstar xsleena

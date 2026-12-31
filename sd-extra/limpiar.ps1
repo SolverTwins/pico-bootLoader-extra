@@ -174,10 +174,14 @@ $otras = @(Get-ChildItem -LiteralPath (Join-Sitio 'emu') -Directory -Force | Whe
 Clear-Grupo (T 'Emuladores para otras placas' 'Emulators for other boards') (T "La tuya solo lee $emus. Si actualizas pico-bootLoader pueden volver: pasa esto otra vez." "Yours only reads $emus. An update of pico-bootLoader can bring them back: run this again.") $otras
 
 # 2. the extra programs' old names. Only the PiZero got them ready made
-$mios = 'AmstradCPC_PSRAM', 'Capcom84-87_PSRAM', 'CapcomPang_PSRAM', 'DataEast_PSRAM', 'DataEast84-88_PSRAM', 'Gradius', 'GradiusII-III_PSRAM',
-        'IremM62_PSRAM', 'IremM72_PSRAM', 'JalecoUPL_PSRAM', 'Konami2_PSRAM', 'Konami86-88_PSRAM', 'Konami87-91_PSRAM', 'Konami89-92_PSRAM', 'KonamiClasicos', 'Laserdisc', 'MSX_PSRAM', 'Namco84-87_PSRAM',
-        'SNK_PSRAM', 'SegaSystem1-2_PSRAM', 'SegaSystem16_PSRAM', 'Taito_PSRAM', 'Taito82-86_PSRAM', 'TecmoTechnos_PSRAM', 'Tecmo_PSRAM', 'TokiSnowBros_PSRAM', 'Toaplan85-91_PSRAM',
-        'WilliamsMidway_PSRAM', 'ZXSpectrum_50Hz', 'ZXSpectrum_60Hz'
+$mios = 'AmstradCPC_PSRAM', 'Atari1_Centipede_PSRAM', 'Atari2600_PSRAM', 'Atari2_Gauntlet_PSRAM', 'Atari5200_PSRAM', 'Atari7800_PSRAM',
+        'Capcom1_Commando_PSRAM', 'Capcom2_StreetFighter_PSRAM', 'Clasicos_PSRAM', 'DataEast1_Karnov_PSRAM', 'DataEast2_BadDudes_PSRAM', 'Irem1_KungFu_PSRAM',
+        'Irem2_RType_PSRAM', 'Jaleco1_CityConnection_PSRAM', 'Jaleco2_Astyanax_PSRAM', 'Kaneko_PSRAM', 'Konami1_GreenBeret', 'Konami2_Jackal_PSRAM',
+        'Konami3_CombatSchool_PSRAM', 'Konami4_Simpsons_PSRAM', 'Konami5_Tortugas_PSRAM', 'Konami6_Nemesis', 'Konami7_GradiusII-III_PSRAM', 'Laserdisc',
+        'MSX_PSRAM', 'Midway_PSRAM', 'Namco1_SuperPacMan_PSRAM', 'Namco2_RollingThunder_PSRAM', 'Nichibutsu_PSRAM', 'Nintendo_PSRAM',
+        'SNK1_Ikari_PSRAM', 'SNK2_POW_PSRAM', 'Sega1_WonderBoy_PSRAM', 'Sega2_Shinobi_PSRAM', 'Seibu_TAD_PSRAM', 'Seta_PSRAM',
+        'Taito1_ElevatorAction_PSRAM', 'Taito2_Gladiator_PSRAM', 'Taito3_Arkanoid_PSRAM', 'Taito4_Rambo_PSRAM', 'Taito5_LiquidKids_PSRAM', 'Technos_PSRAM',
+        'Tecmo_PSRAM', 'Toaplan_PSRAM', 'UPL_PSRAM', 'ZXSpectrum_50Hz', 'ZXSpectrum_60Hz'
 $viejos = @()
 if ($mias -contains '7') { $viejos = @(Get-ChildItem -LiteralPath (Join-Sitio 'emu' '7') -File -Filter 'extra_*.uf2' | Where-Object { $mios -notcontains $_.BaseName.Substring(6) }) }
 Clear-Grupo (T 'Programas extra de versiones anteriores' 'Extra programs of earlier versions') (T 'Llevan el nombre que tenian antes. Los de ahora se quedan.' 'They have the names of before. The present ones stay.') $viejos

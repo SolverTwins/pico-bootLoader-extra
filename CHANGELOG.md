@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v0.9.4 (31 December 2026), not tried on a real board
+
+- Arcade finder: 788 games in one list, with pictures. It starts each program with the game chosen, and that comes back to it.
+- 16 of Frank Hoedemakers' arcade programs start a game from the finder and go back (`launch.cpp`). picoGalagino and picoKonami have the same menu, with pictures of the games, as the others.
+- 252 more games in our programs, 529 in all; they are sorted by maker now. New here: the 68010 and the T11, Atari's motion objects and slapstic, POKEY, TMS5220, Votrax, YM2610, Nintendo's 2A03.
+- Atari 2600, 5200 and 7800.
+- The programs leave out the sound chips that their games do not use: 30 to 50 KB more of SRAM for the games.
+- The scripts for the card put the menu in order, and offer to delete the programs of earlier versions.
+- Built for the RP2350-PiZero (HW_CONFIG 7) only.
+
+## v0.9.4 (31 de diciembre de 2026), sin probar en una placa real
+
+- Buscador Arcade: 788 juegos en una lista, con imágenes. Arranca cada programa con el juego elegido, y al salir se vuelve a él.
+- 16 programas de arcade de Frank Hoedemakers arrancan un juego desde el Buscador y vuelven (`launch.cpp`). picoGalagino y picoKonami tienen el mismo menú con imágenes de los juegos que los demás.
+- 252 juegos más en nuestros programas, 529 en total; ahora van ordenados por marcas. Nuevo aquí: los procesadores 68010 y T11, los motion objects y el slapstic de Atari, POKEY, TMS5220, Votrax, YM2610 y el 2A03 de Nintendo.
+- Atari 2600, 5200 y 7800.
+- Los programas dejan fuera los chips de sonido que sus juegos no usan: de 30 a 50 KB más de SRAM para los juegos.
+- Los scripts de la tarjeta ponen en orden el menú y ofrecen borrar los programas de versiones anteriores.
+- Compilado solo para la RP2350-PiZero (HW_CONFIG 7).
+
 ## v0.9.2 (28 December 2026)
 
 - RP2350-PiZero with an ILI9341: volume for the I2S amplifier, in the settings menu. It is set once, for all the programs; see [docs/SCREEN.md](docs/SCREEN.md#volume).

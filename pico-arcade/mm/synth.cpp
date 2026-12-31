@@ -17,12 +17,28 @@ extern "C" {
 #include "k007232.h"
 #include "emu8950.h"
 }
+#include "gr_port.h"
+#include "pokey.h"
+#include "votrax.h"
+#include "tms5220.h"
+#include "nesapu.h"
+/* The chips that none of the program's games has (tools/programs.py): their code is left out, for its SRAM */
+#ifndef MM_WITHOUT
+#define MM_WITHOUT 0
+#endif
+#define MM_NOT(k) if (((unsigned long long)MM_WITHOUT >> k) & 1) break;
 
 int mm_rate = 44100;
 #define FRAME_N 735
 #define CHUNK 64
 struct sn_t { u32 fb, t1, t2; int vol[4], per[4], cnt[4]; u8 out[4]; u16 reg[8]; u8 last; u32 rng, step, phase; int voltab[16]; bool neg; };
 struct opn_t { ym2203_t c; int32_t prev, cur; u8 half; };
+struct x1_t { u8 r[0x80]; u32 so[16], eo[16], step, acc; int l, rr; };
+struct wsg_t { struct { u32 pos, f; u8 vol, wave, r[3]; } v[8]; u32 k; bool on; };
+/* YM2610: two halves of FM, SSG, six ADPCM-A and one ADPCM-B */
+struct opnb_t { ym2203_t a, b; int32_t pl, pr, cl, cr; u8 half, pan[6], mask, tl, bpan, blev, bctl; u16 breg[8];
+	struct { u32 at, end; int acc, idx; u16 start, stop; u8 lev, cur; bool nib, on; } s[6]; u32 astep, apos; int ab, abr;
+	bool bon, bnib; u32 baddr, bend, bpos, bstep; int bacc, bprev, bst; u8 bcur; };
 /* the ADPCM-B part of the Y8950 */
 struct adb_t { u8 r[32]; bool on; u32 addr, end, pos; int acc, prev, st, nib; u8 cur; };
 struct opl_t { OPL *c; u32 step, pos; int32_t prev, cur; u32 rate; adb_t *a; };
@@ -37,7 +53,7 @@ struct scc_t { struct { u32 pos; u16 freq; u8 vol; bool key; s8 w[32]; } v[5]; u
 struct k53_t { struct { u32 pos, start, acc; u16 len, pitch; s32 out; int pl, pr; u8 vol, pan; bool on, loop, ad, rev; } v[4]; u32 step; u8 key, mode; };
 /* MSM5232: eight organ voices of four feet, their envelopes on capacitors */
 struct org_t { struct { u32 ph, step; float eg, ar, dr, rr; s8 sect; u8 n, arm, noise, pitch; } v[8]; u8 en[2]; int vol[2]; u32 rng, ncnt, nstep; u8 nclk; float clk; };
-struct chip_t { u8 kind; u32 clock; int gl[8], gr[8]; /* Q12 */ void *p; int32_t level; const u8 *rom; u32 len; int opt; int32_t dcx, dcy; };
+struct chip_t { u8 kind; u32 clock; int gl[8], gr[8]; /* Q12 */ void *p; int32_t level; const u8 *rom; u32 len; int opt; int32_t dcx, dcy; const u8 *rom2; u32 len2; };
 static chip_t s_c[15]; static int s_n; static bool s_on = true; static int32_t s_acc[FRAME_N * 2 + 8];
 
 static u32 s_ev[MM_MAX_EVENTS]; static int s_nev; static u32 s_dropped; static double s_t2s;
@@ -57,6 +73,7 @@ int mm_take_events(const uint32_t **e) { *e = s_ev; return s_nev; }
 
 static void chip_reset(chip_t &c);
 void syn_rom(int k, const uint8_t *r, uint32_t n) { if (k >= 0) { s_c[k].rom = r; s_c[k].len = n; } }
+void syn_rom2(int k, const uint8_t *r, uint32_t n) { if (k >= 0) { s_c[k].rom2 = r; s_c[k].len2 = n; } }
 void syn_gain(int k, int o, float l, float r) { if (k >= 0 && o < 8) { s_c[k].gl[o] = int(l * 4096 + 0.5f); s_c[k].gr[o] = int(r * 4096 + 0.5f); } }
 int syn_add(int kind, uint32_t clock, const float *gl, const float *gr, const uint8_t *rom, uint32_t len, int opt)
 {
@@ -65,23 +82,30 @@ int syn_add(int kind, uint32_t clock, const float *gl, const float *gr, const ui
 	switch (kind)
 	{
 	case SYN_OPN: { opn_t *p = static_cast<opn_t *>(mm_alloc(sizeof(opn_t), MM_HOT)); c.p = p; ym2203_init(&p->c, clock, mm_rate / 2, mm_rate); break; }
-	case SYN_OPM: c.p = mm_alloc(sizeof(ym2151_t), MM_HOT); ym2151_init(static_cast<ym2151_t *>(c.p), clock, mm_rate); break;
-	case SYN_OPL: { opl_t *p = static_cast<opl_t *>(mm_alloc(sizeof(opl_t), MM_HOT)); c.p = p; p->rate = clock / 72; p->a = nullptr; if (opt) { p->a = static_cast<adb_t *>(mm_alloc(sizeof(adb_t), MM_HOT)); memset(p->a, 0, sizeof(adb_t)); } p->c = OPL_new(clock, p->rate); p->step = u32((u64(p->rate) << 16) / u32(mm_rate)); break; }
+	case SYN_NES: MM_NOT(SYN_NES) { nes_t *p = static_cast<nes_t *>(mm_alloc(sizeof(nes_t), MM_HOT)); memset(p, 0, sizeof *p); c.p = p; p->rom = rom; p->clk = clock; p->rate = u32(mm_rate); nes_reset(p); break; }
+	case SYN_TMS5220: MM_NOT(SYN_TMS5220) { tms_t *p = static_cast<tms_t *>(mm_alloc(sizeof(tms_t), MM_HOT)); memset(p, 0, sizeof *p); c.p = p; tms_clock(p, clock, u32(mm_rate)); tms_reset(p); break; }
+	case SYN_VOTRAX: MM_NOT(SYN_VOTRAX) { votrax_t *p = static_cast<votrax_t *>(mm_alloc(sizeof(votrax_t), MM_HOT)); memset(p, 0, sizeof *p); c.p = p; p->rom = rom; votrax_clock(p, clock, u32(mm_rate)); votrax_reset(p); break; }
+	case SYN_X1: MM_NOT(SYN_X1) { x1_t *p = static_cast<x1_t *>(mm_alloc(sizeof(x1_t), MM_HOT)); c.p = p; p->step = u32((u64(clock / 512) << 16) / u32(mm_rate)); break; }
+	case SYN_POKEY: MM_NOT(SYN_POKEY) { c.p = mm_alloc(sizeof(pokey_t) + 8, MM_HOT); pokey_init(); c.opt = int((u64(clock) << 12) / u32(mm_rate)); break; }
+	case SYN_WSG: MM_NOT(SYN_WSG) { wsg_t *p = static_cast<wsg_t *>(mm_alloc(sizeof(wsg_t), MM_HOT)); c.p = p; p->k = u32((u64(clock) << 20) / u32(mm_rate)); break; }
+	case SYN_OPNB: MM_NOT(SYN_OPNB) { opnb_t *p = static_cast<opnb_t *>(mm_alloc(sizeof(opnb_t), MM_HOT)); c.p = p; ym2610_half_init(&p->a, clock, mm_rate / 2, mm_rate); ym2610_half_init(&p->b, clock, mm_rate / 2, mm_rate); p->mask = opt ? 7 : 6; p->astep = u32((u64(clock) << 16) / (432u * u32(mm_rate))); p->bstep = u32((u64(clock) << 16) / (144u * u32(mm_rate))); break; }
+	case SYN_OPM: MM_NOT(SYN_OPM) c.p = mm_alloc(sizeof(ym2151_t), MM_HOT); ym2151_init(static_cast<ym2151_t *>(c.p), clock, mm_rate); break;
+	case SYN_OPL: MM_NOT(SYN_OPL) { opl_t *p = static_cast<opl_t *>(mm_alloc(sizeof(opl_t), MM_HOT)); c.p = p; p->rate = clock / 72; p->a = nullptr; if (opt) { p->a = static_cast<adb_t *>(mm_alloc(sizeof(adb_t), MM_HOT)); memset(p->a, 0, sizeof(adb_t)); } p->c = OPL_new(clock, p->rate); p->step = u32((u64(p->rate) << 16) / u32(mm_rate)); break; }
 	case SYN_SSG: c.p = mm_alloc(sizeof(ym_ssg_t), MM_HOT); ym_ssg_set_clock(static_cast<ym_ssg_t *>(c.p), clock, mm_rate); break;
 	case SYN_SN:
 	{ sn_t *s = static_cast<sn_t *>(mm_alloc(sizeof(sn_t), MM_HOT)); c.p = s; const bool a = opt; s->fb = a ? 0x10000 : 0x4000; s->t1 = a ? 4 : 1; s->t2 = a ? 8 : 2; s->neg = !a; double v = 32767.0 / 4; for (int i = 0; i < 15; i++, v /= 1.258925412) s->voltab[i] = int(v); s->step = u32((u64(clock) << 16) / 16 / u32(mm_rate)); break; }
 	case SYN_MSM: c.p = mm_alloc(sizeof(msm_t), MM_HOT); break;
-	case SYN_OKI: c.p = mm_alloc(sizeof(oki6295_t), MM_HOT); oki6295_init(static_cast<oki6295_t *>(c.p), rom, len, clock, opt, mm_rate); break;
-	case SYN_VLM: c.p = mm_alloc(sizeof(vlm5030_t), MM_HOT); vlm5030_init(static_cast<vlm5030_t *>(c.p), rom, len, clock, mm_rate); break;
-	case SYN_UPD: c.p = mm_alloc(sizeof(upd7759_t), MM_HOT); upd7759_init(static_cast<upd7759_t *>(c.p), rom, len, clock, u32(mm_rate)); break;
-	case SYN_K007232: c.p = mm_alloc(sizeof(k007232_t), MM_HOT); k007232_init(static_cast<k007232_t *>(c.p), rom, len, clock, u32(mm_rate)); break;
-	case SYN_K053260: { k53_t *p = static_cast<k53_t *>(mm_alloc(sizeof(k53_t), MM_HOT)); c.p = p; p->step = u32((u64(clock) << 8) / u32(mm_rate)); break; }
-	case SYN_SCC: { scc_t *p = static_cast<scc_t *>(mm_alloc(sizeof(scc_t), MM_HOT)); c.p = p; p->step = u32((u64(clock) << 6) / u32(mm_rate)); break; }
-	case SYN_CUS30: { cus_t *p = static_cast<cus_t *>(mm_alloc(sizeof(cus_t), MM_HOT)); c.p = p; p->ratio = u32((192000ull << 16) / u32(mm_rate)); break; }
-	case SYN_DRUMS: c.p = mm_alloc(sizeof(drum_t), MM_HOT); static_cast<drum_t *>(c.p)->rng = 1; break;
-	case SYN_5232: { org_t *p = static_cast<org_t *>(mm_alloc(sizeof(org_t), MM_HOT)); c.p = p; p->clk = float(clock); break; }
+	case SYN_OKI: MM_NOT(SYN_OKI) c.p = mm_alloc(sizeof(oki6295_t), MM_HOT); oki6295_init(static_cast<oki6295_t *>(c.p), rom, len, clock, opt, mm_rate); break;
+	case SYN_VLM: MM_NOT(SYN_VLM) c.p = mm_alloc(sizeof(vlm5030_t), MM_HOT); vlm5030_init(static_cast<vlm5030_t *>(c.p), rom, len, clock, mm_rate); break;
+	case SYN_UPD: MM_NOT(SYN_UPD) c.p = mm_alloc(sizeof(upd7759_t), MM_HOT); upd7759_init(static_cast<upd7759_t *>(c.p), rom, len, clock, u32(mm_rate)); break;
+	case SYN_K007232: MM_NOT(SYN_K007232) c.p = mm_alloc(sizeof(k007232_t), MM_HOT); k007232_init(static_cast<k007232_t *>(c.p), rom, len, clock, u32(mm_rate)); break;
+	case SYN_K053260: MM_NOT(SYN_K053260) { k53_t *p = static_cast<k53_t *>(mm_alloc(sizeof(k53_t), MM_HOT)); c.p = p; p->step = u32((u64(clock) << 8) / u32(mm_rate)); break; }
+	case SYN_SCC: MM_NOT(SYN_SCC) { scc_t *p = static_cast<scc_t *>(mm_alloc(sizeof(scc_t), MM_HOT)); c.p = p; p->step = u32((u64(clock) << 6) / u32(mm_rate)); break; }
+	case SYN_CUS30: MM_NOT(SYN_CUS30) { cus_t *p = static_cast<cus_t *>(mm_alloc(sizeof(cus_t), MM_HOT)); c.p = p; p->ratio = u32((192000ull << 16) / u32(mm_rate)); break; }
+	case SYN_DRUMS: MM_NOT(SYN_DRUMS) c.p = mm_alloc(sizeof(drum_t), MM_HOT); static_cast<drum_t *>(c.p)->rng = 1; break;
+	case SYN_5232: MM_NOT(SYN_5232) { org_t *p = static_cast<org_t *>(mm_alloc(sizeof(org_t), MM_HOT)); c.p = p; p->clk = float(clock); break; }
 	case SYN_PCM: c.p = mm_alloc(sizeof(pcm_t), MM_HOT); memset(c.p, 0, sizeof(pcm_t)); break;
-	case SYN_63701X: { x63_t *p = static_cast<x63_t *>(mm_alloc(sizeof(x63_t), MM_HOT)); c.p = p; p->step = u32((u64(clock / 1000) << 16) / u32(mm_rate)); break; }
+	case SYN_63701X: MM_NOT(SYN_63701X) { x63_t *p = static_cast<x63_t *>(mm_alloc(sizeof(x63_t), MM_HOT)); c.p = p; p->step = u32((u64(clock / 1000) << 16) / u32(mm_rate)); break; }
 	}
 	chip_reset(c); return s_n++;
 }
@@ -108,15 +132,22 @@ static void chip_reset(chip_t &c)
 	switch (c.kind)
 	{
 	case SYN_OPN: { opn_t *p = static_cast<opn_t *>(c.p); ym2203_reset(&p->c); p->prev = p->cur = 0; break; }
-	case SYN_OPM: ym2151_reset(static_cast<ym2151_t *>(c.p)); break; case SYN_OPL: OPL_reset(static_cast<opl_t *>(c.p)->c); break; case SYN_SSG: ym_ssg_reset(static_cast<ym_ssg_t *>(c.p)); break;
+	case SYN_NES: MM_NOT(SYN_NES) nes_reset(static_cast<nes_t *>(c.p)); break;
+	case SYN_TMS5220: MM_NOT(SYN_TMS5220) tms_reset(static_cast<tms_t *>(c.p)); break;
+	case SYN_VOTRAX: MM_NOT(SYN_VOTRAX) votrax_reset(static_cast<votrax_t *>(c.p)); break;
+	case SYN_X1: MM_NOT(SYN_X1) { x1_t *p = static_cast<x1_t *>(c.p); memset(p->r, 0, sizeof p->r); break; }
+	case SYN_POKEY: MM_NOT(SYN_POKEY) pokey_reset(static_cast<pokey_t *>(c.p)); c.level = 0; break;
+	case SYN_WSG: MM_NOT(SYN_WSG) { wsg_t *p = static_cast<wsg_t *>(c.p); memset(p->v, 0, sizeof p->v); p->on = true; break; }
+	case SYN_OPNB: MM_NOT(SYN_OPNB) { opnb_t *p = static_cast<opnb_t *>(c.p); ym2203_reset(&p->a); ym2203_reset(&p->b); p->pl = p->pr = p->cl = p->cr = 0; for (u8 &x : p->pan) x = 3; for (auto &v : p->s) { v.on = false; v.lev = 0; v.start = v.stop = 0; } p->tl = 0; p->bon = false; p->bpan = p->blev = p->bctl = 0; memset(p->breg, 0, sizeof p->breg); break; }
+	case SYN_OPM: MM_NOT(SYN_OPM) ym2151_reset(static_cast<ym2151_t *>(c.p)); break; case SYN_OPL: MM_NOT(SYN_OPL) OPL_reset(static_cast<opl_t *>(c.p)->c); break; case SYN_SSG: ym_ssg_reset(static_cast<ym_ssg_t *>(c.p)); break;
 	case SYN_SN: { sn_t *s = static_cast<sn_t *>(c.p); for (int i = 0; i < 4; i++) { s->vol[i] = 0; s->per[i] = i == 3 ? 0 : 0x400; s->cnt[i] = 0; s->out[i] = 0; } memset(s->reg, 0, sizeof s->reg); s->last = 0; s->rng = s->fb; s->out[3] = u8(s->rng & 1); break; }
-	case SYN_MSM: { msm_t *m = static_cast<msm_t *>(c.p); m->signal = -2; m->step = 0; break; } case SYN_OKI: oki6295_reset(static_cast<oki6295_t *>(c.p)); break; case SYN_VLM: vlm5030_reset(static_cast<vlm5030_t *>(c.p)); break;
-	case SYN_CUS30: { cus_t *p = static_cast<cus_t *>(c.p); memset(p->ram, 0, sizeof p->ram); memset(p->v, 0, sizeof p->v); for (auto &v : p->v) { v.nstate = 1; v.nseed = 1; } p->on = true; break; }
-	case SYN_UPD: upd7759_reset(static_cast<upd7759_t *>(c.p)); break; case SYN_K007232: k007232_reset(static_cast<k007232_t *>(c.p)); break;
-	case SYN_K053260: { k53_t *p = static_cast<k53_t *>(c.p); memset(p->v, 0, sizeof p->v); p->key = p->mode = 0; break; } case SYN_SCC: { scc_t *p = static_cast<scc_t *>(c.p); for (auto &v : p->v) { v.pos = 0; v.freq = 0; v.vol = 15; v.key = false; } break; }
-	case SYN_5232: { org_t *p = static_cast<org_t *>(c.p); const float k = p->clk; memset(p, 0, sizeof *p); p->clk = k; p->vol[0] = p->vol[1] = 255; p->rng = 1; p->nstep = u32(k / 128 / float(mm_rate) * 65536); for (int i = 0; i < 8; i++) { auto &v = p->v[i]; v.sect = -1; v.pitch = 0xff; v.ar = org_rate(p, 870, 0); v.dr = v.rr = org_rate(p, 17400, 0); } break; }
+	case SYN_MSM: { msm_t *m = static_cast<msm_t *>(c.p); m->signal = -2; m->step = 0; break; } case SYN_OKI: MM_NOT(SYN_OKI) oki6295_reset(static_cast<oki6295_t *>(c.p)); break; case SYN_VLM: MM_NOT(SYN_VLM) vlm5030_reset(static_cast<vlm5030_t *>(c.p)); break;
+	case SYN_CUS30: MM_NOT(SYN_CUS30) { cus_t *p = static_cast<cus_t *>(c.p); memset(p->ram, 0, sizeof p->ram); memset(p->v, 0, sizeof p->v); for (auto &v : p->v) { v.nstate = 1; v.nseed = 1; } p->on = true; break; }
+	case SYN_UPD: MM_NOT(SYN_UPD) upd7759_reset(static_cast<upd7759_t *>(c.p)); break; case SYN_K007232: MM_NOT(SYN_K007232) k007232_reset(static_cast<k007232_t *>(c.p)); break;
+	case SYN_K053260: MM_NOT(SYN_K053260) { k53_t *p = static_cast<k53_t *>(c.p); memset(p->v, 0, sizeof p->v); p->key = p->mode = 0; break; } case SYN_SCC: MM_NOT(SYN_SCC) { scc_t *p = static_cast<scc_t *>(c.p); for (auto &v : p->v) { v.pos = 0; v.freq = 0; v.vol = 15; v.key = false; } break; }
+	case SYN_5232: MM_NOT(SYN_5232) { org_t *p = static_cast<org_t *>(c.p); const float k = p->clk; memset(p, 0, sizeof *p); p->clk = k; p->vol[0] = p->vol[1] = 255; p->rng = 1; p->nstep = u32(k / 128 / float(mm_rate) * 65536); for (int i = 0; i < 8; i++) { auto &v = p->v[i]; v.sect = -1; v.pitch = 0xff; v.ar = org_rate(p, 870, 0); v.dr = v.rr = org_rate(p, 17400, 0); } break; }
 	case SYN_PCM: memset(c.p, 0, sizeof(pcm_t)); break;
-	case SYN_63701X: memset(static_cast<x63_t *>(c.p)->v, 0, sizeof static_cast<x63_t *>(c.p)->v); break;
+	case SYN_63701X: MM_NOT(SYN_63701X) memset(static_cast<x63_t *>(c.p)->v, 0, sizeof static_cast<x63_t *>(c.p)->v); break;
 	}
 }
 void mm_sound_reset(void) { for (int i = 0; i < s_n; i++) chip_reset(s_c[i]); s_on = true; }
@@ -183,13 +214,114 @@ static void MM_HOTF(k53_play)(chip_t &c, k53_t *p, int32_t *l, int32_t *r, int n
 		l[i] += (v.out * v.pl) >> 15; r[i] += (v.out * v.pr) >> 15;
 	}
 }
+/* as ymfm's */
+static void MM_HOTF(opnb_w)(opnb_t *p, u32 r, u8 d)
+{
+	if (r < 0x100)
+	{
+		if (r < 0x10) { if (r < 14) ym_ssg_write(&p->a.ssg, u8(r), d); return; }
+		if (r < 0x1c)
+		{
+			switch (r & 15)
+			{
+			case 0: p->bctl = d; if (d & 0x80) { p->bon = true; p->baddr = u32(p->breg[0]) << 8; p->bend = (u32(p->breg[1]) + 1) << 8; p->bnib = false; p->bpos = 0; p->bacc = p->bprev = 0; p->bst = 127; } else p->bon = false; if (d & 1) p->bon = false; break;
+			case 1: p->bpan = u8(((d >> 7) & 1) | ((d >> 5) & 2)); break;
+			case 2: p->breg[0] = u16((p->breg[0] & 0xff00) | d); break; case 3: p->breg[0] = u16((p->breg[0] & 0xff) | (d << 8)); break;
+			case 4: p->breg[1] = u16((p->breg[1] & 0xff00) | d); p->bend = (u32(p->breg[1]) + 1) << 8; break; case 5: p->breg[1] = u16((p->breg[1] & 0xff) | (d << 8)); p->bend = (u32(p->breg[1]) + 1) << 8; break;
+			case 9: p->breg[2] = u16((p->breg[2] & 0xff00) | d); break; case 10: p->breg[2] = u16((p->breg[2] & 0xff) | (d << 8)); break;
+			case 11: p->blev = d; break; default: break;
+			}
+			return;
+		}
+		if (r < 0x20) return;
+		if (r == 0x28) { ym2203_t *y = d & 4 ? &p->b : &p->a; ym2203_write(y, 0, 0x28); ym2203_write(y, 1, u8(d & ~4)); return; }
+		if (r >= 0xb4 && r <= 0xb6) { p->pan[r - 0xb4] = u8(((d >> 7) & 1) | ((d >> 5) & 2)); return; }
+		if (r >= 0x2d && r <= 0x2f) return;
+		ym2203_write(&p->a, 0, u8(r)); ym2203_write(&p->a, 1, d); return;
+	}
+	r &= 0xff;
+	if (r >= 0x30) { if (r >= 0xb4 && r <= 0xb6) { p->pan[3 + r - 0xb4] = u8(((d >> 7) & 1) | ((d >> 5) & 2)); return; } ym2203_write(&p->b, 0, u8(r)); ym2203_write(&p->b, 1, d); return; }
+	if (r == 0) { for (int i = 0; i < 6; i++) if ((d >> i) & 1) { auto &v = p->s[i]; v.on = !(d & 0x80); if (v.on) { v.at = u32(v.start) << 8; v.end = (u32(v.stop) + 1) << 8; v.nib = false; v.acc = v.idx = 0; } } return; }
+	if (r == 1) { p->tl = d & 63; return; }
+	const int c = r & 7; if (c > 5) return; auto &v = p->s[c];
+	switch (r & 0x38) { case 8: v.lev = d; break; case 16: v.start = u16((v.start & 0xff00) | d); break; case 24: v.start = u16((v.start & 0xff) | (d << 8)); break; case 32: v.stop = u16((v.stop & 0xff00) | d); break; case 40: v.stop = u16((v.stop & 0xff) | (d << 8)); break; default: break; }
+	v.end = (u32(v.stop) + 1) << 8;
+}
+static void MM_HOTF(opnb_play)(chip_t &c, opnb_t *p, int32_t *L, int32_t *R, int k)
+{
+	/* FM at half the rate */
+	int32_t fl[CHUNK], fr[CHUNK]; const int need = (k + (p->half ? 0 : 1)) / 2; for (int i = 0; i < need; i++) fl[i] = fr[i] = 0;
+	if (need) { ym2610_half_render(&p->a, fl, fr, need, p->mask, p->pan); ym2610_half_render(&p->b, fl, fr, need, p->mask, p->pan + 3); }
+	int j = 0;
+	for (int i = 0; i < k; i++) { if (!p->half) { p->pl = p->cl; p->cl = fl[j]; p->pr = p->cr; p->cr = fr[j++]; L[i] = (p->pl + p->cl) >> 1; R[i] = (p->pr + p->cr) >> 1; } else { L[i] = p->cl; R[i] = p->cr; } p->half ^= 1; }
+	/* ADPCM-A */
+	static const s8 inc[8] = {-1, -1, -1, -1, 2, 5, 7, 9}; const u32 pos0 = p->apos; u32 pos = pos0;
+	for (auto &v : p->s) if (v.on)
+	{
+		const int att = ((v.lev & 31) ^ 31) + (p->tl ^ 63), mul = 15 - (att & 7), sh = 5 + (att >> 3); const bool hear = att < 63; pos = pos0;
+		int out = hear ? ((s16(u16(v.acc << 4)) * mul) >> sh) & ~3 : 0;
+		for (int i = 0; i < k; i++)
+		{
+			pos += p->astep;
+			if (pos >= 0x10000)
+			{
+				pos -= 0x10000; int q;
+				if (!v.nib) { if (!((v.at ^ v.end) & 0xfffff)) { v.on = false; break; } v.cur = v.at < c.len ? c.rom[v.at] : 0; v.at++; q = v.cur >> 4; v.nib = true; } else { q = v.cur & 15; v.nib = false; }
+				int dl = (2 * (q & 7) + 1) * msm_step[v.idx] / 8; if (q & 8) dl = -dl; v.acc = (v.acc + dl) & 0xfff; v.idx += inc[q & 7]; if (v.idx < 0) v.idx = 0; else if (v.idx > 48) v.idx = 48;
+				if (hear) out = ((s16(u16(v.acc << 4)) * mul) >> sh) & ~3;
+			}
+			if (v.lev & 0x80) L[i] += out;
+			if (v.lev & 0x40) R[i] += out;
+		}
+	}
+	p->apos = u32((pos0 + u64(p->astep) * u32(k)) & 0xffff);
+	/* ADPCM-B */
+	if (p->bon)
+	{
+		static const u8 sc[8] = {57, 57, 57, 57, 77, 102, 128, 153}; const u32 dn = u32((u64(p->breg[2]) * p->bstep) >> 16);
+		for (int i = 0; i < k && p->bon; i++)
+		{
+			p->bpos += dn;
+			while (p->bpos >= 0x10000)
+			{
+				p->bpos -= 0x10000; if (!p->bnib) p->bcur = p->baddr < c.len2 ? c.rom2[p->baddr] : 0; const int q = p->bnib ? p->bcur & 15 : p->bcur >> 4; p->bnib = !p->bnib;
+				if (!p->bnib) { p->baddr++; if (p->baddr == p->bend) { if (p->bctl & 0x10) { p->baddr = u32(p->breg[0]) << 8; p->bacc = p->bprev = 0; p->bst = 127; } else { p->bon = false; p->bacc = p->bprev = 0; break; } } }
+				p->bprev = p->bacc; int dl = (2 * (q & 7) + 1) * p->bst / 8; if (q & 8) dl = -dl; p->bacc = std::max(-32768, std::min(32767, p->bacc + dl)); p->bst = std::max(127, std::min(24576, p->bst * sc[q & 7] / 64));
+			}
+			const int o = ((p->bprev + int((s64(p->bacc - p->bprev) * p->bpos) >> 16)) * p->blev) >> 9; if (p->bpan & 1) L[i] += o; if (p->bpan & 2) R[i] += o;
+		}
+	}
+	for (int i = 0; i < k; i++) { L[i] = std::max(-32768, std::min(32767, int(L[i]))); R[i] = std::max(-32768, std::min(32767, int(R[i]))); }
+}
+/* at our rate: each voice's step is stretched */
+static void MM_HOTF(x1_play)(chip_t &c, x1_t *p, int32_t *L, int32_t *R, int k)
+{
+	for (int i = 0; i < k; i++) L[i] = R[i] = 0;
+	for (int ch = 0; ch < 16; ch++)
+	{
+		u8 *g = p->r + ch * 8; if (!(g[0] & 1)) continue; const int dv = g[0] >> 7;
+		if (!(g[0] & 2))
+		{
+			const u32 start = u32(g[4]) << 12, end = (0x100u - g[5]) << 12; const int vl = g[1] >> 4, vr = g[1] & 15; u32 f = u32(g[2] >> dv); if (!f) f = 4; const u32 st = (f * p->step) >> 4; /* 16.16 of a sample, by 16 already */ u32 o = p->so[ch];
+			for (int i = 0; i < k; i++) { const u32 a = start + (o >> 16); if (a >= end) { g[0] &= 0xfe; break; } const int d = a < c.len ? s8(c.rom[a]) : 0; L[i] += d * vl; R[i] += d * vr; o += st; }
+			p->so[ch] = o;
+		}
+		else
+		{
+			const u8 *w = c.rom2 + ((u32(g[1]) << 7) + 0x1000 & 0x1fff), *env = c.rom2 + (u32(g[5]) << 7 & 0x1fff); const u32 st = u32((u64(((g[3] << 8) | g[2]) >> dv) * p->step) >> 12), es = u32((u64(g[4]) * p->step) >> 12); u32 o = p->so[ch], e = p->eo[ch]; /* 14 bits below the point */
+			for (int i = 0; i < k; i++) { if ((g[0] & 4) && (e >> 14) >= 0x80) { g[0] &= 0xfe; break; } const u8 v = env[(e >> 14) & 127]; const int d = s8(w[(o >> 14) & 127]); L[i] += d * (v >> 4); R[i] += d * (v & 15); o += st; e += es; if (!(g[0] & 4)) e &= 0x1fffff; }
+			p->so[ch] = o; p->eo[ch] = e;
+		}
+	}
+	for (int i = 0; i < k; i++) { L[i] = std::max(-32768, std::min(32767, int(L[i]) * 546 >> 8)); R[i] = std::max(-32768, std::min(32767, int(R[i]) * 546 >> 8)); }
+}
 static void MM_HOTF(chip_write)(chip_t &c, u32 reg, u8 d)
 {
 	switch (c.kind)
 	{
 	case SYN_OPN: { ym2203_t *y = &static_cast<opn_t *>(c.p)->c; ym2203_write(y, 0, u8(reg)); ym2203_write(y, 1, d); break; }
-	case SYN_OPM: { ym2151_t *y = static_cast<ym2151_t *>(c.p); ym2151_write(y, 0, u8(reg)); ym2151_write(y, 1, d); break; }
-	case SYN_OPL:
+	case SYN_OPM: MM_NOT(SYN_OPM) { ym2151_t *y = static_cast<ym2151_t *>(c.p); ym2151_write(y, 0, u8(reg)); ym2151_write(y, 1, d); break; }
+	case SYN_OPL: MM_NOT(SYN_OPL)
 		if (reg < 0x100) { OPL_writeReg(static_cast<opl_t *>(c.p)->c, reg, d); break; }
 		if (adb_t *a = static_cast<opl_t *>(c.p)->a)
 		{
@@ -206,26 +338,38 @@ static void MM_HOTF(chip_write)(chip_t &c, u32 reg, u8 d)
 		const int st = msm_step[m->step]; int v = st / 8; if (d & 1) v += st / 4; if (d & 2) v += st / 2; if (d & 4) v += st; if (d & 8) v = -v;
 		m->signal += v; if (m->signal > 2047) m->signal = 2047; if (m->signal < -2048) m->signal = -2048; m->step += msm_idx[d & 7]; if (m->step > 48) m->step = 48; if (m->step < 0) m->step = 0; c.level = m->signal * 8; break;
 	}
-	case SYN_DRUMS: { drum_t *t = static_cast<drum_t *>(c.p); const u8 on = d & u8(~t->last); t->last = d; if (on & 1) { t->bd = 1; t->bdp = 0; } if (on & 2) { t->sd = 1; t->sdp = 0; } if (on & 4) { t->hh = 1; t->hhk = 0.99985f; } if (on & 8) { t->hh = 1; t->hhk = 0.9988f; } break; }
-	case SYN_OKI: oki6295_write(static_cast<oki6295_t *>(c.p), d); break;
-	case SYN_VLM: { vlm5030_t *v = static_cast<vlm5030_t *>(c.p); if (reg == 0) vlm5030_data_w(v, d); else if (reg == 1) vlm5030_rst_w(v, d); else if (reg == 2) vlm5030_st_w(v, d); else { v->pin_vcu = d; } break; }
-	case SYN_UPD: { upd7759_t *u = static_cast<upd7759_t *>(c.p); if (reg == 0) upd7759_port_w(u, d); else if (reg == 1) upd7759_start_w(u, d); else if (reg == 2) upd7759_reset_w(u, d); else { u->rom = c.rom + ((u32(d) << 17) & (c.len - 1)); } break; }
-	case SYN_K007232:
+	case SYN_DRUMS: MM_NOT(SYN_DRUMS) { drum_t *t = static_cast<drum_t *>(c.p); const u8 on = d & u8(~t->last); t->last = d; if (on & 1) { t->bd = 1; t->bdp = 0; } if (on & 2) { t->sd = 1; t->sdp = 0; } if (on & 4) { t->hh = 1; t->hhk = 0.99985f; } if (on & 8) { t->hh = 1; t->hhk = 0.9988f; } break; }
+	case SYN_OKI: MM_NOT(SYN_OKI) { oki6295_t *p = static_cast<oki6295_t *>(c.p); if (reg == 0) oki6295_write(p, u8(d)); else { p->bank_lo = u32(reg & 0xff) << 16; p->bank_add = (u32(d) << 16) - p->bank_lo; } break; }
+	case SYN_VLM: MM_NOT(SYN_VLM) { vlm5030_t *v = static_cast<vlm5030_t *>(c.p); if (reg == 0) vlm5030_data_w(v, d); else if (reg == 1) vlm5030_rst_w(v, d); else if (reg == 2) vlm5030_st_w(v, d); else { v->pin_vcu = d; } break; }
+	case SYN_UPD: MM_NOT(SYN_UPD) { upd7759_t *u = static_cast<upd7759_t *>(c.p); if (reg == 0) upd7759_port_w(u, d); else if (reg == 1) upd7759_start_w(u, d); else if (reg == 2) upd7759_reset_w(u, d); else { u->rom = c.rom + ((u32(d) << 17) & (c.len - 1)); } break; }
+	case SYN_K007232: MM_NOT(SYN_K007232)
 	{
 		k007232_t *k = static_cast<k007232_t *>(c.p); if (reg < 14) k007232_write(k, int(reg), d); else if (reg == 0x10) k007232_set_bank(k, d & 15, d >> 4);
 		else if (reg >= 0x20 && reg < 0x24) { const int ch = (reg >> 1) & 1; if (reg & 1) k->ch[ch].vol[1] = d; else k->ch[ch].vol[0] = d; } break;
 	}
-	case SYN_K053260: k53_w(static_cast<k53_t *>(c.p), reg, d); break;
-	case SYN_SCC:
+	case SYN_NES: MM_NOT(SYN_NES) nes_write(static_cast<nes_t *>(c.p), int(reg), u8(d)); break;
+	case SYN_TMS5220: MM_NOT(SYN_TMS5220) { tms_t *p = static_cast<tms_t *>(c.p); if (reg < 12) p->in[reg] = d; else if (reg == 12) { p->in[12] = d; tms_frame(p); } else tms_clock(p, u32(d) * 5000, u32(mm_rate)); break; }
+	case SYN_VOTRAX: MM_NOT(SYN_VOTRAX) { votrax_t *p = static_cast<votrax_t *>(c.p); if (reg == 0) votrax_phone(p, d & 63); else if (reg == 1) p->inflection = d & 3; else votrax_clock(p, u32(d) * 5500 + 950000 - 0xa0 * 5500, u32(mm_rate)); break; } /* its clock as a level: Gottlieb's */
+	case SYN_X1: MM_NOT(SYN_X1) { x1_t *p = static_cast<x1_t *>(c.p); reg &= 0x7f; if (!(reg & 7) && !(p->r[reg] & 1) && (d & 1)) p->so[reg >> 3] = p->eo[reg >> 3] = 0; p->r[reg] = d; break; }
+	case SYN_POKEY: MM_NOT(SYN_POKEY) pokey_w(static_cast<pokey_t *>(c.p), int(reg), d); break;
+	case SYN_WSG: MM_NOT(SYN_WSG)
+	{
+		wsg_t *p = static_cast<wsg_t *>(c.p); if (reg == 0x3ff) { p->on = d; break; } auto &v = p->v[(reg >> 3) & 7];
+		switch (reg & 7) { case 2: v.pos = (v.pos & 0x7ffffff) | (u32(d & 31) << 27); break; case 3: v.vol = d & 15; break; case 6: v.wave = (d >> 4) & 7; [[fallthrough]]; case 4: case 5: v.r[(reg & 7) - 4] = d; v.f = v.r[0] | u32(v.r[1] << 8) | (u32(v.r[2] & 15) << 16); break; }
+		break;
+	}
+	case SYN_OPNB: MM_NOT(SYN_OPNB) opnb_w(static_cast<opnb_t *>(c.p), reg, d); break;
+	case SYN_K053260: MM_NOT(SYN_K053260) k53_w(static_cast<k53_t *>(c.p), reg, d); break;
+	case SYN_SCC: MM_NOT(SYN_SCC)
 	{
 		scc_t *p = static_cast<scc_t *>(c.p); if (reg < 0x100) { if (reg < 0xa0) p->v[reg >> 5].w[reg & 31] = s8(d); break; }
 		if (reg < 0x110) { auto &v = p->v[(reg & 15) >> 1]; if (reg & 1) v.freq = u16((v.freq & 0xff) | ((d & 15) << 8)); else v.freq = u16((v.freq & 0xf00) | d); } else if (reg < 0x118) p->v[reg & 7].vol = d & 15; else if (reg == 0x118) for (int i = 0; i < 5; i++) p->v[i].key = (d >> i) & 1;
 		break;
 	}
-	case SYN_5232: org_w(static_cast<org_t *>(c.p), reg, d); break;
-	case SYN_CUS30: cus_reg(static_cast<cus_t *>(c.p), int(reg), d); break;
+	case SYN_5232: MM_NOT(SYN_5232) org_w(static_cast<org_t *>(c.p), reg, d); break;
+	case SYN_CUS30: MM_NOT(SYN_CUS30) cus_reg(static_cast<cus_t *>(c.p), int(reg), d); break;
 	case SYN_PCM: { auto &v = static_cast<pcm_t *>(c.p)->v[reg & 3]; if (d == 255) v.s.p = nullptr; else { v.s = s_pcm[d & 15]; v.pos = v.frac = 0; } break; }
-	case SYN_63701X:
+	case SYN_63701X: MM_NOT(SYN_63701X)
 	{
 		x63_t *x = static_cast<x63_t *>(c.p); const int ch = (reg >> 1) & 1; if (reg & 1) { x->sel[ch] = d; break; }
 		if (x->sel[ch] & 31) { static const s16 vt[4] = {26, 84, 200, 258}; const u32 b = 0x10000u * (x->sel[ch] >> 5); if (b >= c.len) break; const u8 *r = c.rom + b; const u32 o = 2u * ((x->sel[ch] & 31) - 1); auto &v = x->v[ch]; v.base = r; v.pos = u32(r[o] << 8) + r[o + 1]; v.vol = vt[d >> 6]; v.sil = 0; v.cur = 0; v.on = true; }
@@ -251,8 +395,27 @@ static void MM_HOTF(chip_play)(chip_t &c, int32_t *a, int n)
 			for (int i = 0; i < k; i++) { if (!p->half) { p->prev = p->cur; p->cur = f[j++]; b[i] = (p->prev + p->cur) >> 1; } else b[i] = p->cur; p->half ^= 1; }
 			gl = c.gl[3]; gr = c.gr[3]; break;
 		}
-		case SYN_OPM: { int32_t r[CHUNK]; for (int i = 0; i < k; i++) b[i] = r[i] = 0; ym2151_render(static_cast<ym2151_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
-		case SYN_OPL:
+		case SYN_NES: MM_NOT(SYN_NES) { nes_t *p = static_cast<nes_t *>(c.p); for (int i = 0; i < k; i++) b[i] = nes_out(p); break; }
+		case SYN_TMS5220: MM_NOT(SYN_TMS5220) { tms_t *p = static_cast<tms_t *>(c.p); for (int i = 0; i < k; i++) b[i] = tms_out(p); break; }
+		case SYN_VOTRAX: MM_NOT(SYN_VOTRAX) { votrax_t *p = static_cast<votrax_t *>(c.p); for (int i = 0; i < k; i++) b[i] = votrax_out(p); break; }
+		case SYN_X1: MM_NOT(SYN_X1) { int32_t r[CHUNK]; x1_play(c, static_cast<x1_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
+		case SYN_POKEY: MM_NOT(SYN_POKEY)
+			/* so many of its cycles a sample; its four voices of 15 levels, without the steady part */
+			for (int i = 0; i < k; i++) { c.level += c.opt; const int n = c.level >> 12; c.level &= 4095; int32_t v = 0; pokey_run(static_cast<pokey_t *>(c.p), n, &v); v = n ? v * 480 / n : 0; const int y = v - c.dcx + ((c.dcy * 1019) >> 10); c.dcx = v; c.dcy = y; b[i] = y; }
+			break;
+		case SYN_WSG: MM_NOT(SYN_WSG)
+		{
+			wsg_t *p = static_cast<wsg_t *>(c.p); for (int i = 0; i < k; i++) b[i] = 0; const int lev = 256 / (c.opt ? c.opt : 8);
+			for (auto &v : p->v) { const u32 st = u32((u64(v.f) * p->k) >> 8); if (!p->on || !v.vol || (u32(v.wave) + 1) * 32 > c.len) { v.pos += st * u32(k); continue; } const u8 *w = c.rom + v.wave * 32; const int g = v.vol * lev; for (int i = 0; i < k; i++) { b[i] += ((w[v.pos >> 27] & 15) - 8) * g; v.pos += st; } }
+			break;
+		}
+		case SYN_OPNB: MM_NOT(SYN_OPNB)
+		{
+			opnb_t *p = static_cast<opnb_t *>(c.p); s16 s[CHUNK]; for (int i = 0; i < k; i++) s[i] = 0; ym_ssg_render(&p->a.ssg, s, k, 21845); for (int i = 0; i < k; i++) { a[2 * i] += (s[i] * c.gl[0]) >> 12; a[2 * i + 1] += (s[i] * c.gr[0]) >> 12; }
+			int32_t r[CHUNK]; opnb_play(c, p, b, r, k); mixin(a, b, k, c.gl[1], c.gr[1]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[2]; gr = c.gr[2]; break;
+		}
+		case SYN_OPM: MM_NOT(SYN_OPM) { int32_t r[CHUNK]; for (int i = 0; i < k; i++) b[i] = r[i] = 0; ym2151_render(static_cast<ym2151_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
+		case SYN_OPL: MM_NOT(SYN_OPL)
 		{
 			opl_t *p = static_cast<opl_t *>(c.p); int need = 0; u32 pos = p->pos; for (int i = 0; i < k; i++) { while (pos >= 0x10000) { pos -= 0x10000; need++; } pos += p->step; }
 			int32_t ch[2 * CHUNK + 4]; if (need) OPL_calc_buffer_stereo(p->c, ch, u32(need)); int q = 0;
@@ -283,7 +446,7 @@ static void MM_HOTF(chip_play)(chip_t &c, int32_t *a, int n)
 		}
 		case SYN_DAC: for (int i = 0; i < k; i++) { const int v = c.level; const int y = v - c.dcx + ((c.dcy * 1023) >> 10); c.dcx = v; c.dcy = y; b[i] = y; } break;
 		case SYN_MSM: for (int i = 0; i < k; i++) b[i] = c.level; break;
-		case SYN_DRUMS:
+		case SYN_DRUMS: MM_NOT(SYN_DRUMS)
 		{
 			/* two decaying sines (parabolas) and noise */
 			drum_t *t = static_cast<drum_t *>(c.p);
@@ -300,18 +463,18 @@ static void MM_HOTF(chip_play)(chip_t &c, int32_t *a, int n)
 			}
 			break;
 		}
-		case SYN_OKI: for (int i = 0; i < k; i++) b[i] = 0; oki6295_render(static_cast<oki6295_t *>(c.p), b, k); break;
-		case SYN_VLM: for (int i = 0; i < k; i++) b[i] = 0; vlm5030_render(static_cast<vlm5030_t *>(c.p), b, k); for (int i = 0; i < k; i++) b[i] *= 64; break;
-		case SYN_UPD: for (int i = 0; i < k; i++) b[i] = 0; upd7759_render(static_cast<upd7759_t *>(c.p), b, k); for (int i = 0; i < k; i++) b[i] *= 128; break;
-		case SYN_K007232: { int32_t r[CHUNK]; for (int i = 0; i < k; i++) b[i] = r[i] = 0; k007232_render(static_cast<k007232_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
-		case SYN_K053260: { int32_t r[CHUNK]; k53_play(c, static_cast<k53_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
-		case SYN_SCC:
+		case SYN_OKI: MM_NOT(SYN_OKI) for (int i = 0; i < k; i++) b[i] = 0; oki6295_render(static_cast<oki6295_t *>(c.p), b, k); break;
+		case SYN_VLM: MM_NOT(SYN_VLM) for (int i = 0; i < k; i++) b[i] = 0; vlm5030_render(static_cast<vlm5030_t *>(c.p), b, k); for (int i = 0; i < k; i++) b[i] *= 64; break;
+		case SYN_UPD: MM_NOT(SYN_UPD) for (int i = 0; i < k; i++) b[i] = 0; upd7759_render(static_cast<upd7759_t *>(c.p), b, k); for (int i = 0; i < k; i++) b[i] *= 128; break;
+		case SYN_K007232: MM_NOT(SYN_K007232) { int32_t r[CHUNK]; for (int i = 0; i < k; i++) b[i] = r[i] = 0; k007232_render(static_cast<k007232_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
+		case SYN_K053260: MM_NOT(SYN_K053260) { int32_t r[CHUNK]; k53_play(c, static_cast<k53_t *>(c.p), b, r, k); mixin(a, b, k, c.gl[0], c.gr[0]); for (int i = 0; i < k; i++) b[i] = r[i]; gl = c.gl[1]; gr = c.gr[1]; break; }
+		case SYN_SCC: MM_NOT(SYN_SCC)
 		{
 			scc_t *p = static_cast<scc_t *>(c.p); for (int i = 0; i < k; i++) b[i] = 0;
 			for (auto &v : p->v) if (v.freq > 8) { const u32 st = u32((u64(p->step) << 15) / (u32(v.freq) + 1)); const int g = v.key ? v.vol * 2 : 0; if (!g) { v.pos += st * u32(k); continue; } for (int i = 0; i < k; i++) { b[i] += v.w[(v.pos >> 21) & 31] * g; v.pos += st; } }
 			break;
 		}
-		case SYN_CUS30:
+		case SYN_CUS30: MM_NOT(SYN_CUS30)
 		{
 			cus_t *p = static_cast<cus_t *>(c.p); for (int i = 0; i < k; i++) b[i] = 0;
 			if (p->on) for (int v = 0; v < 8; v++)
@@ -326,7 +489,7 @@ static void MM_HOTF(chip_play)(chip_t &c, int32_t *a, int n)
 			}
 			break;
 		}
-		case SYN_5232:
+		case SYN_5232: MM_NOT(SYN_5232)
 		{
 			org_t *p = static_cast<org_t *>(c.p); for (int i = 0; i < k; i++) b[i] = 0;
 			for (int q = 0; q < 8; q++)
@@ -353,7 +516,7 @@ static void MM_HOTF(chip_play)(chip_t &c, int32_t *a, int n)
 		case SYN_PCM:
 			memset(b, 0, sizeof(*b) * size_t(k)); for (auto &v : static_cast<pcm_t *>(c.p)->v) if (v.s.p) for (int i = 0; i < k; i++) { b[i] += v.s.p[v.pos]; v.frac += v.s.step; v.pos += v.frac >> 16; v.frac &= 0xffff; if (v.pos >= v.s.n) { if (v.s.loop) v.pos -= v.s.n; else { v.s.p = nullptr; break; } } }
 			break;
-		case SYN_63701X:
+		case SYN_63701X: MM_NOT(SYN_63701X)
 		{
 			x63_t *x = static_cast<x63_t *>(c.p);
 			for (int i = 0; i < k; i++)

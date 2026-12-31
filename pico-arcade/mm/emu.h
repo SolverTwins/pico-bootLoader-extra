@@ -143,7 +143,7 @@ public:
 using attoseconds_t = attotime;
 inline const attotime attotime::never(INT64_MAX), attotime::zero(0);
 template <typename T> inline u32 hz_(T v) { return clk_(v); }
-#define ATTOSECONDS_IN_USEC(x) (x)
+#define ATTOSECONDS_IN_USEC(x) attotime(s64((x) * 1000000.0))
 #define HZ_TO_ATTOSECONDS(x) attotime::from_hz(x)
 
 /* --- functions of any shape, called one way --------------------------------- */
@@ -430,6 +430,7 @@ public:
 	u32 clock() const { return m_clock; }
 	void set_clock(u32 c) { m_clock = c; clock_changed(); }
 	void set_clock(const XTAL &x) { set_clock(x.value()); }
+	virtual int daisy_state() { return 0; } virtual bool daisy_served() { return daisy_state() & 1; } virtual int daisy_ack() { return 0xff; } virtual void daisy_reti() {} /* 1: being served, 2: it asks */
 	void set_unscaled_clock(u32 c) { set_clock(c); }
 	void set_unscaled_clock(const XTAL &x) { set_clock(x.value()); }
 	void set_clock_scale(double) {}
@@ -452,6 +453,7 @@ public:
 	static constexpr int TIMER_NONE = 0;
 	virtual void device_start() {}
 	virtual void device_reset() {}
+	virtual void device_config_complete() {}
 	virtual void device_post_config() {} /* after every device exists, before any starts */
 	virtual void device_add_mconfig(machine_config &) {}
 	virtual void clock_changed() {}
@@ -463,6 +465,7 @@ public:
 	/* an address map waiting for the start */
 	typedef void (*map_thunk)(void *obj, void *const *mf, address_map &);
 	struct map_ref { void *obj = nullptr; map_thunk call = nullptr; void *mf[2]; device_t *dev = nullptr; } m_map[4];
+	void remove_addrmap(int space) { m_map[space] = map_ref(); }
 	template <class C> void set_addrmap(int space, void (C::*f)(address_map &));
 	template <class C> void set_addrmap(int space, void (C::*f)(address_map &), const char *) { set_addrmap(space, f); }
 	/* sound outputs: input is ignored but for the panning of a speaker */
@@ -553,7 +556,7 @@ public:
 	};
 	ref bind() { return ref{*this}; }
 	binder set_constant(u32 v) { m_items = nullptr; item *i = add(K_CONST); i->state = int(v); return binder(*this, i); }
-	void set_nop() { m_items = nullptr; }
+	void set_nop() { m_items = nullptr; } binder set_output(const char *) { return set([](offs_t, u8) {}); }
 	template <bool Q> binder set_membank(const bank_finder<Q> &b) { m_items = nullptr; item *i = add(K_BANK); i->fn.base = &b.finder_base_device(); i->fn.tag = b.finder_tag(); return binder(*this, i); }
 	binder set_membank(const char *t) { m_items = nullptr; item *i = add(K_BANK); i->fn.base = m_owner_cfg(); i->fn.tag = t; return binder(*this, i); }
 	void resolve(); void resolve_safe(u32 d = 0) { m_default = d; resolve(); }
@@ -618,9 +621,9 @@ public:
 	E &noprw() { m_rk = m_wk = M_NOP; return *this; }
 	E &unmapr() { m_rk = M_UNMAP; return *this; }
 	E &unmaprw() { m_rk = m_wk = M_UNMAP; return *this; }
-	E &mirror(offs_t m) { m_mirror = m; return *this; }
+	E &mirror(offs_t m) { m_mirror = m | m_sel; return *this; }
 	E &mask(offs_t m) { m_mask = m; return *this; }
-	E &select(offs_t m) { m_sel = m; return *this; }
+	E &select(offs_t m) { m_sel = m; m_mirror |= m; return *this; } /* lines that do not choose, but that the handler sees */
 	E &umask16(u16 m) { m_umask = m; if (m_subb > m_suba) spread(); return *this; } u16 m_suba = 0, m_subb = 0; inline void spread(); E &cswidth(int w) { m_cs16 = w == 16; return *this; }
 	E &region(const char *t, offs_t o) { m_region = t; m_rofs = o; return *this; }
 	E &share(const char *t) { m_sharetag = t; m_sharedev = m_dev; return *this; }
@@ -685,8 +688,10 @@ public:
 	template <typename... H> void install_read_handler(offs_t a, offs_t b, H &&... h) { fix((*m_map)(a, b).r(std::forward<H>(h)...)); }
 	template <typename... H> void install_write_handler(offs_t a, offs_t b, H &&... h) { fix((*m_map)(a, b).w(std::forward<H>(h)...)); }
 	template <typename... H> void install_readwrite_handler(offs_t a, offs_t b, H &&... h) { fix((*m_map)(a, b).rw(std::forward<H>(h)...)); }
+	template <typename... H> void install_write_mirror(offs_t a, offs_t b, offs_t mirror, H &&... h) { fix((*m_map)(a, b).mirror(mirror).w(std::forward<H>(h)...)); }
 	void install_read_port(offs_t a, offs_t b, const char *t);
 	void install_rom(offs_t a, offs_t b, void *p); void install_ram(offs_t a, offs_t b, void *p);
+	template <typename... A> void unmap_read(A &&...) {} template <typename... A> void unmap_write(A &&...) {} template <typename... A> void unmap_readwrite(A &&...) {}
 	u8 unmap() const { return 0; }
 	void fix(address_map_entry &e);
 	void prepare(address_map_entry &e);
@@ -752,6 +757,7 @@ public:
 	tilemap_manager &tilemap() { return *m_tilemaps; }
 	sound_manager &sound() { return m_sound; }
 	output_manager &output() { return m_out; }
+	const struct game_driver &system() const; struct save_ { template <typename... A> void register_postload(A &&...) {} template <typename... A> void register_presave(A &&...) {} }; save_ save() { return {}; }
 	device_t &root_device() { return *m_root; }
 	attotime time() const { return m_sched.time(); }
 	bool side_effects_disabled() const { return false; }
@@ -795,7 +801,7 @@ inline emu_timer *device_t::timer_alloc(timer_expired_delegate d) { emu_timer *t
 
 /* --- CPUs --------------------------------------------------------------------------- */
 enum { CLEAR_LINE = 0, ASSERT_LINE, HOLD_LINE };
-enum { INPUT_LINE_IRQ0 = 0, INPUT_LINE_IRQ1, INPUT_LINE_NMI = 32, INPUT_LINE_RESET = 64, INPUT_LINE_HALT = 65 };
+enum { INPUT_LINE_IRQ0 = 0, INPUT_LINE_IRQ1, INPUT_LINE_IRQ2, INPUT_LINE_IRQ3, INPUT_LINE_IRQ4, INPUT_LINE_IRQ5, INPUT_LINE_IRQ6, INPUT_LINE_IRQ7, INPUT_LINE_NMI = 32, INPUT_LINE_RESET = 64, INPUT_LINE_HALT = 65 };
 enum { STATE_GENPC = -1, STATE_GENPCBASE = -2 };
 
 enum { M6801_IS3_LINE = 40, M6801_IRQ1_LINE = 0 };
@@ -851,7 +857,7 @@ public:
 	address_space *m_space[4] = {}; int m_vector = 0xff; bool m_vector_once = false; int m_pulse = 0, m_linestate = 0;
 	u32 m_susp = 0; u32 m_inc = 0, m_acc = 0; int m_turn = 0; u64 m_total = 0; gen m_vbl, m_per; s64 m_per_ps = 0, m_per_due = 0;
 	/* lines that another CPU moves while this one still has its turn to come: at the same moment of it */
-	struct later { int at, line, state; } m_lq[8]; int m_nlq = 0; u32 m_sid = 0; void run_split(int n); void go(int upto, int k); int m_rem = 0;
+	struct later { int at, line, state; } m_lq[8]; static bool s_keep; /* see set_input_line() */ int m_nlq = 0; u32 m_sid = 0; void run_split(int n); void go(int upto, int k); int m_rem = 0;
 	cpu_device *m_nextcpu = nullptr; bool m_idle = false; u32 m_ops = 0;
 };
 using device_execute_interface = cpu_device;
@@ -882,6 +888,7 @@ public:
 	void irq2_line_hold(device_t &d) { d.execute().set_input_line(2, HOLD_LINE); }
 	void irq5_line_hold(device_t &d) { d.execute().set_input_line(5, HOLD_LINE); }
 	void irq7_line_hold(device_t &d) { d.execute().set_input_line(7, HOLD_LINE); }
+	void irq3_line_hold(device_t &d) { d.execute().set_input_line(3, HOLD_LINE); }
 	void irq4_line_hold(device_t &d) { d.execute().set_input_line(4, HOLD_LINE); }
 	void irq6_line_hold(device_t &d) { d.execute().set_input_line(6, HOLD_LINE); }
 	void nmi_line_pulse(device_t &d) { d.execute().set_input_line(INPUT_LINE_NMI, ASSERT_LINE); d.execute().set_input_line(INPUT_LINE_NMI, CLEAR_LINE); }
@@ -902,6 +909,7 @@ public:
 };
 #define DECLARE_MACHINE_START(n) void machine_start_##n()
 #define DECLARE_MACHINE_RESET(n) void machine_reset_##n()
+#define MACHINE_RESET_CALL_MEMBER(n) machine_reset_##n()
 #define VIDEO_START_CALL_MEMBER(n) video_start_##n()
 #define MACHINE_START_CALL_MEMBER(n) machine_start_##n()
 #define DECLARE_VIDEO_START(n) void video_start_##n()
@@ -938,11 +946,13 @@ enum : u32 { ROME_REGION = 1, ROME_FILE, ROME_CONT, ROME_RELOAD, ROME_FILL, ROME
 #define ROMX_LOAD(n, o, l, h, fl) {n, h, u32(o), u32(l), ROM_F(ROME_FILE, u32(fl))},
 #define ROM_LOAD(n, o, l, h) ROMX_LOAD(n, o, l, h, 0)
 #define ROM_LOAD_OPTIONAL(n, o, l, h) ROMX_LOAD(n, o, l, h, 0)
+#define ROM_LOAD_IF(n, o, l, h) ROMX_LOAD(n, o, l, h, 1u << 23) /* the game goes on without it */
 #define ROM_LOAD16_BYTE(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_SKIP(1))
 #define ROM_LOAD16_WORD(n, o, l, h) ROMX_LOAD(n, o, l, h, 0)
 #define ROM_LOAD16_WORD_SWAP(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_GROUPWORD | ROM_REVERSE)
 #define ROM_LOAD32_WORD(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_GROUPWORD | ROM_SKIP(2))
 #define ROM_LOAD32_WORD_SWAP(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_GROUPWORD | ROM_REVERSE | ROM_SKIP(2))
+#define ROM_LOAD64_WORD_SWAP(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_GROUPWORD | ROM_REVERSE | ROM_SKIP(6))
 #define ROM_LOAD64_WORD(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_GROUPWORD | ROM_SKIP(6))
 #define ROM_LOAD64_BYTE(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_SKIP(7))
 #define ROM_LOAD32_BYTE(n, o, l, h) ROMX_LOAD(n, o, l, h, ROM_SKIP(3))
@@ -1033,6 +1043,13 @@ struct device_mixer_interface { template <typename... A> device_mixer_interface(
 #include "mmvideo.h"
 #include "mmdevs.h"
 #include "more.h"
+#include "more2.h"
 
 /* everything an unchanged #include line may ask for */
+#endif
+
+#define NATIVE_ENDIAN_VALUE_LE_BE(l, b) (l)
+
+#ifndef ROMREGION_ERASE
+#define ROMREGION_ERASE ROMREGION_ERASE00
 #endif

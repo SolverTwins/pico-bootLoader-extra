@@ -10073,7 +10073,10 @@ static void m68k_op_clr_8_d(void)
 
 static void m68k_op_clr_8_ai(void)
 {
-	m68ki_write_8(EA_AY_AI_8(), 0);
+	const unsigned at = EA_AY_AI_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10084,7 +10087,10 @@ static void m68k_op_clr_8_ai(void)
 
 static void m68k_op_clr_8_pi(void)
 {
-	m68ki_write_8(EA_AY_PI_8(), 0);
+	const unsigned at = EA_AY_PI_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10095,7 +10101,10 @@ static void m68k_op_clr_8_pi(void)
 
 static void m68k_op_clr_8_pi7(void)
 {
-	m68ki_write_8(EA_A7_PI_8(), 0);
+	const unsigned at = EA_A7_PI_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10106,7 +10115,10 @@ static void m68k_op_clr_8_pi7(void)
 
 static void m68k_op_clr_8_pd(void)
 {
-	m68ki_write_8(EA_AY_PD_8(), 0);
+	const unsigned at = EA_AY_PD_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10117,7 +10129,10 @@ static void m68k_op_clr_8_pd(void)
 
 static void m68k_op_clr_8_pd7(void)
 {
-	m68ki_write_8(EA_A7_PD_8(), 0);
+	const unsigned at = EA_A7_PD_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10128,7 +10143,10 @@ static void m68k_op_clr_8_pd7(void)
 
 static void m68k_op_clr_8_di(void)
 {
-	m68ki_write_8(EA_AY_DI_8(), 0);
+	const unsigned at = EA_AY_DI_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10139,7 +10157,10 @@ static void m68k_op_clr_8_di(void)
 
 static void m68k_op_clr_8_ix(void)
 {
-	m68ki_write_8(EA_AY_IX_8(), 0);
+	const unsigned at = EA_AY_IX_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10150,7 +10171,10 @@ static void m68k_op_clr_8_ix(void)
 
 static void m68k_op_clr_8_aw(void)
 {
-	m68ki_write_8(EA_AW_8(), 0);
+	const unsigned at = EA_AW_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10161,7 +10185,10 @@ static void m68k_op_clr_8_aw(void)
 
 static void m68k_op_clr_8_al(void)
 {
-	m68ki_write_8(EA_AL_8(), 0);
+	const unsigned at = EA_AL_8();
+
+	rc_m68k_clr(at);
+	m68ki_write_8(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10183,7 +10210,10 @@ static void RC_M68K_HOT(m68k_op_clr_16_d)(void)
 
 static void m68k_op_clr_16_ai(void)
 {
-	m68ki_write_16(EA_AY_AI_16(), 0);
+	const unsigned at = EA_AY_AI_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10194,7 +10224,10 @@ static void m68k_op_clr_16_ai(void)
 
 static void RC_M68K_HOT(m68k_op_clr_16_pi)(void)
 {
-	m68ki_write_16(EA_AY_PI_16(), 0);
+	const unsigned at = EA_AY_PI_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10205,7 +10238,10 @@ static void RC_M68K_HOT(m68k_op_clr_16_pi)(void)
 
 static void m68k_op_clr_16_pd(void)
 {
-	m68ki_write_16(EA_AY_PD_16(), 0);
+	const unsigned at = EA_AY_PD_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10216,7 +10252,10 @@ static void m68k_op_clr_16_pd(void)
 
 static void m68k_op_clr_16_di(void)
 {
-	m68ki_write_16(EA_AY_DI_16(), 0);
+	const unsigned at = EA_AY_DI_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10227,7 +10266,10 @@ static void m68k_op_clr_16_di(void)
 
 static void m68k_op_clr_16_ix(void)
 {
-	m68ki_write_16(EA_AY_IX_16(), 0);
+	const unsigned at = EA_AY_IX_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10238,7 +10280,10 @@ static void m68k_op_clr_16_ix(void)
 
 static void m68k_op_clr_16_aw(void)
 {
-	m68ki_write_16(EA_AW_16(), 0);
+	const unsigned at = EA_AW_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10249,7 +10294,10 @@ static void m68k_op_clr_16_aw(void)
 
 static void RC_M68K_HOT(m68k_op_clr_16_al)(void)
 {
-	m68ki_write_16(EA_AL_16(), 0);
+	const unsigned at = EA_AL_16();
+
+	rc_m68k_clr(at);
+	m68ki_write_16(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10271,7 +10319,10 @@ static void m68k_op_clr_32_d(void)
 
 static void m68k_op_clr_32_ai(void)
 {
-	m68ki_write_32(EA_AY_AI_32(), 0);
+	const unsigned at = EA_AY_AI_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10282,7 +10333,10 @@ static void m68k_op_clr_32_ai(void)
 
 static void m68k_op_clr_32_pi(void)
 {
-	m68ki_write_32(EA_AY_PI_32(), 0);
+	const unsigned at = EA_AY_PI_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10293,7 +10347,10 @@ static void m68k_op_clr_32_pi(void)
 
 static void m68k_op_clr_32_pd(void)
 {
-	m68ki_write_32(EA_AY_PD_32(), 0);
+	const unsigned at = EA_AY_PD_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10304,7 +10361,10 @@ static void m68k_op_clr_32_pd(void)
 
 static void m68k_op_clr_32_di(void)
 {
-	m68ki_write_32(EA_AY_DI_32(), 0);
+	const unsigned at = EA_AY_DI_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10315,7 +10375,10 @@ static void m68k_op_clr_32_di(void)
 
 static void m68k_op_clr_32_ix(void)
 {
-	m68ki_write_32(EA_AY_IX_32(), 0);
+	const unsigned at = EA_AY_IX_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10326,7 +10389,10 @@ static void m68k_op_clr_32_ix(void)
 
 static void m68k_op_clr_32_aw(void)
 {
-	m68ki_write_32(EA_AW_32(), 0);
+	const unsigned at = EA_AW_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;
@@ -10337,7 +10403,10 @@ static void m68k_op_clr_32_aw(void)
 
 static void m68k_op_clr_32_al(void)
 {
-	m68ki_write_32(EA_AL_32(), 0);
+	const unsigned at = EA_AL_32();
+
+	rc_m68k_clr(at);
+	m68ki_write_32(at, 0);
 
 	FLAG_N = NFLAG_CLEAR;
 	FLAG_V = VFLAG_CLEAR;

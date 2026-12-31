@@ -16,6 +16,16 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 > **La imagen a 504 MHz.** En la RP2350-PiZero depende del monitor o de la televisión. En unos la imagen es estable; en otros baila o se corta, con la misma placa y el mismo programa. Si te pasa, no están rotos ni la placa ni el programa: prueba otra pantalla, o una [ILI9341](#nuevo-en-la-v09-hdmi-o-una-pantalla-pequeña), que no usa el HDMI.
 
+## Lo nuevo de la v0.9.4: el Buscador Arcade
+
+> **Todavía no se ha probado en una placa real.** Esto es la rama `v0.9.4`. Los juegos se han comparado con MAME en un PC, los que teníamos a mano, y los programas se han arrancado en un simulador de la RP2350-PiZero. Solo está compilado para esa placa (HW_CONFIG 7).
+
+- **Buscador Arcade** (`picoBuscador`): una sola lista, de la A a la Z, con los 788 juegos de arcade de la tarjeta: los nuestros, los de Frank y los de su programa de Neo Geo. Cada uno con una imagen, marca, año y género, y con filtros, favoritos y los últimos jugados. Arranca el programa que tiene el juego con ese juego en marcha, y al salir se vuelve a él. Necesita PSRAM.
+- **Los programas de arcade de Frank hacen lo mismo**, con un parche pequeño en cada uno: ver [pizero-ports](pizero-ports). Arrancados desde el menú funcionan como siempre. El código está en `pico-arcade/launch.cpp`, doscientas líneas que puede usar cualquier programa.
+- **529 juegos de arcade y laserdisc** en nuestros programas, desde 298. Nuevos: Gauntlet, Paperboy, 720, Marble Madness, Punch-Out!!, Mario Bros., Rampage, Centipede, Q*bert, Raiden, DJ Boy, P.O.W., Rambo III, Superman, Liquid Kids, Rod Land y muchos más.
+- **Los programas van ordenados por marcas**, y el menú dice cuántos juegos trae cada uno. Las carpetas de los juegos no cambian.
+- **Atari 2600, 5200 y 7800** ([pico-atari](pico-atari)).
+
 ## Nuevo en la v0.9: HDMI o una pantalla pequeña
 
 En la Waveshare RP2350-PiZero, el mismo `.uf2` sirve ahora para la televisión y para una pantalla ILI9341. Cada programa, y el bootloader, lo mira al arrancar. Con un cable HDMI conectado todo va a la televisión y la pantalla pequeña se apaga (nuevo en la v0.9.1). Sin él, la imagen y el sonido van a la pantalla pequeña. Si no hay pantalla pequeña, HDMI, como siempre. No hay que elegir nada.
@@ -55,41 +65,55 @@ En [`cases`](cases/README.es.md) hay dos diseños para imprimir en 3D: una port�
 
 ## Los programas
 
-298 juegos de arcade y laserdisc en 26 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
+529 juegos de arcade y laserdisc en 40 programas, y tres ordenadores. [GAMES.txt](GAMES.txt) tiene la lista de todos los juegos, con su carpeta y sus sets de MAME.
 
-| Programa | Juegos de | Cuántos | PSRAM | Probado en una placa real |
-|---|---|---|---|---|
-| `picoKonami` | Konami 1983-1986: Green Beret, Track & Field, Yie Ar Kung-Fu... | 12 | no | RP2350-PiZero (7) |
-| `picoGradius` | Nemesis, Gradius, TwinBee... | 5 | no | RP2350-PiZero (7) |
-| `picoGradius2` | Gradius II, Vulcan Venture, Gradius III, Devil World | 4 | sí | RP2350-PiZero (7) |
-| `picoCapcom` | Capcom 1984-1987 | 12 | sí | RP2350-PiZero (7) |
-| `picoCapcom68` | Capcom 1987-1990, Pang | 9 | sí | RP2350-PiZero (7) |
-| `picoKonami2` | Konami 1983-1986 | 7 | sí | RP2350-PiZero (7) |
-| `picoKonami87` | Konami 1986-1988 | 7 | sí | RP2350-PiZero (7) |
-| `picoKonami88` | Konami 1987-1991 | 16 | sí | RP2350-PiZero (7) |
-| `picoKonami90` | Konami 1989-1992: Sunset Riders, TMNT 2... | 10 | sí | RP2350-PiZero (7) |
-| `picoDataEast` | Data East 1987-1990 | 6 | sí | RP2350-PiZero (7) |
-| `picoDataEast2` | Data East 1984-1988 | 20 | sí | RP2350-PiZero (7) |
-| `picoNamco86` | Namco 1984-1987 | 11 | sí | RP2350-PiZero (7) |
-| `picoSegaSys1` | Sega System 1/2 | 14 | sí | RP2350-PiZero (7) |
-| `picoSega16` | Sega System 16: Shinobi, Fantasy Zone, E-Swat... | 25 | sí | RP2350-PiZero (7) |
-| `picoIremM62` | Irem M62 | 9 | sí | RP2350-PiZero (7) |
-| `picoIremM72` | Irem M72 | 13 | sí | RP2350-PiZero (7) |
-| `picoTecmo` | Tecmo 1986-1988 | 3 | sí | RP2350-PiZero (7) |
-| `picoTechnos` | Tecmo, Technos | 12 | sí | RP2350-PiZero (7) |
-| `picoSNK` | SNK 1985-1990 | 15 | sí | RP2350-PiZero (7) |
-| `picoTaito` | Taito 1986-1990 | 12 | sí | RP2350-PiZero (7) |
-| `picoTaito82` | Taito 1982-1986, Irem | 14 | sí | RP2350-PiZero (7) |
-| `picoMidway` | Williams, Midway | 16 | sí | RP2350-PiZero (7) |
-| `picoJaleco` | Jaleco, UPL, Nichibutsu | 17 | sí | RP2350-PiZero (7) |
-| `picoToki` | Toki, Snow Bros, Cabal... | 13 | sí | RP2350-PiZero (7) |
-| `picoToaplan1` | Toaplan 1985-1991 | 8 | sí | RP2350-PiZero (7) |
-| `picoLaserdisc` | Space Ace, Dragon's Lair, Cliff Hanger... | 8 | 3 de ellos | RP2350-PiZero (7) |
-| `picoCPC` | Amstrad CPC 6128 | | sí | RP2350-PiZero (7) |
-| `picoMSX` | MSX y MSX2 | | sí | RP2350-PiZero (7) |
-| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no | RP2350-PiZero (7) |
+| Programa | Juegos de | Cuántos | PSRAM |
+|---|---|---|---|
+| `picoAtari8` | Atari 1: Centipede, Missile Command... | 6 | sí |
+| `picoAtari16` | Atari 2: Gauntlet, Paperboy... | 11 | sí |
+| `picoCapcom` | Capcom 1: Ghosts'n Goblins, Commando... | 13 | sí |
+| `picoCapcom68` | Capcom 2: Street Fighter, Pang... | 9 | sí |
+| `picoClasicos` | Clásicos: Q*bert, Mr. Do's Castle... | 25 | sí |
+| `picoDataEast84` | Data East 1: Karnov, Cobra-Command... | 20 | sí |
+| `picoDataEast88` | Data East 2: Bad Dudes, Caveman Ninja... | 13 | sí |
+| `picoIrem82` | Irem 1: Kung-Fu Master, Moon Patrol... | 14 | sí |
+| `picoIremM72` | Irem 2: R-Type, Ninja Spirit... | 13 | sí |
+| `picoJaleco` | Jaleco 1: City Connection, Momoko... | 10 | sí |
+| `picoMegaSys1` | Jaleco 2: Astyanax, Rod Land... | 18 | sí |
+| `picoKaneko` | Kaneko: DJ Boy, Kageki... | 17 | sí |
+| `picoKonami` | Konami 1: Green Beret, Track & Field... | 12 | no |
+| `picoKonami2` | Konami 2: Jackal, Iron Horse... | 8 | sí |
+| `picoKonami87` | Konami 3: Combat School, Haunted Castle... | 11 | sí |
+| `picoKonami88` | Konami 4: Los Simpson, Aliens... | 16 | sí |
+| `picoKonami90` | Konami 5: Tortugas Ninja, Sunset Riders... | 10 | sí |
+| `picoGradius` | Konami 6: Nemesis, Salamander, TwinBee... | 7 | no |
+| `picoGradius2` | Konami 7: Gradius II, Gradius III... | 4 | sí |
+| `picoLaserdisc` | Laserdisc: Space Ace, Dragon's Lair... | 8 | 3 de ellos |
+| `picoMidway` | Midway: Spy Hunter, Rampage, Defender... | 17 | sí |
+| `picoNamco83` | Namco 1: Super Pac-Man, Dig Dug II... | 8 | sí |
+| `picoNamco86` | Namco 2: Rolling Thunder, Pac-Land... | 11 | sí |
+| `picoNichibutsu` | Nichibutsu: Terra Cresta, Galivan... | 20 | sí |
+| `picoNintendo` | Nintendo: Punch-Out!!, Mario Bros., Popeye... | 6 | sí |
+| `picoSegaSys1` | Sega 1: Wonder Boy, Flicky... | 18 | sí |
+| `picoSega16` | Sega 2: Shinobi, Fantasy Zone... | 25 | sí |
+| `picoSeibu` | Seibu + TAD: Raiden, Toki, Cabal... | 13 | sí |
+| `picoSeta` | Seta: Twin Eagle, Meta Fox... | 10 | sí |
+| `picoSNK` | SNK 1: Ikari Warriors, Psycho Soldier... | 12 | sí |
+| `picoSNK68` | SNK 2: P.O.W., Time Soldiers... | 14 | sí |
+| `picoTaito82` | Taito 1: Elevator Action, Qix... | 12 | sí |
+| `picoTaito8` | Taito 2: Gladiator, Tokio... | 12 | sí |
+| `picoTaito` | Taito 3: Arkanoid, New Zealand Story... | 18 | sí |
+| `picoTaitoB` | Taito 4: Rambo III, Superman... | 20 | sí |
+| `picoTaitoF2` | Taito 5: Liquid Kids, Growl... | 22 | sí |
+| `picoTechnos` | Technos: Renegade, Double Dragon 3... | 12 | sí |
+| `picoTecmo` | Tecmo: Ninja Gaiden, Rygar... | 14 | sí |
+| `picoToaplan1` | Toaplan: Snow Bros., Twin Cobra... | 12 | sí |
+| `picoUPL` | UPL: Ninja-Kid II, Atomic Robo-Kid... | 10 | sí |
+| `picoCPC` | Amstrad CPC 6128 | | sí |
+| `picoMSX` | MSX y MSX2 | | sí |
+| `picoZXSpectrum`, `picoZXSpectrum50` | ZX Spectrum a 60 y 50 Hz, de fruit-bat. Solo para la placa 7 | | no |
 
-**RP2350-PiZero (7)** en la última columna quiere decir que se ha jugado al menos a un juego de ese programa en esa placa, no a todos. En las demás placas no se ha probado nada todavía: esta tabla se completa con lo que [cuentes de la tuya](https://github.com/SolverTwins/pico-bootLoader-extra/issues/new/choose).
+Con la v0.9.2 se había jugado al menos a un juego de cada programa de entonces en la RP2350-PiZero. De la v0.9.4, nada en ninguna placa.
 
 `picoKonami` y `picoGradius` van a pasar a los programas de Frank, [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino) y [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander), para que todos esos juegos estén en un solo sitio. Se quedan aquí hasta que estén allí.
 
@@ -162,7 +186,8 @@ Todas las fuentes están en este repositorio, una carpeta por programa. Los arch
 
 | Carpeta | Qué es |
 |---|---|
-| [`pico-arcade`](pico-arcade) | 22 programas, 269 juegos de arcade, a partir de los drivers de MAME |
+| [`pico-arcade`](pico-arcade) | 36 programas, 500 juegos de arcade, y el Buscador, a partir de los drivers de MAME |
+| [`pico-atari`](pico-atari) | Atari 2600, 5200 y 7800 |
 | [`pico-laserdisc`](pico-laserdisc) | Ocho juegos de laserdisc sobre el reproductor de pico-dragonslair, y el conversor para PC |
 | [`pico-computers`](pico-computers) | Amstrad CPC y MSX/MSX2 |
 | [`pico-gradius2`](pico-gradius2) | Gradius II, Vulcan Venture, Devil World, Gradius III |

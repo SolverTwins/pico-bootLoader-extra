@@ -33,6 +33,7 @@
 #endif
 
 #include "FrensHelpers.h"
+#include "launch.h" // started by the finder (picoBuscador) with a game, and back to it
 #if FRENS_LCD_AUTO
 #include "drivers/lcd_auto/lcd_touch.h"
 #endif
@@ -1220,6 +1221,7 @@ static void restartGame()
 static void enterChooser()
 {
     closeDisc();
+    finderBack();
     menuSetEmulatorOptions(nullptr, 0);
     int sel = running >= 0 ? running : 0;
     running = -1;
@@ -1246,6 +1248,14 @@ static void enterGames()
             only = i;
         }
     }
+    if (const char *f = finderGame())
+        for (int i = 0; i < ld_ngames; i++)
+            if (available[i] && !strcmp(f, ld_games[i]->folder))
+            {
+                startGame(i);
+                return;
+            }
+    finderBack();
     if (!navailable)
     {
         state = State::NoGames;
@@ -1323,7 +1333,7 @@ static void processPerFrame()
         resetInputs();
         if (state == State::Game)
             nvram(true);
-        g_settings_visibility = state == State::Game && navailable > 1 ? g_settings_visibility_quit : g_settings_visibility_one;
+        g_settings_visibility = state == State::Game && (navailable > 1 || finderActive()) ? g_settings_visibility_quit : g_settings_visibility_one;
         int rval = showSettingsMenu(true);
 
         // menu.cpp saves only down the SAVE path; `settings` only ever holds
@@ -1343,7 +1353,7 @@ static void processPerFrame()
         }
         if (state == State::Game)
         {
-            if (rval == 3 && navailable > 1) // Quit game
+            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game
                 enterChooser();
             else if (rval == 5 || dipsChanged) // Reset Game
                 restartGame();
@@ -1373,7 +1383,7 @@ static void processPerFrame()
         else if (state == State::Failed && (buttons & io::GamePadState::Button::START))
         {
             running = -1;
-            if (navailable > 1)
+            if (navailable > 1 || finderActive())
                 enterChooser();
         }
         return;
@@ -1407,6 +1417,7 @@ static void processPerFrame()
 
 int main()
 {
+    launchReadMark();
     Frens::setClocksAndStartStdio(CPUFreqKHz, VREG_VOLTAGE_1_20);
 
     printf("==========================================================================================\n");

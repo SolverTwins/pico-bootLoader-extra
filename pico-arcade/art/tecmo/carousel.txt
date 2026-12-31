@@ -1,3 +1,1 @@
-rygar rygar.ppm 0 0 256 224
-silkworm silkworm.ppm 0 0 256 224
-gemini gemini.ppm 0 0 224 256 vertical
+# baluba fstarfrc ginkun gemini ngaiden stratof riot rygar senjyo silkworm solomon starforc wildfang tehkanwc

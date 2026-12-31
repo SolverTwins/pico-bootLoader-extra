@@ -157,6 +157,9 @@ private:
 	int z80daisy_irq_state();
 	int z80daisy_irq_ack();
 	void z80daisy_irq_reti();
+public:
+	int daisy_state() override { return z80daisy_irq_state(); } int daisy_ack() override { return z80daisy_irq_ack(); } bool daisy_served() override { return m_port[0].m_ius || m_port[1].m_ius; } void daisy_reti() override { z80daisy_irq_reti(); }
+private:
 
 	// internal helpers
 	void check_interrupts();

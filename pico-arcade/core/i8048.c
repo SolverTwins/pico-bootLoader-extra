@@ -14,6 +14,8 @@
 #include "i8048.h"
 /* the 8243 at P2 and PROG: op 0 read, 1 write, 2 or, 3 and; its port 4 to 7 as 0 to 3 */
 int (*i8048_expander)(int op, int port, int data);
+int (*i8048_test)(int which);     // T0, T1: asked only by the instructions that look at them
+unsigned char (*i8048_latch)(int port); // what was last written to a port
 
 
 //
@@ -143,7 +145,14 @@ static inline void cjump(struct i8048_state_S *state, boolean condition) {
   if(condition) state->PC = addr; 
 }
 
+/* STRT CNT: the falling edges of T1 are counted */
+static void count_t1(struct i8048_state_S *state) {
+  static unsigned char last; const unsigned char t = i8048_test(1) & 1;
+  if (last && !t) { if (state->T == 0xff) { state->TF = true; state->timerInterruptRequested = true; } state->T++; }
+  last = t;
+}
 void i8048_step(struct i8048_state_S *state) {
+  if (state->counterRunning && i8048_test) count_t1(state);
   unsigned char op = fetch(state);
 
 #if 0
@@ -258,7 +267,7 @@ void i8048_step(struct i8048_state_S *state) {
     break;
     
   case 0x26:  // JNT0 addr
-    cjump(state, !state->T0);
+    cjump(state, !(i8048_test ? i8048_test(0) : state->T0));
     break;
     
   case 0x27: // CLR A
@@ -285,7 +294,7 @@ void i8048_step(struct i8048_state_S *state) {
     break;
 
   case 0x36:  // JT0 addr
-    cjump(state, state->T0);
+    cjump(state, i8048_test ? i8048_test(0) : state->T0);
     break;
 
   case 0x37:  // CPL A
@@ -320,7 +329,7 @@ void i8048_step(struct i8048_state_S *state) {
     break;
     
   case 0x46:  // JNT1 addr
-    cjump(state, !state->T1);
+    cjump(state, !(i8048_test ? i8048_test(1) : state->T1));
     break;
     
   case 0x47:  // SWAP A
@@ -346,7 +355,7 @@ void i8048_step(struct i8048_state_S *state) {
     break;
     
   case 0x56:   // JT1 addr
-    cjump(state, state->T1);
+    cjump(state, i8048_test ? i8048_test(1) : state->T1);
     break;
     
   case 0x57: { // DA A
@@ -429,13 +438,13 @@ void i8048_step(struct i8048_state_S *state) {
     break;
       
   case 0x86: // JNI addr
-    cjump(state, state->notINT);
+    cjump(state, !state->notINT);
     break;
     
     /* ORL BUS, #data, 0x88. not implemented */
     
   case 0x89: case 0x8a:  // ORL Pp, #data
-    i8048_port_write(state, op & 0x3, (i8048_port_read(state, op & 0x3) | fetch(state)) & 0xff);
+    i8048_port_write(state, op & 0x3, ((i8048_latch ? i8048_latch(op & 3) : i8048_port_read(state, op & 0x3)) | fetch(state)) & 0xff);
     break;
     
   case 0x8c: case 0x8d: case 0x8e: case 0x8f: // ORLD Pp, A
@@ -468,7 +477,7 @@ void i8048_step(struct i8048_state_S *state) {
     /* ANL BUS, #data, 0x98. not implemented */
     
   case 0x99: case 0x9a: // ANL Pp, #data
-    i8048_port_write(state, op & 0x3, i8048_port_read(state, op & 0x3) & fetch(state));
+    i8048_port_write(state, op & 0x3, (i8048_latch ? i8048_latch(op & 3) : i8048_port_read(state, op & 0x3)) & fetch(state));
     break;
 
   case 0x9c: case 0x9d: case 0x9e: case 0x9f: // ANLD Pp, A

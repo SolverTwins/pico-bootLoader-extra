@@ -5,6 +5,7 @@
 
 running_machine *g_machine;
 const game_driver *g_driver;
+const game_driver &running_machine::system() const { return *g_driver; }
 u32 mm_prof[8];
 
 /* --- memory ---------------------------------------------------------------- */
@@ -204,7 +205,7 @@ void address_space::prepare(address_map_entry &e)
 }
 static u8 MM_HOTF(readentry)(address_map_entry &e, offs_t a, u8 unmapped)
 {
-	using E = address_map_entry; const offs_t o = ((a - e.m_start) & ~e.m_mirror) & e.m_mask;
+	using E = address_map_entry; const offs_t o = (((a - e.m_start) & ~e.m_mirror) & e.m_mask) | (a & e.m_sel);
 	switch (e.m_rk)
 	{
 	case E::M_RAM: case E::M_ROM: return e.m_mem[o];
@@ -216,7 +217,7 @@ static u8 MM_HOTF(readentry)(address_map_entry &e, offs_t a, u8 unmapped)
 }
 static void MM_HOTF(writeentry)(address_map_entry &e, offs_t a, u8 d)
 {
-	using E = address_map_entry; const offs_t o = ((a - e.m_start) & ~e.m_mirror) & e.m_mask;
+	using E = address_map_entry; const offs_t o = (((a - e.m_start) & ~e.m_mirror) & e.m_mask) | (a & e.m_sel);
 	switch (e.m_wk)
 	{
 	case E::M_RAM: e.m_mem[o] = d; break;
@@ -359,6 +360,8 @@ void mm_run_machine_frame()
 /* --- CPUs ----------------------------------------------------------------------------------------- */
 void cpu_device::retime() { screen_device *s = g_machine->m_screen; if (s) m_inc = u32(double(cpu_clock()) * double(s->m_refresh_ps) / 1e12 / g_machine->m_lines * 4096.0 + 0.5); }
 void cpu_device::device_start() { retime(); }
+/* a few games answer a line while they poll, and then want it all the same: keep_lines() in their machine_config */
+bool cpu_device::s_keep = false;
 void cpu_device::set_input_line(int line, int state)
 {
 	if (line == INPUT_LINE_RESET) { if (state == CLEAR_LINE) { if (m_susp & 2) { m_susp &= ~2u; device_reset(); } } else if (state == ASSERT_LINE) { m_susp |= 2; if (g_machine->m_running == this) eat(left()); } else { device_reset(); } return; }
@@ -368,6 +371,8 @@ void cpu_device::set_input_line(int line, int state)
 	{
 		const u32 k = r->cpu_clock(); const int e = r->m_turn - r->left(); if (e > 0 && k) { m_lq[m_nlq++] = later{int(s64(e) * cpu_clock() / k), line, state}; return; }
 	}
+	/* what was still to come on this line is older than this */
+	if (r == this && m_nlq && !s_keep) for (int i = 0; i < m_nlq; i++) if (m_lq[i].line == line) m_lq[i].line = -1;
 	m_linestate = state; input(line, state);
 }
 void MM_HOTF(cpu_device::go)(int upto, int k)
@@ -386,7 +391,7 @@ void MM_HOTF(cpu_device::run_split)(int n)
 	for (int i = 0; i < m_nlq; i++)
 	{
 		const later l = m_lq[i]; const int k = std::min(l.at, n); if (k > done) { go(k, k - done); done = k; }
-		m_linestate = l.state; input(l.line, l.state);
+		if (m_lq[i].line < 0) continue; m_linestate = l.state; input(l.line, l.state);
 	}
 	m_nlq = 0; m_turn = n; if (n > done) go(n, n - done);
 }
@@ -409,7 +414,7 @@ template <typename F> static void each(F f) { for (device_t *d = g_machine->m_de
 
 const char *mm_machine_start(const game_driver *drv, bool (*load)(const game_driver *))
 {
-	g_driver = drv; g_machine = new (mm_alloc(sizeof(running_machine), MM_HOT)) running_machine; running_machine &m = *g_machine; mm_scantimers = nullptr; watchdog_timer_device::s_dog = nullptr;
+	cpu_device::s_keep = false; g_driver = drv; g_machine = new (mm_alloc(sizeof(running_machine), MM_HOT)) running_machine; running_machine &m = *g_machine; mm_scantimers = nullptr; watchdog_timer_device::s_dog = nullptr;
 	m.m_tilemaps = new (mm_alloc(sizeof(tilemap_manager), MM_HOT)) tilemap_manager;
 	syn_begin();
 	driver_device *r = drv->create(m.m_config); m.m_root = r; m.m_devices = r; m.m_config.m_root = m.m_config.m_cur = r;
@@ -445,6 +450,7 @@ const char *mm_machine_start(const game_driver *drv, bool (*load)(const game_dri
 	if (mm_error()) return mm_error();
 	for (cpu_device *c = m.m_cpus; c; c = c->m_nextcpu) for (address_space *sp : c->m_space) if (sp) sp->compile(0, sp->m_blk ? 0xffffff : 0xffff);
 	drv->init(r); /* may rearrange the graphics' ROMs */
+	each([](device_t *d) { d->device_config_complete(); });
 	each([](device_t *d) { d->device_post_config(); if (d->m_gfxif) d->m_gfxif->decode_gfx(); });
 	each([](device_t *d) { if (d != g_machine->m_root) d->device_start(); });
 	if (mm_error()) return mm_error();

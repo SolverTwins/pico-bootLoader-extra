@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; ./hb.sh atari16 mame/games_atari16.cpp mame/atarisy2.cpp mame/gauntlet.cpp mame/atarisy1.cpp mame/klax.cpp mame/atarimo.cpp mame/slapstic.cpp mame/t11.cpp mame/tms5220.cpp 2>&1 | cut -c1-230

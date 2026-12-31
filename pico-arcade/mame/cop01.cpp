@@ -698,6 +698,7 @@ void cop01_state::machine_reset()
 
 void cop01_state::cop01_base(machine_config &config)
 {
+	cpu_device::s_keep = true; // mini-MAME: its sound CPU polls the latch too
 	constexpr XTAL MAINCPU_CLOCK = XTAL(12'000'000);
 
 	// basic machine hardware

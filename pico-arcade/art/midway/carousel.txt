@@ -1,16 +1,1 @@
-defender defender.ppm 0 0 292 240
-stargate stargate.ppm 0 0 292 240
-joust joust.ppm 0 0 292 240
-robotron robotron.ppm 0 0 292 240
-sinistar sinistar.ppm 0 0 240 292 vertical
-bubbles bubbles.ppm 0 0 292 240
-splat splat.ppm 0 0 292 240
-tapper tapper.ppm 0 0 256 240
-tron tron.ppm 0 0 240 256 vertical
-shollow shollow.ppm 0 0 240 256 vertical
-spyhunt spyhunt.ppm 0 0 240 240 vertical
-domino domino.ppm 0 0 256 240
-timber timber.ppm 0 0 256 240
-journey journey.ppm 0 0 240 256 vertical
-kick kick.ppm 0 0 240 256 vertical
-wacko wacko.ppm 0 0 256 240
+# bubbles defender domino journey joust kick rampage robotron shollow sinistar splat spyhunt stargate tapper timber tron wacko

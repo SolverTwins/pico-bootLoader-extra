@@ -48,7 +48,10 @@ static void compute_tables(void)
 
 static inline uint8_t read_byte(const oki6295_t *chip, uint32_t offset)
 {
-    return chip->rom[offset & chip->rom_mask];
+    offset &= chip->rom_mask;
+    if (offset >= chip->bank_lo)
+        offset += chip->bank_add;
+    return chip->rom[offset];
 }
 
 void oki6295_init(oki6295_t *chip, const uint8_t *rom, uint32_t rom_size, uint32_t clock, int pin7_high,
@@ -56,6 +59,8 @@ void oki6295_init(oki6295_t *chip, const uint8_t *rom, uint32_t rom_size, uint32
 {
     compute_tables();
     chip->rom = rom;
+    chip->bank_lo = ~0u;
+    chip->bank_add = 0;
     uint32_t mask = 1;
     while (mask < rom_size)
         mask <<= 1;

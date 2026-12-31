@@ -36,7 +36,7 @@ index ecc88f0..f3f4ee1 100644
  extern const unsigned int DefaultSS160_444_len;
  #define DEFAULT_SS DefaultSS160_444
 diff --git a/FrensHelpers.cpp b/FrensHelpers.cpp
-index 35c3c60..67f8e7b 100644
+index 35c3c60..ccbfe40 100644
 --- a/FrensHelpers.cpp
 +++ b/FrensHelpers.cpp
 @@ -17,6 +17,10 @@
@@ -50,7 +50,24 @@ index 35c3c60..67f8e7b 100644
  #if CFG_TUH_RPI_PIO_USB && PICO_RP2350
  #include "bsp/board_api.h"
  // No TinyUSB bsp "board.h": the PIO USB D+ pin comes from the board header or
-@@ -290,7 +294,16 @@ namespace Frens
+@@ -114,6 +118,7 @@ int maxRomSize = 0;
+ int maxOversizeRomSize = 0; // see FrensHelpers.h
+ extern char __StackLimit; // end of the heap region (linker script)
+ 
++extern "C" void frensLeaving() __attribute__((weak)); // see rebootToBootloader()
+ namespace Frens
+ {
+     static uint32_t crcOfRom = 0;
+@@ -172,6 +177,8 @@ namespace Frens
+ 
+     void rebootToBootloader()
+     {
++        if (frensLeaving)
++            frensLeaving(); // an application of its own to go back to: it need not return
+         watchdog_hw->scratch[LOADER_RETURN_SCRATCH] = LOADER_RETURN_MAGIC;
+         watchdog_reboot(0, 0, 0);
+         for (;;) tight_loop_contents();
+@@ -290,7 +297,16 @@ namespace Frens
       // casts this buffer to uint32_t* and reads it with ldmia, which hard-faults
       // on Cortex-M if the base is not 4-byte aligned. Plain uint16_t arrays only
       // get 2-byte alignment, so the fault depends on .bss layout (HW_CONFIG).
@@ -68,7 +85,7 @@ index 35c3c60..67f8e7b 100644
  #endif
     
     
-@@ -411,8 +424,9 @@ namespace Frens
+@@ -411,8 +427,9 @@ namespace Frens
          return hstx_setFrameSize(width, height);
  #elif FRAMEBUFFERISPOSSIBLE
          // the TMDS encoder works in groups of 4 pixels
@@ -80,7 +97,7 @@ index 35c3c60..67f8e7b 100644
              return false;
          frameSizeDVI = (uint32_t)width | (uint32_t)height << 16;
          return true;
-@@ -1078,6 +1092,12 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1078,6 +1095,12 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          hstx_setScanLines(scanLine ? 1 : 0);
          hstx_setAspectRatio87(scaleMode8_7_ ? 1 : 0);
          hstx_setScanLineType(settings.scanlineType);
@@ -93,7 +110,7 @@ index 35c3c60..67f8e7b 100644
  #endif
          return scaleMode8_7_;
      }
-@@ -1882,6 +1902,54 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1882,6 +1905,54 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
  
      static WORD *buffer;
  
@@ -148,7 +165,7 @@ index 35c3c60..67f8e7b 100644
  #if HSTX_CUSTOM_FRAME_SIZE && FRAMEBUFFERISPOSSIBLE
      /// Core1: one frame of a framebuffer that is not 320x240 (setFrameSize()).
      /// Each output line shows the row under its centre, so every row is on one
-@@ -1899,12 +1967,215 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1899,12 +1970,215 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              uint32_t end = line + 1;
              while (end < lines && (2 * end + 1) * h / (2 * lines) == row)
                  end++;
@@ -365,7 +382,7 @@ index 35c3c60..67f8e7b 100644
      /// @brief Render function in core1 to render the framebuffers
      /// @param
      /// @return
-@@ -1934,7 +2205,7 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -1934,7 +2208,7 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              {
                  // processScanLineFunction(line - startLine, framebufferCore1, buffer);
                  // point buffer to correct scanline
@@ -374,7 +391,7 @@ index 35c3c60..67f8e7b 100644
                  if (scaleMode8_7_)
                  {
                      // printf("8_7 Scaling\n");
-@@ -2163,8 +2434,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2163,8 +2437,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // (flashProgressBegin()) started them already.
          startLcdLines(marginTop, marginBottom, audioBufferSize);
  #elif FRENS_VIDEO_PICODVI
@@ -388,7 +405,7 @@ index 35c3c60..67f8e7b 100644
  
  //    dvi_->setAudioFreq(48000, 25200, 6144);
  #if 0
-@@ -2188,6 +2464,20 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2188,6 +2467,20 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // dvi_->setScanLine(true);
          // 空サンプル詰めとく
          dvi_->getAudioRingBuffer().advanceWritePointer(255);
@@ -409,7 +426,7 @@ index 35c3c60..67f8e7b 100644
  #else
          // Already running when a write into flash showed its progress screen.
          if (!hstxStarted)
-@@ -2420,6 +2710,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2420,6 +2713,13 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
      {
          dumpHeapStats("initAll/enter");
          byteSwapped = swapbytes;
@@ -423,7 +440,7 @@ index 35c3c60..67f8e7b 100644
  #if FRENS_LCD_LINES
          // for startLcdLines() when flashProgressBegin() needs the screen before initDVandAudio()
          lcdMarginTop = marginTop;
-@@ -2482,6 +2779,10 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2482,6 +2782,10 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
              dumpHeapStats("initAll/postInitSD");
              FrensSettings::loadsettings();
              dumpHeapStats("initAll/postLoadSettings");
@@ -434,7 +451,7 @@ index 35c3c60..67f8e7b 100644
  #if LCD_ST7789
              // before anything starts the screen (flashrom's progress screen included)
              loadLcdSettings();
-@@ -2581,7 +2882,24 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2581,7 +2885,24 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
        
          if (usingFramebuffer)
          {   
@@ -459,7 +476,7 @@ index 35c3c60..67f8e7b 100644
          }
          else
          {
-@@ -2925,6 +3243,22 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -2925,6 +3246,22 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          // Slow the flash down before clk_sys goes up, or clone boards with a 104 MHz
          // QSPI part hard-fault on the first instruction fetched at the new clock.
          relaxFlashTimingForClock(cpuFreqKHz);
@@ -482,7 +499,7 @@ index 35c3c60..67f8e7b 100644
  #endif
          set_sys_clock_khz(cpuFreqKHz, true);
          sleep_ms(100);
-@@ -3299,6 +3633,9 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
+@@ -3299,6 +3636,9 @@ const char *storage_get_flash_manufacturer_name(uint8_t manufacturerId)
          level = std::clamp(level, FRENS_VOLUME_MIN, FRENS_VOLUME_MAX);
          EXT_AUDIO_SETVOLUME(level);  // TLV320 DAC; no-op without one
          pwm_audio_set_volume(level); // PWM output; no-op without one

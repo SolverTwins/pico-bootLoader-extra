@@ -127,6 +127,7 @@ public:
 	u8 opcode_r(offs_t offset);
 	sei80bu_device &set_device_rom_tag(const char *t) { m_rtag = t; return *this; }
 	u8 read_byte(offs_t a) { return m_rom[a]; }
+	sei80bu_device &whole() { m_whole = true; return *this; } bool m_whole = false; /* all of the ROM, not only its first 8 KB */
 	const char *m_rtag = nullptr; const u8 *m_rom = nullptr;
 
 protected:

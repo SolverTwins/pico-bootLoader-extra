@@ -107,6 +107,7 @@ set(LD_CORE_SRC
 
 add_executable(${projectname}
     main.cpp
+    launch.cpp
     splash.cpp
     art/carousel_art.c
     pico_shared/carousel.cpp

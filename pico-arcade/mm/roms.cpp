@@ -17,7 +17,7 @@ static u32 crcof(const char *h) { return h && h[0] == 'R' ? u32(strtoul(h + 1, n
 static u8 kind(const rom_entry &e) { return u8(e.flags & 15); }
 /* a file's whole length: its parts, and those after it */
 static u32 filelen(const rom_entry *e) { u32 n = e->len; for (++e; kind(*e) == ROME_CONT || kind(*e) == ROME_IGNORE || kind(*e) == ROME_RELOAD; ++e) { if (kind(*e) == ROME_CONT || kind(*e) == ROME_IGNORE) n += e->len; } return n; }
-static bool needed(const rom_entry &e) { return kind(e) == ROME_FILE && !(e.flags & (1u << 22)) && e.hash && e.hash[0] == 'R'; }
+static bool needed(const rom_entry &e) { return kind(e) == ROME_FILE && !(e.flags & (3u << 22)) && e.hash && e.hash[0] == 'R'; }
 
 /* everything in the folder, as (crc, size, where) */
 struct found_t { u32 crc, size, comp, ofs; u16 name; u8 method, zip; };
@@ -125,7 +125,19 @@ static void into(void *x, const u8 *src, u32 pos, u32 n)
 	{
 		if (kind(*e) == ROME_RELOAD) at = 0;
 		const u32 a = std::max(at, pos), b = std::min(at + e->len, pos + n);
-		if (a < b && kind(*e) != ROME_IGNORE) put(t.r, *e, kind(*e) == ROME_RELOAD && (e->flags & (1u << 20)) ? 0 : flags, src + (a - pos), a - at, b - a);
+		if (a < b && kind(*e) != ROME_IGNORE)
+		{
+			const u32 fl = kind(*e) == ROME_RELOAD && (e->flags & (1u << 20)) ? 0 : flags; u32 c = a;
+			/* what a reload covers afterwards is its own: the file comes in pieces, to all of them at once */
+			const rom_entry *n = e + 1; while (kind(*n) == ROME_CONT || kind(*n) == ROME_IGNORE) n++;
+			if (!(fl & ((1u << 21) | 0x3f0 | ROM_NIBBLE_HI | ROM_NIBBLE_LO)) && kind(*n) == ROME_RELOAD && !(n->ofs >= e->ofs + e->len || n->ofs + n->len <= e->ofs) && n->ofs != e->ofs)
+			{
+				const u32 lo = n->ofs > e->ofs ? at + (n->ofs - e->ofs) : at, hi = at + (n->ofs + n->len - e->ofs); /* in the file */
+				if (c < lo) { const u32 q = std::min(b, lo); put(t.r, *e, fl, src + (c - pos), c - at, q - c); c = q; }
+				if (c < b && c < hi) c = std::min(b, hi);
+			}
+			if (c < b) put(t.r, *e, fl, src + (c - pos), c - at, b - c);
+		}
 		at += e->len;
 	}
 }
@@ -149,6 +161,7 @@ static bool load(const game_driver *d)
 	{
 		if (e->flags & (1u << 22)) break; /* another choice of BIOS */
 		into_t t = {r, e}; const u32 len = filelen(e);
+		if ((e->flags & (1u << 23)) && e->hash) { if (const found_t *f = look(s, crcof(e->hash), len)) { if (!extract(s, *f, tmp, into, &t)) memset(r->base(), 0, r->bytes()); } }
 		if (needed(*e) && !logic(r->m_name)) { const found_t *f = look(s, crcof(e->hash), len); ok = f && extract(s, *f, tmp, into, &t); if (!ok) mm_fatal("file not read", e->name); }
 		else { memset(tmp, 0, PIECE); for (u32 o = 0; o < len; o += PIECE) into(&t, tmp, o, std::min(len - o, PIECE)); }
 		break;

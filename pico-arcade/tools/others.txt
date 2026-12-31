@@ -1,0 +1,290 @@
+# The games of the other programs: title | folder | program | file of its last game | number | picture
+Bubble Bobble | /roms/arcade/BUBLBOBL | picoBubbleBobble.uf2 | /SAVES/BUBLBOBL/LASTSET.TXT | 0 | bublbobl
+Double Dragon | /roms/arcade/DDRAGON | picoDDragon.uf2 | /SAVES/DDRAGON/LASTSET.TXT | 0 | ddragon
+Double Dragon II | /roms/arcade/DDRAGON2 | picoDDragon.uf2 | /SAVES/DDRAGON/LASTSET.TXT | 1 | ddragon2
+Salamander | /roms/arcade/SALAMAND | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 0 | salamand
+Lifeforce | /roms/arcade/LIFEFRCE | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 1 | lifefrce
+Nemesis | /roms/arcade/NEMESIS | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 2 | nemesis
+Gradius | /roms/arcade/GRADIUS | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 3 | gradius
+TwinBee | /roms/arcade/TWINBEE | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 4 | twinbee
+Galactic Warriors | /roms/arcade/GWARRIOR | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 5 | gwarrior
+Black Panther | /roms/arcade/BLKPNTHR | extra_Konami6_Nemesis.uf2 | /SAVES/GRADIUS/LASTSET.TXT | 6 | blkpnthr
+Gradius II - GOFER no Yabou | /roms/arcade/GRADIUS2 | extra_Konami7_GradiusII-III_PSRAM.uf2 | /SAVES/GRADIUS2/LASTSET.TXT | 0 | gradius2
+Vulcan Venture | /roms/arcade/VULCAN | extra_Konami7_GradiusII-III_PSRAM.uf2 | /SAVES/GRADIUS2/LASTSET.TXT | 1 | vulcan
+Gradius III | /roms/arcade/GRADIUS3 | extra_Konami7_GradiusII-III_PSRAM.uf2 | /SAVES/GRADIUS2/LASTSET.TXT | 2 | gradius3
+Devil World | /roms/arcade/DEVILW | extra_Konami7_GradiusII-III_PSRAM.uf2 | /SAVES/GRADIUS2/LASTSET.TXT | 3 | devilw
+RoboCop | /roms/arcade/ROBOCOP | picoRoboCop.uf2 | /SAVES/ROBOCOP/LASTSET.TXT | 0 | robocop
+RoboCop 2 | /roms/arcade/ROBOCOP2 | picoRoboCop2.uf2 | /SAVES/ROBOCOP2/LASTSET.TXT | 0 | robocop2
+Golden Axe | /roms/arcade/GOLDNAXE | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 0 | goldnaxe
+Aurail | /roms/arcade/AURAIL | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 1 | aurail
+Altered Beast | /roms/arcade/ALTBEAST | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 2 | altbeast
+Wonder Boy III | /roms/arcade/WB3 | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 3 | wb3
+Dynamite Dux | /roms/arcade/DDUX | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 4 | ddux
+SDI | /roms/arcade/SDI | picoSystem16.uf2 | /SAVES/SYSTEM16/LASTSET.TXT | 5 | sdi
+Zero Wing | /roms/arcade/ZEROWING | picoToaplan.uf2 | /SAVES/TOAPLAN/LASTSET.TXT | 0 | zerowing
+Hellfire | /roms/arcade/HELLFIRE | picoToaplan.uf2 | /SAVES/TOAPLAN/LASTSET.TXT | 1 | hellfire
+Out Zone | /roms/arcade/OUTZONE | picoToaplan.uf2 | /SAVES/TOAPLAN/LASTSET.TXT | 2 | outzone
+Truxton | /roms/arcade/TRUXTON | picoToaplan.uf2 | /SAVES/TOAPLAN/LASTSET.TXT | 3 | truxton
+Rastan | /roms/arcade/RASTAN | picoRastan.uf2 |  |  | rastan
+Contra | /roms/arcade/CONTRA | picoContra.uf2 |  |  | contra
+Ghouls'n Ghosts | /roms/arcade/GHOULS | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 0 | ghouls
+Strider | /roms/arcade/STRIDER | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 1 | strider
+Forgotten Worlds | /roms/arcade/FORGOTTN | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 2 | forgottn
+Dynasty Wars | /roms/arcade/DYNWAR | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 3 | dynwar
+Willow | /roms/arcade/WILLOW | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 4 | willow
+U.N. Squadron | /roms/arcade/UNSQUAD | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 5 | unsquad
+Final Fight | /roms/arcade/FFIGHT | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 6 | ffight
+Magic Sword | /roms/arcade/MSWORD | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 7 | msword
+Mega Twins | /roms/arcade/MTWINS | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 8 | mtwins
+Nemo | /roms/arcade/NEMO | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 9 | nemo
+Carrier Air Wing | /roms/arcade/CAWING | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 10 | cawing
+Three Wonders | /roms/arcade/3WONDERS | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 11 | 3wonders
+The King of Dragons | /roms/arcade/KOD | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 12 | kod
+Captain Commando | /roms/arcade/CAPTCOMM | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 13 | captcomm
+Knights of the Round | /roms/arcade/KNIGHTS | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 14 | knights
+1941: Counter Attack | /roms/arcade/1941 | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 15 | 1941
+Mercs | /roms/arcade/MERCS | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 16 | mercs
+Varth | /roms/arcade/VARTH | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 17 | varth
+Street Fighter II | /roms/arcade/SF2 | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 18 | sf2
+Street Fighter II': Champion Edition | /roms/arcade/SF2CE | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 19 | sf2ce
+Street Fighter II': Hyper Fighting | /roms/arcade/SF2HF | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 20 | sf2hf
+Mega Man: The Power Battle | /roms/arcade/MEGAMAN | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 21 | megaman
+Street Fighter Zero | /roms/arcade/SFZCH | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 22 | sfzch
+Warriors of Fate | /roms/arcade/WOF | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 23 | wof
+Cadillacs and Dinosaurs | /roms/arcade/DINO | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 24 | dino
+The Punisher | /roms/arcade/PUNISHER | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 25 | punisher
+Saturday Night Slam Masters | /roms/arcade/SLAMMAST | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 26 | slammast
+Muscle Bomber Duo | /roms/arcade/MBOMBRD | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 27 | mbombrd
+Tenchi wo Kurau II | /roms/arcade/WOFCH | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 28 | wofch
+Quiz & Dragons | /roms/arcade/QAD | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 29 | qad
+Capcom World 2 | /roms/arcade/CWORLD2J | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 30 | cworld2j
+Quiz Tonosama no Yabou 2 | /roms/arcade/QTONO2J | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 31 | qtono2j
+Pokonyan! Balloon | /roms/arcade/POKONYAN | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 32 | pokonyan
+Gulun.Pa! | /roms/arcade/GULUNPA | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 33 | gulunpa
+Pang! 3 | /roms/arcade/PANG3 | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 34 | pang3
+Ganbare! Marine Kun | /roms/arcade/GANBARE | picoCPS1.uf2 | /SAVES/CPS1/LASTSET.TXT | 35 | ganbare
+Galaga '88 | /roms/arcade/GALAGA88 | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 0 | galaga88
+Pac-Mania | /roms/arcade/PACMANIA | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 1 | pacmania
+Splatterhouse | /roms/arcade/SPLATTER | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 2 | splatter
+Dragon Spirit | /roms/arcade/DSPIRIT | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 3 | dspirit
+Shadowland | /roms/arcade/SHADOWLD | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 4 | shadowld
+Dangerous Seed | /roms/arcade/DANGSEED | picoNamcoS1.uf2 | /SAVES/NAMCOS1/LASTSET.TXT | 5 | dangseed
+Pac-Man | /roms/arcade/PACMAN | picoGalagino.uf2 |  |  | puckman
+Galaga | /roms/arcade/GALAGA | picoGalagino.uf2 |  |  | galaga
+Donkey Kong | /roms/arcade/DONKEYKONG | picoGalagino.uf2 |  |  | dkong
+Frogger | /roms/arcade/FROGGER | picoGalagino.uf2 |  |  | frogger
+Dig Dug | /roms/arcade/DIGDUG | picoGalagino.uf2 |  |  | digdug
+1942 | /roms/arcade/1942 | picoGalagino.uf2 |  |  | 1942
+Ali Baba | /roms/arcade/ALIBABA | picoGalagino.uf2 |  |  | alibaba
+Amidar | /roms/arcade/AMIDAR | picoGalagino.uf2 |  |  | amidar
+Anteater | /roms/arcade/ANTEATER | picoGalagino.uf2 |  |  | anteater
+Bagman | /roms/arcade/BAGMAN | picoGalagino.uf2 |  |  | bagman
+Bomb Jack | /roms/arcade/BOMBJACK | picoGalagino.uf2 |  |  | bombjack
+Bump 'n' Jump | /roms/arcade/BUMPNJUMP | picoGalagino.uf2 |  |  | brubber
+BurgerTime | /roms/arcade/BURGERTIME | picoGalagino.uf2 |  |  | btime
+Circus Charlie | /roms/arcade/CIRCUSCHARLIE | picoGalagino.uf2 |  |  | circusc
+Crush Roller | /roms/arcade/CRUSHROLLER | picoGalagino.uf2 |  |  | crush
+Donkey Kong 3 | /roms/arcade/DONKEYKONG3 | picoGalagino.uf2 |  |  | dkong3
+Donkey Kong Jr. | /roms/arcade/DONKEYKONGJR | picoGalagino.uf2 |  |  | dkongjr
+Eyes | /roms/arcade/EYES | picoGalagino.uf2 |  |  | eyes
+Fantasy | /roms/arcade/FANTASY | picoGalagino.uf2 |  |  | fantasyu
+Galaxian | /roms/arcade/GALAXIAN | picoGalagino.uf2 |  |  | galaxian
+Gaplus | /roms/arcade/GAPLUS | picoGalagino.uf2 |  |  | gaplus
+Gyruss | /roms/arcade/GYRUSS | picoGalagino.uf2 |  |  | gyruss
+Lady Bug | /roms/arcade/LADYBUG | picoGalagino.uf2 |  |  | ladybug
+Lizard Wizard | /roms/arcade/LIZARDWIZARD | picoGalagino.uf2 |  |  | lizwiz
+Mappy | /roms/arcade/MAPPY | picoGalagino.uf2 |  |  | mappy
+Moon Cresta | /roms/arcade/MOONCRESTA | picoGalagino.uf2 |  |  | mooncrst
+Mr. Do! | /roms/arcade/MRDO | picoGalagino.uf2 |  |  | mrdo
+Mr. TNT | /roms/arcade/MRTNT | picoGalagino.uf2 |  |  | mrtnt
+Ms. Pac-Man | /roms/arcade/MSPACMAN | picoGalagino.uf2 |  |  | mspacman
+Nibbler | /roms/arcade/NIBBLER | picoGalagino.uf2 |  |  | nibbler
+Pengo | /roms/arcade/PENGO | picoGalagino.uf2 |  |  | pengo
+Phoenix | /roms/arcade/PHOENIX | picoGalagino.uf2 |  |  | phoenix
+Pinball Action | /roms/arcade/PINBALLACTION | picoGalagino.uf2 |  |  | pbaction
+Pooyan | /roms/arcade/POOYAN | picoGalagino.uf2 |  |  | pooyan
+Roc'n Rope | /roms/arcade/ROCNROPE | picoGalagino.uf2 |  |  | rocnrope
+Scramble | /roms/arcade/SCRAMBLE | picoGalagino.uf2 |  |  | scramble
+Space Invaders | /roms/arcade/SPACEINVADERS | picoGalagino.uf2 |  |  | invaders
+Star Force | /roms/arcade/STARFORCE | picoGalagino.uf2 |  |  | starforc
+Super Cobra | /roms/arcade/SUPERCOBRA | picoGalagino.uf2 |  |  | scobra
+The Glob | /roms/arcade/THEGLOB | picoGalagino.uf2 |  |  | suprglob
+Time Pilot | /roms/arcade/TIMEPILOT | picoGalagino.uf2 |  |  | timeplt
+Tower of Druaga | /roms/arcade/TOWEROFDRUAGA | picoGalagino.uf2 |  |  | todruaga
+Turtles | /roms/arcade/TURTLES | picoGalagino.uf2 |  |  | turtles
+Tutankham | /roms/arcade/TUTANKHAM | picoGalagino.uf2 |  |  | tutankhm
+Van-Van Car | /roms/arcade/VANVANCAR | picoGalagino.uf2 |  |  | vanvan
+Vanguard | /roms/arcade/VANGUARD | picoGalagino.uf2 |  |  | vanguard
+Xevious | /roms/arcade/XEVIOUS | picoGalagino.uf2 |  |  | xevious
+Green Beret | /roms/arcade/GREENBERET | extra_Konami1_GreenBeret.uf2 |  |  | gberet
+Hyper Sports | /roms/arcade/HYPERSPORTS | extra_Konami1_GreenBeret.uf2 |  |  | hyperspt
+Jail Break | /roms/arcade/JAILBREAK | extra_Konami1_GreenBeret.uf2 |  |  | jailbrek
+Konami's Ping-Pong | /roms/arcade/PINGPONG | extra_Konami1_GreenBeret.uf2 |  |  | pingpong
+Mikie | /roms/arcade/MIKIE | extra_Konami1_GreenBeret.uf2 |  |  | mikie
+Mr. Goemon | /roms/arcade/MRGOEMON | extra_Konami1_GreenBeret.uf2 |  |  | mrgoemon
+Road Fighter | /roms/arcade/ROADFIGHTER | extra_Konami1_GreenBeret.uf2 |  |  | roadf
+Shao-lin's Road | /roms/arcade/SHAOLINSROAD | extra_Konami1_GreenBeret.uf2 |  |  | shaolins
+Super Basketball | /roms/arcade/SUPERBASKETBALL | extra_Konami1_GreenBeret.uf2 |  |  | sbasketb
+Time Pilot '84 | /roms/arcade/TIMEPILOT84 | extra_Konami1_GreenBeret.uf2 |  |  | tp84
+Track & Field | /roms/arcade/TRACKANDFIELD | extra_Konami1_GreenBeret.uf2 |  |  | trackfld
+Yie Ar Kung-Fu | /roms/arcade/YIEARKUNGFU | extra_Konami1_GreenBeret.uf2 |  |  | yiear
+Space Ace | /roms/arcade/SPACEACE | extra_Laserdisc.uf2 |  |  | spaceace
+Dragon's Lair | /roms/arcade/DLAIR | extra_Laserdisc.uf2 |  |  | dlair
+Cliff Hanger | /roms/arcade/CLIFFHGR | extra_Laserdisc.uf2 |  |  | cliffhgr
+Super Don Quix-ote | /roms/arcade/SUPERDQ | extra_Laserdisc.uf2 |  |  | superdq
+Dragon's Lair 2 | /roms/arcade/DLAIR2 | extra_Laserdisc.uf2 |  |  | dlair2
+M.A.C.H. 3 | /roms/arcade/MACH3 | extra_Laserdisc.uf2 |  |  | mach3
+Us vs. Them | /roms/arcade/USVSTHEM | extra_Laserdisc.uf2 |  |  | usvsthem
+Cobra Command | /roms/arcade/COBRAM3 | extra_Laserdisc.uf2 |  |  | cobram3
+1943: The Battle of Midway | /roms/arcade/1943 | pico1943.uf2 |  |  | 1943
+1943 Kai: Midway Kaisen | /roms/arcade/1943KAI | pico1943.uf2 |  |  | 1943kai
+Out Run | /roms/ORUN | picoOutRun.uf2 |  |  | outrun
+# Neo Geo: the number is the names that its folder, zip or .neo may have; a ! before them: its graphics do not fit, and are read from the card as it plays
+NAM-1975 | /roms/neogeo/nam1975 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | nam1975 | nam1975
+Baseball Stars Professional | /roms/neogeo/bstars | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | bstars,bstarsh | bstars
+Top Player's Golf | /roms/neogeo/tpgolf | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | tpgolf | tpgolf
+Mahjong Kyo Retsuden | /roms/neogeo/mahretsu | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | mahretsu | mahretsu
+Riding Hero | /roms/neogeo/ridhero | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ridhero,ridheroh | ridhero
+Alpha Mission II / ASO II - Last Guardian | /roms/neogeo/alpham2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | alpham2,alpham2p | alpham2
+Cyber-Lip | /roms/neogeo/cyberlip | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | cyberlip | cyberlip
+The Super Spy | /roms/neogeo/superspy | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | superspy | superspy
+Mutation Nation | /roms/neogeo/mutnat | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | mutnat | mutnat
+King of the Monsters (set 1) | /roms/neogeo/kotm | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | kotm,kotmh | kotm
+Sengoku / Sengoku Denshou | /roms/neogeo/sengoku | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sengoku,sengokuh | sengoku
+Burning Fight | /roms/neogeo/burningf | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | burningf,burningfh,burningfpa,burningfpb,burningfp,brningfh,brningfp,brnngfpa | burningf
+League Bowling | /roms/neogeo/lbowling | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | lbowling | lbowling
+Ghost Pilots | /roms/neogeo/gpilots | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | gpilots,gpilotsh,gpilotsp | gpilots
+Puzzled / Joy Joy Kid | /roms/neogeo/joyjoy | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | joyjoy | joyjoy
+Quiz Daisousa Sen - The Last Count Down | /roms/neogeo/quizdais | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | quizdais,quizdaisk,quizdask | quizdais
+Last Resort | /roms/neogeo/lresort | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | lresort,lresortp | lresort
+Eight Man | /roms/neogeo/eightman | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | eightman | eightman
+Legend of Success Joe / Ashita no Joe Densetsu | /roms/neogeo/legendos | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | legendos | legendos
+2020 Super Baseball (set 1) | /roms/neogeo/2020bb | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | 2020bb,2020bba,2020bbh | 2020bb
+Soccer Brawl | /roms/neogeo/socbrawl | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | socbrawl,socbrawlh,scbrawlh | socbrawl
+Fatal Fury - King of Fighters / Garou Densetsu - Shukumei no Tatakai | /roms/neogeo/fatfury1 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fatfury1 | fatfury1
+Robo Army | /roms/neogeo/roboarmy | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | roboarmy,roboarmya,roboarma | roboarmy
+Football Frenzy | /roms/neogeo/fbfrenzy | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fbfrenzy | fbfrenzy
+King of the Monsters 2 - The Next Thing | /roms/neogeo/kotm2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | kotm2,kotm2a,kotm2p | kotm2
+Sengoku 2 / Sengoku Denshou 2 | /roms/neogeo/sengoku2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sengoku2 | sengoku2
+Baseball Stars 2 | /roms/neogeo/bstars2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | bstars2 | bstars2
+Quiz Meitantei Neo & Geo - Quiz Daisousa Sen part 2 | /roms/neogeo/quizdai2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | quizdai2 | quizdai2
+3 Count Bout / Fire Suplex | /roms/neogeo/3countb | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | 3countb | 3countb
+Art of Fighting / Ryuuko no Ken | /roms/neogeo/aof | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | aof | aof
+Samurai Shodown / Samurai Spirits | /roms/neogeo/samsho | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | samsho,samshoh | samsho
+Top Hunter - Roddy & Cathy | /roms/neogeo/tophuntr | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | tophuntr,tophuntrh,tphuntrh | tophuntr
+Fatal Fury 2 / Garou Densetsu 2 - Arata-naru Tatakai | /roms/neogeo/fatfury2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fatfury2 | fatfury2
+Super Sidekicks / Tokuten Ou | /roms/neogeo/ssideki | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ssideki | ssideki
+The King of Fighters '94 | /roms/neogeo/kof94 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | kof94 | kof94
+Art of Fighting 2 / Ryuuko no Ken 2 | /roms/neogeo/aof2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | aof2,aof2a | aof2
+Fatal Fury Special / Garou Densetsu Special | /roms/neogeo/fatfursp | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fatfursp,fatfurspa,ftfurspa | fatfursp
+Savage Reign / Fu'un Mokushiroku - Kakutou Sousei | /roms/neogeo/savagere | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | savagere | savagere
+Super Sidekicks 2 - The World Championship / Tokuten Ou 2 - Real Fight Football | /roms/neogeo/ssideki2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ssideki2 | ssideki2
+Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen | /roms/neogeo/samsho2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | samsho2,samsho2k,samsho2ka | samsho2
+Fatal Fury 3 - Road to the Final Victory / Garou Densetsu 3 - Haruka-naru Tatakai | /roms/neogeo/fatfury3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fatfury3 | fatfury3
+Super Sidekicks 3 - The Next Glory / Tokuten Ou 3 - Eikou e no Chousen | /roms/neogeo/ssideki3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ssideki3 | ssideki3
+The King of Fighters '95 | /roms/neogeo/kof95 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof95,kof95a,kof95h | kof95
+Samurai Shodown III / Samurai Spirits - Zankurou Musouken | /roms/neogeo/samsho3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !samsho3,samsho3h,fswords | samsho3
+Real Bout Fatal Fury / Real Bout Garou Densetsu | /roms/neogeo/rbff1 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !rbff1,rbff1a,rbff1k,rbff1ka | rbff1
+Art of Fighting 3 - The Path of the Warrior / Art of Fighting - Ryuuko no Ken Gaiden | /roms/neogeo/aof3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !aof3,aof3k | aof3
+The King of Fighters '96 | /roms/neogeo/kof96 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof96,kof96a,kof96h | kof96
+The Ultimate 11 - The SNK Football Championship / Tokuten Ou - Honoo no Libero | /roms/neogeo/ssideki4 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ssideki4 | ssideki4
+Kizuna Encounter - Super Tag Battle / Fu'un Super Tag Battle | /roms/neogeo/kizuna | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | kizuna,kizuna4p | kizuna
+Samurai Shodown IV - Amakusa's Revenge / Samurai Spirits - Amakusa Kourin | /roms/neogeo/samsho4 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !samsho4,samsho4k | samsho4
+Real Bout Fatal Fury Special / Real Bout Garou Densetsu Special | /roms/neogeo/rbffspec | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !rbffspec,rbffspeck,rbffspck | rbffspec
+The King of Fighters '97 | /roms/neogeo/kof97 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof97,kof97h,kof97k,kof97pls,kof97oro,kog | kof97
+The Last Blade / Bakumatsu Roman - Gekka no Kenshi | /roms/neogeo/lastblad | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !lastblad,lastbladh,lastsold,lstbladh | lastblad
+The Irritating Maze / Ultra Denryu Iraira Bou | /roms/neogeo/irrmaze | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | irrmaze | irrmaze
+Real Bout Fatal Fury 2 - The Newcomers / Real Bout Garou Densetsu 2 - The Newcomers | /roms/neogeo/rbff2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !rbff2,rbff2h,rbff2k | rbff2
+Metal Slug 2 - Super Vehicle-001/II | /roms/neogeo/mslug2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !mslug2,mslug2t | mslug2
+The King of Fighters '98 - The Slugfest / King of Fighters '98 - Dream Match Never Ends | /roms/neogeo/kof98 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof98,kof98a,kof98k,kof98ka,kof98h | kof98
+The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi | /roms/neogeo/lastbld2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !lastbld2 | lastbld2
+Neo-Geo Cup '98 - The Road to the Victory | /roms/neogeo/neocup98 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | neocup98 | neocup98
+Metal Slug X - Super Vehicle-001 | /roms/neogeo/mslugx | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !mslugx | mslugx
+Zupapa! | /roms/neogeo/zupapa | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | zupapa | zupapa
+Sengoku 3 / Sengoku Densho 2001 (set 1) | /roms/neogeo/sengoku3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !sengoku3,sengoku3a | sengoku3
+The King of Fighters 2001 | /roms/neogeo/kof2001 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof2001,kof2001h,cthd2003,ct2k3sp,ct2k3sa | kof2001
+The King of Fighters 2002 | /roms/neogeo/kof2002 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !kof2002,kof2002b,kf2k2pls,kf2k2pla,kf2k2mp,kf2k2mp2,kof10th,kf10thep,kf2k5uni,kof2k4se | kof2002
+Magician Lord | /roms/neogeo/maglord | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | maglord,maglordh | maglord
+Ninja Combat | /roms/neogeo/ncombat | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ncombat,ncombath | ncombat
+Blue's Journey / Raguy (ALM-001 ~ ALH-001) | /roms/neogeo/bjourney | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | bjourney,bjourneyh | bjourney
+Crossed Swords (ALM-002 ~ ALH-002) | /roms/neogeo/crsword | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | crsword | crsword
+Thrash Rally (ALM-003 ~ ALH-003) | /roms/neogeo/trally | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | trally | trally
+Ninja Commando | /roms/neogeo/ncommand | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ncommand | ncommand
+World Heroes (ALM-005) | /roms/neogeo/wh1 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | wh1,wh1h,wh1ha | wh1
+World Heroes 2 (ALM-006 ~ ALH-006) | /roms/neogeo/wh2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | wh2,wh2h | wh2
+World Heroes 2 Jet | /roms/neogeo/wh2j | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | wh2j | wh2j
+Aggressors of Dark Kombat / Tsuukai GANGAN Koushinkyoku | /roms/neogeo/aodk | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | aodk | aodk
+World Heroes Perfect | /roms/neogeo/whp | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | whp | whp
+Shougi no Tatsujin - Master of Shougi | /roms/neogeo/moshougi | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | moshougi | moshougi
+Over Top | /roms/neogeo/overtop | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | overtop | overtop
+Ninja Master's - Haoh-ninpo-cho | /roms/neogeo/ninjamas | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !ninjamas | ninjamas
+Twinkle Star Sprites | /roms/neogeo/twinspri | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | twinspri | twinspri
+Zintrick / Oshidashi Zentrix (bootleg of CD version) | /roms/neogeo/zintrckb | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | zintrckb | zintrckb
+Crossed Swords 2 (bootleg of CD version) | /roms/neogeo/crswd2bl | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | crswd2bl | crswd2bl
+Viewpoint | /roms/neogeo/viewpoin | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | viewpoin,viewpoinp | viewpoin
+Janshin Densetsu - Quest of Jongmaster | /roms/neogeo/janshin | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | janshin | janshin
+Pulstar | /roms/neogeo/pulstar | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !pulstar | pulstar
+Blazing Star | /roms/neogeo/blazstar | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !blazstar | blazstar
+Prehistoric Isle 2 | /roms/neogeo/preisle2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !preisle2 | preisle2
+Spin Master / Miracle Adventure | /roms/neogeo/spinmast | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | spinmast | spinmast
+Windjammers / Flying Power Disc | /roms/neogeo/wjammers | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | wjammers | wjammers
+Karnov's Revenge / Fighter's History Dynamite | /roms/neogeo/karnovr | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | karnovr | karnovr
+Street Hoop / Street Slam / Dunk Dream (DEM-004 ~ DEH-004) | /roms/neogeo/strhoop | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | strhoop | strhoop
+Ghostlop (prototype) | /roms/neogeo/ghostlop | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ghostlop | ghostlop
+Magical Drop II | /roms/neogeo/magdrop2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | magdrop2 | magdrop2
+Magical Drop III | /roms/neogeo/magdrop3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | magdrop3 | magdrop3
+Nightmare in the Dark | /roms/neogeo/nitd | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | nitd,nitdbl | nitd
+Gururin | /roms/neogeo/gururin | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | gururin | gururin
+Money Puzzle Exchanger / Money Idol Exchanger | /roms/neogeo/miexchng | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | miexchng | miexchng
+Dragon's Heaven (development board) | /roms/neogeo/dragonsh | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !dragonsh | dragonsh
+Panic Bomber | /roms/neogeo/panicbom | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | panicbom | panicbom
+Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den | /roms/neogeo/kabukikl | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | kabukikl | kabukikl
+Neo Bomberman | /roms/neogeo/neobombe | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | neobombe | neobombe
+Minasan no Okagesamadesu! Dai Sugoroku Taikai (MOM-001 ~ MOH-001) | /roms/neogeo/minasan | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | minasan | minasan
+Bakatonosama Mahjong Manyuuki (MOM-002 ~ MOH-002) | /roms/neogeo/bakatono | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | bakatono | bakatono
+Neo Turf Masters / Big Tournament Golf | /roms/neogeo/turfmast | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | turfmast | turfmast
+Metal Slug - Super Vehicle-001 | /roms/neogeo/mslug | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | mslug | mslug
+Zed Blade / Operation Ragnarok | /roms/neogeo/zedblade | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | zedblade | zedblade
+Strikers 1945 Plus | /roms/neogeo/s1945p | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !s1945p | s1945p
+Quiz King of Fighters (SAM-080 ~ SAH-080) | /roms/neogeo/quizkof | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | quizkof,quizkofk | quizkof
+Stakes Winner / Stakes Winner - GI Kinzen Seiha e no Michi | /roms/neogeo/stakwin | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | stakwin,stakwindev | stakwin
+Ragnagard / Shin-Oh-Ken | /roms/neogeo/ragnagrd | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !ragnagrd | ragnagrd
+Pleasure Goal / Futsal - 5 on 5 Mini Soccer | /roms/neogeo/pgoal | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | pgoal | pgoal
+Choutetsu Brikin'ger / Iron Clad (prototype) | /roms/neogeo/ironclad | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ironclad,ironclado,irnclado | ironclad
+Stakes Winner 2 | /roms/neogeo/stakwin2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | stakwin2 | stakwin2
+Shock Troopers (set 1) | /roms/neogeo/shocktro | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !shocktro,shocktroa,shcktroa | shocktro
+Shock Troopers - 2nd Squad | /roms/neogeo/shocktr2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !shocktr2,lans2004 | shocktr2
+Galaxy Fight - Universal Warriors | /roms/neogeo/galaxyfg | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | galaxyfg | galaxyfg
+Waku Waku 7 | /roms/neogeo/wakuwak7 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !wakuwak7 | wakuwak7
+Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083) | /roms/neogeo/pbobblen | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | pbobblen,pbobblenb,pbbblenb | pbobblen
+Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo) | /roms/neogeo/pbobbl2n | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | pbobbl2n | pbobbl2n
+Pochi and Nyaa (Ver 2.02) | /roms/neogeo/pnyaa | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | pnyaa,pnyaaa | pnyaa
+Chibi Maruko-chan: Maruko Deluxe Quiz | /roms/neogeo/marukodq | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | marukodq | marukodq
+Double Dragon (Neo-Geo) | /roms/neogeo/doubledr | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | doubledr | doubledr
+Voltage Fighter - Gowcaizer / Choujin Gakuen Gowcaizer | /roms/neogeo/gowcaizr | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | gowcaizr | gowcaizr
+Super Dodge Ball / Kunio no Nekketsu Toukyuu Densetsu | /roms/neogeo/sdodgeb | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sdodgeb | sdodgeb
+Tecmo World Soccer '96 | /roms/neogeo/twsoc96 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | twsoc96,tws96 | twsoc96
+Fight Fever / Wang Jung Wang (set 1) | /roms/neogeo/fightfev | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | fightfev,fightfeva,fghtfeva | fightfev
+Power Spikes II | /roms/neogeo/pspikes2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | pspikes2 | pspikes2
+Aero Fighters 2 / Sonic Wings 2 | /roms/neogeo/sonicwi2 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sonicwi2 | sonicwi2
+Aero Fighters 3 / Sonic Wings 3 | /roms/neogeo/sonicwi3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sonicwi3 | sonicwi3
+Pop 'n Bounce / Gapporin | /roms/neogeo/popbounc | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | popbounc | popbounc
+Idol Mahjong Final Romance 2 (Neo-Geo, bootleg of CD version) | /roms/neogeo/froman2b | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | froman2b | froman2b
+Andro Dunos | /roms/neogeo/androdun | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | androdun | androdun
+Puzzle De Pon! | /roms/neogeo/puzzledp | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | puzzledp | puzzledp
+Neo Mr. Do! | /roms/neogeo/neomrdo | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | neomrdo | neomrdo
+Goal! Goal! Goal! | /roms/neogeo/goalx3 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | goalx3 | goalx3
+Neo Drift Out - New Technology | /roms/neogeo/neodrift | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | neodrift | neodrift
+Breakers | /roms/neogeo/breakers | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | breakers | breakers
+Puzzle De Pon! R! | /roms/neogeo/puzzldpr | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | puzzldpr | puzzldpr
+Breakers Revenge | /roms/neogeo/breakrev | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !breakrev | breakrev
+Flip Shot | /roms/neogeo/flipshot | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | flipshot | flipshot
+Captain Tomaday | /roms/neogeo/ctomaday | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ctomaday | ctomaday
+Ganryu / Musashi Ganryuki | /roms/neogeo/ganryu | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | ganryu | ganryu
+Bang Bead | /roms/neogeo/bangbead | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | bangbead | bangbead
+Bang Bang Busters (2010 NCI release) | /roms/neogeo/b2b | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | b2b | b2b
+Metal Slug 4 | /roms/neogeo/mslug4 | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !mslug4,mslug4h,ms4plus | mslug4
+Matrimelee / Shin Gouketsuji Ichizoku Toukon | /roms/neogeo/matrim | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | !matrim,matrimbl | matrim
+Digger Man (prototype) | /roms/neogeo/diggerma | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | diggerma | diggerma
+Super Bubble Pop | /roms/neogeo/sbp | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | sbp | sbp
+Last Hope (bootleg AES to MVS conversion, no coin support) | /roms/neogeo/lasthope | picoNeoGeo.uf2 | /SAVES/NEOGEO/LASTSET.TXT | lasthope | lasthope

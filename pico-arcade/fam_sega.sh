@@ -1,1 +1,1 @@
-cd "$(dirname "$0")"; ./hb.sh sega mame/games_sega.cpp mame/{system1,system1_v,segacrpt_device,segacrp2_device,mc8123,z80pio,i8255}.cpp 2>&1 | cut -c1-230
+cd "$(dirname "$0")"; ./hb.sh sega mame/games_sega.cpp mame/system1.cpp mame/calorie.cpp mame/freekick.cpp mame/suprloco.cpp mame/i8255.cpp mame/mc8123.cpp mame/segacrpt_device.cpp mame/segacrp2_device.cpp mame/system1_v.cpp mame/z80pio.cpp 2>&1 | cut -c1-230

@@ -37,6 +37,7 @@
 #include "tusb.h"
 
 #include "FrensHelpers.h"
+#include "launch.h" // started by the finder (picoBuscador) with a game, and back to it
 #if FRENS_LCD_AUTO
 #include "drivers/lcd_auto/lcd_auto.h"
 #include "drivers/lcd_auto/lcd_touch.h"
@@ -1013,6 +1014,7 @@ static void startSet(int set)
 
 static void enterChooser()
 {
+    finderBack();
     running = -1;
     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
     int sel = readLastSet();
@@ -1029,6 +1031,14 @@ static void enterChooser()
 // Where the board goes after booting, or when a game is quit.
 static void enterSets()
 {
+    if (const char *f = finderGame())
+        for (int s = SAL_SET_NEMESIS; s < SAL_SET_COUNT; s++)
+            if (available[s] >= 0 && !strcmp(f, sal_sets[s].folder))
+            {
+                startSet(s);
+                return;
+            }
+    finderBack();
     if (navailable == 0)
     {
         state = State::NoSets;
@@ -1757,7 +1767,7 @@ static void processPerFrame()
         waitSound(); // core1 idle: Reset Game resets the sound board from here
         audioPending = false;
         g_settings_visibility =
-            (state == State::Game && navailable > 1) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
         int rval = showSettingsMenu(true);
 
         // menu.cpp saves only down the SAVE path; `settings` only ever holds
@@ -1781,7 +1791,7 @@ static void processPerFrame()
             dipsChanged = false;
             if (newDips)
                 sal_set_dips(dipPorts);
-            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
+            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game: back to the set menu
                 enterChooser();
             else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
             {
@@ -1894,6 +1904,7 @@ int main()
     // the display starts (see "The flash store").
     char dummyRom[FF_MAX_LFN];
     dummyRom[0] = 0;
+    launchReadMark();
     clearRestartMark();
     Frens::setPreVideoInitTask(prepareFlash);
     sdOk = Frens::initAll(dummyRom, SAL_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
@@ -1943,6 +1954,8 @@ int main()
 
     openFlashStore(); // without a card initAll() did not; the sets in it still play
     probeSets();
+    if (copiedSet >= 0)
+        finderGame(); // it came from the finder, perhaps
     if (copiedSet >= 0 && available[copiedSet] >= 0)
         startSet(copiedSet); // just copied into flash: started straight away
     else

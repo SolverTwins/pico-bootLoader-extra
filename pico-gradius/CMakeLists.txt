@@ -109,6 +109,7 @@ set(SAL_M68K_SRC
 
 add_executable(${projectname}
     main.cpp
+    launch.cpp
     splash.cpp
     ${SAL_CORE_SRC}
     ${SAL_M68K_SRC}

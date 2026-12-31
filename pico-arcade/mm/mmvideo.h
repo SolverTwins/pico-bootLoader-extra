@@ -35,7 +35,11 @@ template <typename T> class bitmap_specific
 {
 public:
 	using pixel_t = T;
+#ifdef MM_PIXCHECK
+	T &pix(s32 y, s32 x = 0) const { static T none; if (y < m_win.min_y || y > m_win.max_y) { if (x || y < m_win.min_y - 2 || y > m_win.max_y + 1) { static int n; if (n++ < 3) fprintf(stderr, "runtime error: pixel %d,%d outside %d-%d,%d-%d at %p\n", x, y, m_win.min_x, m_win.max_x, m_win.min_y, m_win.max_y, __builtin_return_address(0)); } if (!m_org) return none; } return m_org[y * m_row + x]; }
+#else
 	T &pix(s32 y, s32 x = 0) const { return m_org[y * m_row + x]; }
+#endif
 	T *raw_pixptr(s32 y, s32 x = 0) const { return &pix(y, x); }
 	void fill(u32 v) const { if (m_all) { for (u32 i = 0; i < m_all; i++) m_mem[i] = T(v); } else fill(v, m_win); }
 	void fill(u32 v, const rectangle &r0) const
@@ -43,7 +47,10 @@ public:
 	const rectangle &cliprect() const { return m_win; }
 	s32 width() const { return m_win.max_x + 1; } s32 height() const { return m_win.max_y + 1; } s32 rowpixels() const { return m_row; }
 	void window(T *mem, const rectangle &w, s32 row) { m_win = w; m_row = row; m_org = mem - w.min_y * row - w.min_x; }
-	void allocate(int, int) {}
+	bitmap_specific() {} bitmap_specific(int w, int h) { allocate(w, h); } bitmap_specific(std::nullptr_t) {} explicit bitmap_specific(int) {}
+	/* a whole bitmap, that keeps what was drawn: in the PSRAM */
+	void allocate(int w, int h) { m_mem = static_cast<T *>(mm_alloc(size_t(w) * h * sizeof(T), MM_COLD)); window(m_mem, rectangle(0, w - 1, 0, h - 1), w); fill(0); } void reset() {}
+	void plot_box(s32 x, s32 y, s32 w, s32 h, u32 v) { fill(v, rectangle(x, x + w - 1, y, y + h - 1)); }
 	bool valid() const { return m_org != nullptr; }
 	T *m_org = nullptr; s32 m_row = 0; rectangle m_win; bitmap_specific *m_nextreg = nullptr; T *m_mem = nullptr; u32 m_all = 0; /* before its first window: all of the memory */
 };
@@ -73,7 +80,7 @@ constexpr u8 pal6bit(u8 b) { b &= 63; return u8((b << 2) | (b >> 4)); }
 class palette_device : public device_t
 {
 public:
-	enum rgb_444_t { RGBx_444, xBGR_444, xBRG_444, xRGB_444, xBGR_555, xRGB_555, BGR_565, RRRRGGGGBBBBRGBx, xRBG_444, xBGR_888, xRGB_888, RGBI_, GBRx_444 };
+	enum rgb_444_t { RGBx_444, xBGR_444, xBRG_444, xRGB_444, xBGR_555, xRGB_555, xGRB_555, BGR_565, xBGRBBBBGGGGRRRR_bit0, GRB_555_, RRRRGGGGBBBBRGBx, xRBG_444, RGB_332, RGBI_, GBRx_444, RGBx_555, IRGB_1555, IRGB_4444, xBGR_888, xRGB_888 };
 	enum proms_t { RGB_444_PROMS }; enum mono_t { MONOCHROME }; enum black_t { BLACK };
 	palette_device(const machine_config &mc, const char *tag, device_t *o, black_t, u32 n) : palette_device(mc, tag, o) { m_entries = n; }
 	struct init_ { mm_fn fn; };
@@ -155,12 +162,13 @@ struct gfx_decode_entry { const char *region; u32 start; const gfx_layout *layou
 #define GFXDECODE_START(n) const gfx_decode_entry n[] = {
 #define GFXDECODE_END {nullptr, 0, nullptr, 0, 0, 0} };
 #define GFXDECODE_ENTRY(r, o, l, c, n) {r, o, &l, c, n, 0},
+#define GFXDECODE_SCALE(r, o, l, c, n, x, y) {r, o, &l, c, n, 0}, /* the driver must not depend on it */
 #define GFXDECODE_RAM(r, o, l, c, n) {r, o, &l, c, n, 1},
 #define GFXDECODE_DEVICE(r, o, l, c, n) {r, o, &l, c, n, 0},
 #define GFXDECODE_DEVICE_RAM(r, o, l, c, n) {r, o, &l, c, n, 1},
 #define DECLARE_GFXDECODE_MEMBER(n) static const gfx_decode_entry n[]
 #define GFXDECODE_MEMBER(n) const gfx_decode_entry n[] = {
-extern const gfx_layout gfx_8x8x2_planar, gfx_8x8x3_planar, gfx_8x8x4_planar, gfx_8x8x4_packed_msb, gfx_8x8x4_packed_lsb, gfx_16x16x4_packed_lsb, gfx_16x16x4_planar, gfx_16x16x4_packed_msb, gfx_8x8x1, gfx_8x8x4_row_2x2_group_packed_msb, gfx_8x8x4_col_2x2_group_packed_msb;
+extern const gfx_layout gfx_8x8x2_planar, gfx_8x8x3_planar, gfx_8x8x4_planar, gfx_8x8x4_packed_msb, gfx_8x8x4_packed_lsb, gfx_16x16x4_packed_lsb, gfx_16x16x4_planar, gfx_16x16x4_packed_msb, gfx_8x8x1, gfx_8x8x8_raw, gfx_16x16x8_raw, gfx_8x8x4_row_2x2_group_packed_lsb, gfx_8x8x4_row_2x2_group_packed_msb, gfx_8x8x4_col_2x2_group_packed_msb;
 
 enum { DRAWMODE_NONE = 0, DRAWMODE_SOURCE, DRAWMODE_SHADOW, DRAWMODE_HIGHLIGHT };
 extern u32 mm_shadow; /* a pixel in shadow is its pen plus this */
@@ -182,6 +190,7 @@ public:
 	/* scaled, and with a table of what each pen does; zx, zy: 16.16 */
 	void zoom(bitmap_ind16 &d, const rectangle &r, u32 code, u32 color, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, u32 transmask, const u8 *table, bitmap_ind8 *pri, u32 pmask);
 	void zoom_opaque(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy) { zoom(d, r, c, l, fx, fy, x, y, zx, zy, 0, nullptr, nullptr, 0); }
+	void zoom_transpen_raw(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, u32 tp) { const u16 a = m_colorbase, b = m_palbase; m_colorbase = u16(l); m_palbase = 0; zoom_transpen(d, r, c, 0, fx, fy, x, y, zx, zy, tp); m_colorbase = a; m_palbase = b; }
 	void zoom_transpen(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, u32 tp) { zoom(d, r, c, l, fx, fy, x, y, zx, zy, tp < 32 ? 1u << tp : 0, nullptr, nullptr, 0); }
 	void zoom_transtable(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, const u8 *t) { zoom(d, r, c, l, fx, fy, x, y, zx, zy, 0, t, nullptr, 0); }
 	void transtable(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, const u8 *t) { zoom(d, r, c, l, fx, fy, x, y, 0x10000, 0x10000, 0, t, nullptr, 0); }
@@ -189,6 +198,7 @@ public:
 	void prio_transtable(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, bitmap_ind8 &p, u32 m, const u8 *t) { zoom(d, r, c, l, fx, fy, x, y, 0x10000, 0x10000, 0, t, &p, m | (1u << 31)); }
 	void prio_zoom_transpen(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, bitmap_ind8 &p, u32 m, u32 tp) { zoom(d, r, c, l, fx, fy, x, y, zx, zy, tp < 32 ? 1u << tp : 0, nullptr, &p, m | (1u << 31)); }
 	void prio_zoom_transtable(bitmap_ind16 &d, const rectangle &r, u32 c, u32 l, int fx, int fy, s32 x, s32 y, u32 zx, u32 zy, bitmap_ind8 &p, u32 m, const u8 *t) { zoom(d, r, c, l, fx, fy, x, y, zx, zy, 0, t, &p, m | (1u << 31)); }
+	void merge(gfx_element &o, int shift, u32 mask); /* two sets of planes in one, of 8 bits */ void set_raw_layout(const u8 *, u32, u32, u32, u32) {} u32 rowbytes() const { return m_w; }
 	bool has_pen_usage() const { return m_usage != nullptr; }
 	inline void fresh(u32 c) { if (m_dirty && m_dirty[c]) { m_dirty[c] = 0; decode(c, 1); } }
 	const u8 *get_data(u32 c); u8 getpixel(u32 c, int x, int y) const;
@@ -216,19 +226,28 @@ public:
 };
 extern const device_creator<gfxdecode_device> GFXDECODE;
 using palette_finder_ = device_finder<palette_device, true>;
+gfx_element *mm_new_gfx(const gfx_decode_entry &e, memory_region *r, palette_device *pal, bool alone);
 class device_gfx_interface /* a device with graphics of its own */
 {
 public:
 	device_gfx_interface(const machine_config &, device_t &d, const gfx_decode_entry *e = nullptr, const char *pal = nullptr) : m_dev(&d), m_info(e), m_paltag(pal) { d.m_gfxif = this; }
 	void set_info(const gfx_decode_entry *e) { m_info = e; } template <class U, bool R> void set_palette(const device_finder<U, R> &p) { m_paltag = p.finder_tag(); } void set_palette(const char *p) { m_paltag = p; } void set_palette(palette_device &p) { m_paltag = p.tag(); }
-	gfx_element *gfx(int n) const { return m_gfx[n]; } palette_device &palette() const { return *m_pal; } void decode_gfx(); void set_gfx(int n, gfx_element *g) { m_gfx[n] = g; }
+	gfx_element *gfx(int n) const { return m_gfx[n]; } palette_device &palette() const { return *m_pal; } void decode_gfx(); void decode_gfx(const gfx_decode_entry *e) { if (e) m_info = e; decode_gfx(); }  void set_gfx(int n, gfx_element *g) { m_gfx[n] = g; }
+	/* graphics that the program writes in its RAM */
+	gfx_element *rom_gfx(int n, const gfx_layout &l, memory_region *r, u32 colors, u32 base) { gfx_decode_entry q = {"", 0, new gfx_layout(l), u16(base), u16(colors), 0}; return m_gfx[n] = mm_new_gfx(q, r, m_pal, true); }
+	gfx_element *ram_gfx(int n, const gfx_layout &l, const void *src, u32 colors, u32 base, u32 fix = 1);
 	device_t *m_dev; const gfx_decode_entry *m_info; const char *m_paltag; gfx_element *m_gfx[8] = {}; palette_device *m_pal = nullptr;
 };
-gfx_element *mm_new_gfx(const gfx_decode_entry &e, memory_region *r, palette_device *pal, bool alone = false);
+gfx_element *mm_new_gfx(const gfx_decode_entry &e, memory_region *r, palette_device *pal, bool alone);
 extern bool mm_tight; /* a set that would not fit twice in the PSRAM */
 u8 mm_gfx_byte(const u8 *base, u32 a); /* a byte of a region of graphics, wherever its pixels went */
 
 extern const u16 *mm_need_x; extern int mm_need_n; /* video.cpp */
+void copybitmap(bitmap_ind16 &d, const bitmap_ind16 &s, int fx, int fy, s32 x, s32 y, const rectangle &r);
+void copyscrollbitmap(bitmap_ind16 &d, const bitmap_ind16 &s, u32 nr, const s32 *rs, u32 nc, const s32 *cs, const rectangle &r);
+void copyscrollbitmap_trans(bitmap_ind16 &d, const bitmap_ind16 &s, u32 nr, const s32 *rs, u32 nc, const s32 *cs, const rectangle &r, u32 tp);
+void draw_scanline16(bitmap_ind16 &d, s32 x, s32 y, s32 n, const u16 *src, const pen_t *pens);
+void draw_scanline8(bitmap_ind16 &d, s32 x, s32 y, s32 n, const u8 *src, const pen_t *pens);
 void copybitmap_trans(bitmap_ind16 &d, const bitmap_ind16 &s, int fx, int fy, s32 x, s32 y, const rectangle &r, u32 tp);
 
 /* --- the screen ------------------------------------------------------------------- */
@@ -247,7 +266,7 @@ public:
 	screen_device &set_raw(const XTAL &p, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f) { return set_raw(p.value(), a, b, c, d, e, f); }
 	template <typename T> screen_device &set_refresh_hz(T hz) { m_refresh_ps = s64(1e12 / double(hz)); return *this; }
 	screen_device &set_refresh(attotime a) { m_refresh_ps = a.ps; return *this; }
-	screen_device &set_vblank_time(attotime v) { m_vblank_ps = v.ps; return *this; }
+	screen_device &set_vblank_time(attotime v) { m_vblank_ps = v.ps; m_vbl_given = true; return *this; } bool m_vbl_given = false; /* then the signal lasts that long, whatever lines there are out of the picture */
 	screen_device &set_size(u16 w, u16 h) { m_w = w; m_h = h; return *this; }
 	screen_device &set_visarea(s16 a, s16 b, s16 c, s16 d) { m_vis.set(a, b, c, d); return *this; }
 	screen_device &set_visarea_full() { m_vis.set(0, m_w - 1, 0, m_h - 1); return *this; }
@@ -265,6 +284,8 @@ public:
 		m_ucall32 = [](void *o, void *const *mf, screen_device &s, bitmap_rgb32 &b, const rectangle &r) { u32 (C::*g)(screen_device &, bitmap_rgb32 &, const rectangle &); memcpy((void *)&g, mf, sizeof g); (static_cast<C *>(o)->*g)(s, b, r); };
 		return *this;
 	}
+	template <class C> screen_device &set_screen_update(device_t &d, u32 (C::*f)(screen_device &, bitmap_ind16 &, const rectangle &), const char *n) { set_screen_update(f, n); m_ubase = &d; return *this; }
+	bool has_screen_update() const { return m_ucall || m_ucall32; } u64 refresh_attoseconds() const { return m_rawh; }
 	template <typename T> screen_device &set_palette(T &&) { return *this; }
 	screen_device &set_no_palette() { return *this; } screen_device &set_video_attributes(u32 v) { m_always = v & VIDEO_ALWAYS_UPDATE; return *this; } bool m_always = false; screen_device &set_native_aspect() { return *this; } screen_device &set_orientation(int) { return *this; }
 	screen_device &screen_vblank_self() { return *this; }
@@ -277,7 +298,7 @@ public:
 	/* the picture is drawn when the frame is over: what a driver names here (its scroll registers) is
 	   kept as it was at each update_partial(), for the lines above it */
 	template <typename T> void raster(T &t) { if (m_rsn < 6) m_rs[m_rsn++] = rst{&t, u16(sizeof t)}; }
-	struct rst { void *p; u16 n; } m_rs[6]; int m_rsn = 0, m_segs = 0; struct seg { s16 end; u8 d[62]; } *m_seg = nullptr; void raster_put(const u8 *d); void raster_get(u8 *d);
+	struct rst { void *p; u16 n; } m_rs[6]; int m_rsn = 0, m_segs = 0, m_segmax = 24; struct seg { s16 end; u8 d[62]; } *m_seg = nullptr; void raster_put(const u8 *d); void raster_get(u8 *d);
 	bool update_partial(int v); void update_now() {} void reset_partial_updates() {}
 	void register_screen_bitmap(bitmap_ind16 &b);
 	struct vbl_cb { mm_fn fn; vbl_cb *next; } *m_vcbs = nullptr; void vblank_state(bool s) { for (vbl_cb *c = m_vcbs; c; c = c->next) c->fn(0, s, 0xff); }
@@ -359,11 +380,11 @@ public:
 	void draw_roz(screen_device &s, bitmap_ind16 &b, const rectangle &r, u32 startx, u32 starty, int incxx, int incxy, int incyx, int incyy, bool wrap, u32 flags, u8 pri = 0, u8 pmask = 0xff);
 	void map_pen_to_layer(int g, u32 pen, u8 layer); void set_palette_offset(u32 o) { m_paloff = o; } u32 palette_offset() const { return m_paloff; }
 	void enable(bool e = true) { m_on = e; } bool enabled() const { return m_on; } void set_user_data(void *p) { m_user = p; } void *user_data() const { return m_user; }
-	void draw(screen_device &s, bitmap_ind16 &b, const rectangle &r, u32 flags, u8 pri = 0, u8 pmask = 0xff);
+	void draw(screen_device &s, bitmap_ind16 &b, const rectangle &r, u32 flags = 0, u8 pri = 0, u8 pmask = 0xff);
 	void one(screen_device &s, bitmap_ind16 &b, const rectangle &r, s32 xp, s32 yp, u32 flags, u8 pri, u8 pmask);
 	u32 width() const { return m_w; } u32 height() const { return m_h; } u32 rows() const { return m_nr; } u32 cols() const { return m_nc; }
 	/* the whole map as a bitmap, for the drivers that mix by hand: a window of it, made on demand */
-	bitmap_ind16 &pixmap_window(const rectangle &r);
+	bitmap_ind16 &pixmap_window(const rectangle &r); u16 probe(u32 x, u32 y, bool &solid); u32 m_pcol = ~0u, m_prow = 0, m_pgen = 0; u8 m_pbuf[1]; tile_data m_ptd; /* a pixel of the map: its pen, and whether layer 0 shows it */
 	void set_mapper(tilemap_mapper_delegate m) { m_map = m; }
 	u32 index(u32 col, u32 row) const;
 	tilemap_get_info_delegate m_info; tilemap_mapper_delegate m_map; int m_std = 0; gfx_element *const *m_dec = nullptr; u16 m_tw, m_th, m_nc, m_nr; u32 m_w, m_h;

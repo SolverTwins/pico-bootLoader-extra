@@ -18,7 +18,12 @@ static uint8_t MM_HOTF(z_rd)(z80_t *c, uint16_t a) { return static_cast<z80_devi
 static void MM_HOTF(z_wr)(z80_t *c, uint16_t a, uint8_t d) { static_cast<z80_device *>(c->user)->m_space[AS_PROGRAM]->slow_w(a, d); }
 static uint8_t MM_HOTF(z_in)(z80_t *c, uint16_t a) { address_space *s = static_cast<z80_device *>(c->user)->m_space[AS_IO]; return s ? s->slow_r(a) : 0; }
 static void MM_HOTF(z_out)(z80_t *c, uint16_t a, uint8_t d) { address_space *s = static_cast<z80_device *>(c->user)->m_space[AS_IO]; if (s) s->slow_w(a, d); }
-void z80_device::device_start() { cpu_device::device_start(); if (m_daisy && m_daisy->devname) { device_t *d = m_owner->subdevice(m_daisy->devname); if (d) { c.irq_ack_ctx = d; c.irq_ack = [](void *x) -> uint8_t { return u8(static_cast<z80ctc_device *>(static_cast<device_t *>(x))->ack()); }; c.reti = [](void *x) { static_cast<z80ctc_device *>(static_cast<device_t *>(x))->reti(); }; } } else if (m_hasack) { c.irq_ack_ctx = this; c.irq_ack = [](void *x) -> uint8_t { return u8(static_cast<z80_device *>(x)->irq_ack()); }; } }
+void z80_device::device_start() { cpu_device::device_start(); if (m_daisy && m_daisy->devname)
+	{
+		int n = 0; for (const z80_daisy_config *q = m_daisy; q->devname && n < 4; q++) if (device_t *d = m_owner->subdevice(q->devname)) m_chain[n++] = d;
+		if (n) { c.irq_ack_ctx = this; c.irq_ack = [](void *x) -> uint8_t { for (device_t *d : static_cast<z80_device *>(x)->m_chain) { if (!d) break; const int s = d->daisy_state(); if (s & 2) return u8(d->daisy_ack()); if (s & 1) break; } return 0xff; }; c.reti = [](void *x) { for (device_t *d : static_cast<z80_device *>(x)->m_chain) if (d && d->daisy_served()) { d->daisy_reti(); return; } }; }
+	}
+ else if (m_hasack) { c.irq_ack_ctx = this; c.irq_ack = [](void *x) -> uint8_t { return u8(static_cast<z80_device *>(x)->irq_ack()); }; } }
 void z80_device::bind_spaces()
 {
 	z80_init(&c); c.m1_wait = m_m1; c.user = this; c.read = z_rd; c.write = z_wr; c.in = z_in; c.out = z_out;
@@ -29,6 +34,7 @@ void z80_device::device_reset() { const int ic = c.icount; z80_reset(&c); c.icou
 void z80_device::run(int n) { z80_run(&c, n); }
 void z80_device::input(int line, int st)
 {
+	if (m_chain[0] && line == INPUT_LINE_IRQ0) { st = CLEAR_LINE; for (device_t *d : m_chain) { if (!d) break; const int q = d->daisy_state(); if (q & 2) st = ASSERT_LINE; if (q) break; } } /* all of them are on the same wire */
 	if (line == INPUT_LINE_NMI) { if (st == HOLD_LINE) { z80_set_nmi_line(&c, 1); z80_set_nmi_line(&c, 0); } else z80_set_nmi_line(&c, st); return; }
 	if (st == HOLD_LINE) z80_hold_irq(&c, u8(m_vector)); else { c.irq_hold = 0; c.irq_vector = u8(m_vector); z80_set_irq_line(&c, st); }
 	if (m_vector_once) m_vector = 0xff;
@@ -67,12 +73,15 @@ void m6502_device::device_start() { cpu_device::device_start(); } void m6502_dev
 void m6502_device::input(int l, int st) { if (l == INPUT_LINE_NMI) { if (st != CLEAR_LINE && !m_idle) c->nmi = 1; m_idle = st != CLEAR_LINE && st != HOLD_LINE; } else { c->irq = st != CLEAR_LINE; c->irq_hold = st == HOLD_LINE; } }
 int m6502_device::left() { return c->icount > 0 ? c->icount : 0; } void m6502_device::eat(int n) { c->icount -= n; } u32 m6502_device::pc() { return c->pc; }
 
+DEFINE_DEVICE_TYPE(M65C02, m65c02_device, "m65c02", "") m65c02_device::m65c02_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : m6502_device(mc, tag, o, clk) {}
+void m65c02_device::device_start() { m6502_device::device_start(); c->c02 = 1; }
+
 /* --- 8751 --- */
 DEFINE_DEVICE_TYPE(I8751, i8751_device, "i8751", "") CPU_CTOR(i8751_device, I8751, "")
 void i8751_device::bind_spaces()
 {
 	c = static_cast<mcs51_t *>(mm_alloc(sizeof(mcs51_t), MM_HOT)); memory_region *r = m_owner->memregion(basetag()); if (!r) { mm_fatal("no ROM for", tag()); return; }
-	mcs51_init(c, r->base(), r->bytes() < 0x1000 ? r->bytes() : 0x1000); c->user = this;
+	mcs51_init(c, r->base(), r->bytes() < m_romtop ? r->bytes() : m_romtop); c->user = this;
 	c->port_r = [](void *u, int p) -> uint8_t { i8751_device *d = static_cast<i8751_device *>(u); return u8(d->m_in[p].read(0, 0xff)) & d->m_forced[p & 3]; }; c->port_w = [](void *u, int p, uint8_t d) { static_cast<i8751_device *>(u)->m_out[p](0, d); };
 	c->xdata_r = [](void *u, uint16_t a) -> uint8_t { address_space *s = static_cast<i8751_device *>(u)->m_space[AS_IO]; return s ? s->slow_r(a) : 0; }; c->xdata_w = [](void *u, uint16_t a, uint8_t d) { address_space *s = static_cast<i8751_device *>(u)->m_space[AS_IO]; if (s) s->slow_w(a, d); };
 }
@@ -83,14 +92,17 @@ void i8751_device::input(int l, int st) { mcs51_set_irq_line(c, l, st != CLEAR_L
 DEFINE_DEVICE_TYPE(I8039, mcs48_cpu_device, "i8039", "") DEFINE_DEVICE_TYPE(I8049, mcs48_cpu_device, "i8049", "") DEFINE_DEVICE_TYPE(I8749, mcs48_cpu_device, "i8749", "") DEFINE_DEVICE_TYPE(I8748, mcs48_cpu_device, "i8748", "") DEFINE_DEVICE_TYPE(I8035, mcs48_cpu_device, "i8035", "") DEFINE_DEVICE_TYPE(I8048, mcs48_cpu_device, "i8048", "") CPU_CTOR(mcs48_cpu_device, I8039, "")
 extern "C" { const unsigned char *dkong_rom_cpu2; }
 static mcs48_cpu_device *s_48;
-extern "C" void i8048_port_write(struct i8048_state_S *, unsigned char p, unsigned char d) { if (p == 1) s_48->m_p1(0, d); else if (p == 2) s_48->m_p2(0, d); else if (p == 0) s_48->m_bo(0, d); }
-extern "C" unsigned char i8048_port_read(struct i8048_state_S *, unsigned char p) { return u8(p == 1 ? s_48->m_i1.read(0, 0xff) : p == 2 ? s_48->m_i2.read(0, 0xff) : s_48->m_b.read(0, 0xff)); }
+extern "C" void i8048_port_write(struct i8048_state_S *, unsigned char p, unsigned char d) { if (p < 3) s_48->m_out[p] = d; if (p == 1) s_48->m_p1(0, d); else if (p == 2) s_48->m_p2(0, d); else if (p == 0) s_48->m_bo(0, d); }
+extern "C" { extern int (*i8048_test)(int); extern unsigned char (*i8048_latch)(int); }
+static int t48(int w) { return w ? (s_48->m_t1.isnull() ? 1 : s_48->m_t1.read() & 1) : (s_48->m_t0.isnull() ? 1 : s_48->m_t0.read() & 1); }
+static unsigned char l48(int p) { return s_48->m_out[p]; }
+extern "C" unsigned char i8048_port_read(struct i8048_state_S *, unsigned char p) { return u8(p == 1 ? s_48->m_i1.read(0, 0xff) & s_48->m_out[1] : p == 2 ? s_48->m_i2.read(0, 0xff) & s_48->m_out[2] : s_48->m_b.read(0, 0xff)); }
 extern "C" unsigned char i8048_xdm_read(struct i8048_state_S *, unsigned char a) { address_space *s = s_48->m_space[AS_IO]; return s ? s->slow_r(a) : 0xff; }
 extern "C" void i8048_xdm_write(struct i8048_state_S *, unsigned char a, unsigned char d) { address_space *s = s_48->m_space[AS_IO]; if (s) s->slow_w(a, d); }
 void mcs48_cpu_device::device_start()
 { cpu_device::device_start(); c = static_cast<i8048_state_S *>(mm_alloc(sizeof(i8048_state_S), MM_HOT)); s_48 = this; for (devcb *d : {&m_p1, &m_p2, &m_i1, &m_i2, &m_t0, &m_t1, &m_b, &m_bo, &m_pr}) d->resolve(); memory_region *r = m_owner->memregion(basetag()); dkong_rom_cpu2 = r ? r->base() : nullptr; if (!r) mm_fatal("no ROM for", tag()); }
-void mcs48_cpu_device::device_reset() { i8048_reset(c); c->notINT = 1; }
-void mcs48_cpu_device::run(int n) { m_ic += n; while (m_ic > 0) { const unsigned long a = c->cycles; if (!m_t0.isnull()) c->T0 = boolean(m_t0.read() & 1); if (!m_t1.isnull()) c->T1 = boolean(m_t1.read() & 1); i8048_step(c); int k = int(c->cycles - a); m_ic -= k ? k : 1; } }
+void mcs48_cpu_device::device_reset() { i8048_reset(c); c->notINT = 1; m_out[0] = m_out[1] = m_out[2] = 0xff; i8048_test = t48; i8048_latch = l48; }
+void mcs48_cpu_device::run(int n) { m_ic += n; while (m_ic > 0) { const unsigned long a = c->cycles; i8048_step(c); int k = int(c->cycles - a); m_ic -= k ? k : 1; } }
 void mcs48_cpu_device::input(int, int st) { c->notINT = st == CLEAR_LINE; } u32 mcs48_cpu_device::pc() { return c->PC; }
 
 /* --- 6800, 6802, 6808 --- */
@@ -100,7 +112,7 @@ m6800_cpu_device::m6800_cpu_device(const machine_config &mc, const char *tag, de
 m6802_cpu_device::m6802_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : m6800_cpu_device(mc, M6802, tag, o, clk, 4, true) {} m6808_cpu_device::m6808_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : m6800_cpu_device(mc, M6808, tag, o, clk, 4, false) {}
 void m6800_cpu_device::bind_spaces()
 {
-	c = static_cast<m6800_cpu *>(mm_alloc(sizeof(m6800_cpu), MM_HOT)); memset(c, 0, sizeof *c); c->ctx = this; if (m_iram) { m_ram = static_cast<u8 *>(mm_alloc(128, MM_HOT)); memset(m_ram, 0, 128); }
+	c = static_cast<m6800_cpu *>(mm_alloc(sizeof(m6800_cpu), MM_HOT)); memset(c, 0, sizeof *c); c->ns = m_ns; c->ctx = this; if (m_iram) { m_ram = static_cast<u8 *>(mm_alloc(128, MM_HOT)); memset(m_ram, 0, 128); }
 	if (address_space *s = m_space[AS_PROGRAM]) { s->m_rd = c->rd; s->m_wr = c->wr; }
 	c->read = [](void *x, uint16_t a) -> uint8_t { m6800_cpu_device *d = static_cast<m6800_cpu_device *>(x); return a < 128 && d->m_ram ? d->m_ram[a] : d->m_space[AS_PROGRAM]->slow_r(a); }; c->write = [](void *x, uint16_t a, uint8_t v) { m6800_cpu_device *d = static_cast<m6800_cpu_device *>(x); if (a < 128 && d->m_ram) d->m_ram[a] = v; else d->m_space[AS_PROGRAM]->slow_w(a, v); };
 	c->ack = [](void *x) { m6800_cpu_device *d = static_cast<m6800_cpu_device *>(x); if (d->m_hold) { d->m_hold = 0; d->c->irq_line(0); } };
@@ -139,6 +151,7 @@ void upi41_cpu_device::bind_spaces()
 }
 void upi41_cpu_device::device_start() { cpu_device::device_start(); m_p.resolve_all(); memory_region *r = m_owner->memregion(basetag()); if (!r) { mm_fatal("no ROM for", tag()); return; } c->init(r->base(), int(r->bytes()), 256); }
 void upi41_cpu_device::device_reset() { c->reset(); } void MM_HOTF(upi41_cpu_device::run)(int n) { c->run(n); } int upi41_cpu_device::left() { return c->icount > 0 ? c->icount : 0; } void upi41_cpu_device::eat(int n) { c->icount -= n; } u32 upi41_cpu_device::pc() { return c->pc; }
+u8 upi41_cpu_device::p1_r(offs_t) { return c->p1; } u8 upi41_cpu_device::p2_r(offs_t) { return c->p2; }
 u8 upi41_cpu_device::upi41_master_r(offs_t a) { return c->master_r(int(a & 1)); } void upi41_cpu_device::upi41_master_w(offs_t a, u8 d) { c->master_w(int(a & 1), d); }
 DEFINE_DEVICE_TYPE(HD63701Y0, hd63701y0_cpu_device, "hd63701y0", "") hd63701y0_cpu_device::hd63701y0_cpu_device(const machine_config &mc, const char *tag, device_t *o, u32 clk) : m6801_cpu_device(mc, tag, o, clk) {}
 void hd63701y0_cpu_device::bind_spaces()

@@ -29,6 +29,7 @@ typedef struct
 typedef struct
 {
     const uint8_t *rom;
+    uint32_t bank_lo, bank_add; /* from bank_lo on, the samples come from another place of a bigger ROM (0: none) */
     uint32_t rom_mask; /* the ROM's size - 1, a power of two */
     oki6295_voice_t voice[4];
     int32_t command;   /* the sample of a command's first byte, or -1 */

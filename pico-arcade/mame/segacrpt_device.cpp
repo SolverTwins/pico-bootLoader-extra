@@ -304,11 +304,7 @@ segacrpt_z80_device::segacrpt_z80_device(const machine_config &mconfig, device_t
 void segacrpt_z80_device::device_start()
 {
 	z80_device::device_start();
-}
-
-void segacrpt_z80_device::device_reset()
-{
-	// decrypt on reset, makes sure DRIVER_INIT stuff happens first (for myherok)
+	/* here, and not at the reset: the start of the driver is done, and parts of the ROM are copied to the SRAM next */
 	// actual CPU would be decrypting in realtime anyway
 	if (m_decrypted_ptr == nullptr)
 	{
@@ -325,6 +321,10 @@ void segacrpt_z80_device::device_reset()
 		decrypt();
 		m_decryption_done = true;
 	}
+}
+
+void segacrpt_z80_device::device_reset()
+{
 	z80_device::device_reset();
 }
 

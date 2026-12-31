@@ -8,61 +8,111 @@ $emu = Join-Path $raiz 'emu'
 if (-not (Test-Path -LiteralPath (Join-Path $emu 'arcade.txt'))) {
     Write-Host (T 'No encuentro /emu/arcade.txt. Ejecuta esto desde la carpeta extra de la microSD.' 'There is no /emu/arcade.txt. Run this from the extra folder of the microSD.') ; exit 1
 }
-$arcade = 'picoKonami;konami83;Konami 1983-1986',
-          'picoGradius;gradius1;Nemesis/Gradius/TwinBee',
-          'picoGradius2;gradius2;Gradius II/Gradius III/Devil World',
-          'picoCapcom;capcom8;Capcom 1984-1987',
-          'picoKonami2;konami2;Konami 1983-1986 (2)',
-          'picoDataEast;dataeast;Data East 1987-1990',
-          'picoNamco86;namco86;Namco 1984-1987',
-          'picoSegaSys1;segasys1;Sega System 1/2',
-          'picoIremM62;iremm62;Irem M62',
-          'picoTecmo;tecmo;Tecmo 1986-1988',
-          'picoKonami88;konami88;Konami 1987-1991',
-          'picoKonami90;konami90;Konami 1989-1992 (Tortugas y mas)',
-          'picoKonami87;konami87;Konami 1986-1988',
-          'picoIremM72;m72;Irem M72',
-          'picoCapcom68;capcom68;Capcom 1987-1990 y Pang',
-          'picoSNK;snk;SNK 1985-1990',
-          'picoTechnos;technos;Tecmo y Technos',
-          'picoTaito;taito;Taito 1986-1990',
-          'picoMidway;midway;Williams y Midway',
-          'picoTaito82;taito82;Taito 1982-1986 e Irem',
-          'picoDataEast2;dataeas2;Data East 1984-1988',
-          'picoJaleco;jaleco;Jaleco, UPL y Nichibutsu',
-          'picoToki;toki;Toki, Snow Bros y Cabal',
-          'picoToaplan1;toaplan1;Toaplan 1985-1991',
-          'picoSega16;sega16;Sega System 16 (Shinobi y mas)',
-          'picoLaserdisc;laserdisc;Laserdisc (Space Ace, Dragon''s Lair...)'
+# El Buscador va el primero del menu Arcade; los demas, por marcas, con los juegos que trae cada uno
+$buscador = 'picoBuscador;buscador;Buscador Arcade (788 juegos)'
+$arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
+          'picoAtari16;atari16;Atari 2 (11) - Gauntlet, Paperboy, ...',
+          'picoCapcom;capcom8;Capcom 1 (13) - Ghosts''n Goblins, Commando, ...',
+          'picoCapcom68;capcom68;Capcom 2 (9) - Street Fighter, Pang, ...',
+          'picoClasicos;clasicos;Clasicos (25) - Q*bert, Mr. Do''s Castle, ...',
+          'picoDataEast84;dataeas2;Data East 1 (20) - Karnov, Cobra-Command, ...',
+          'picoDataEast88;dataeast;Data East 2 (13) - Bad Dudes, Caveman Ninja, ...',
+          'picoIrem82;iremm62;Irem 1 (14) - Kung-Fu Master, Moon Patrol, ...',
+          'picoIremM72;m72;Irem 2 (13) - R-Type, Ninja Spirit, ...',
+          'picoJaleco;jaleco;Jaleco 1 (10) - City Connection, Momoko, ...',
+          'picoMegaSys1;megasys1;Jaleco 2 (18) - Astyanax, Rod Land, ...',
+          'picoKaneko;kaneko;Kaneko (17) - DJ Boy, Kageki, ...',
+          'picoKonami;konami83;Konami 1 (12) - Green Beret, Track & Field, ...',
+          'picoKonami2;konami2;Konami 2 (8) - Jackal, Iron Horse, ...',
+          'picoKonami87;konami87;Konami 3 (11) - Combat School, Haunted Castle, ...',
+          'picoKonami88;konami88;Konami 4 (16) - Los Simpson, Aliens, ...',
+          'picoKonami90;konami90;Konami 5 (10) - Tortugas Ninja, Sunset Riders, ...',
+          'picoGradius;gradius1;Konami 6 (7) - Nemesis, Salamander, TwinBee, ...',
+          'picoGradius2;gradius2;Konami 7 (4) - Gradius II, Gradius III, ...',
+          'picoLaserdisc;laserdisc;Laserdisc (8) - Space Ace, Dragon''s Lair, ...',
+          'picoMidway;midway;Midway (17) - Spy Hunter, Rampage, Defender, ...',
+          'picoNamco83;namco83;Namco 1 (8) - Super Pac-Man, Dig Dug II, ...',
+          'picoNamco86;namco86;Namco 2 (11) - Rolling Thunder, Pac-Land, ...',
+          'picoNichibutsu;nichibutsu;Nichibutsu (20) - Terra Cresta, Galivan, ...',
+          'picoNintendo;nintendo;Nintendo (6) - Punch-Out!!, Mario Bros., Popeye, ...',
+          'picoSegaSys1;segasys1;Sega 1 (18) - Wonder Boy, Flicky, ...',
+          'picoSega16;sega16;Sega 2 (25) - Shinobi, Fantasy Zone, ...',
+          'picoSeibu;seibu;Seibu + TAD (13) - Raiden, Toki, Cabal, ...',
+          'picoSeta;seta;Seta (10) - Twin Eagle, Meta Fox, ...',
+          'picoSNK;snk;SNK 1 (12) - Ikari Warriors, Psycho Soldier, ...',
+          'picoSNK68;alpha68;SNK 2 (14) - P.O.W., Time Soldiers, ...',
+          'picoTaito82;taito82;Taito 1 (12) - Elevator Action, Qix, ...',
+          'picoTaito8;taito8;Taito 2 (12) - Gladiator, Tokio, ...',
+          'picoTaito;taito;Taito 3 (18) - Arkanoid, New Zealand Story, ...',
+          'picoTaitoB;taitob;Taito 4 (20) - Rambo III, Superman, ...',
+          'picoTaitoF2;taitof2;Taito 5 (22) - Liquid Kids, Growl, ...',
+          'picoTechnos;technos;Technos (12) - Renegade, Double Dragon 3, ...',
+          'picoTecmo;tecmo;Tecmo (14) - Ninja Gaiden, Rygar, ...',
+          'picoToaplan1;toaplan1;Toaplan (12) - Snow Bros., Twin Cobra, ...',
+          'picoUPL;upl;UPL (10) - Ninja-Kid II, Atomic Robo-Kid, ...'
+$consola = 'picoAtari2600;atari2600;Atari 2600',
+           'picoAtari5200;atari5200;Atari 5200',
+           'picoAtari7800;atari7800;Atari 7800'
 $ordenador = 'picoZXSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
              'picoZXSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
              'picoCPC;cpc;Amstrad CPC 6128',
              'picoMSX;msx;MSX y MSX2'
+# Los de Frank que traen varios juegos: el numero, y Galagino con el mismo dibujo que los demas
+$frank = @{ 'picoGalagino' = 'picoGalagino;galagin2;Galagino (47) - Pac-Man, Galaga, Donkey Kong, ...'
+            'picoCPS1' = 'picoCPS1;cps1;CPS1 (36) - Street Fighter II, Final Fight, ...'
+            'picoSystem16' = 'picoSystem16;system16;System 16 (6) - Golden Axe, Altered Beast, ...'
+            'picoNamcoS1' = 'picoNamcoS1;namcos1;Namco System 1 (6) - Pac-Mania, Splatterhouse, ...'
+            'picoNeoGeo' = 'picoNeoGeo;neogeo;Neo Geo (148) - Metal Slug, KOF, ...' }
+# Programas nuestros de versiones anteriores que ya no estan: sus juegos estan en los de ahora
+$viejos = 'picoSpaceAce', 'picoDragonsLairHQ', 'picoZXSpectrum60', 'picoIremM62', 'picoDataEast', 'picoDataEast2', 'picoToki', 'picoSeibu89', 'picoTaitoL',
+          'picoTaitoAsuka', 'picoArcade83', 'picoArcade84', 'picoClassic82', 'picoAlpha68', 'picoKonamiExtra', 'picoToaplan2', 'picoKaneko16'
 if ($Idioma -ne 'es') { # los nombres del menu en ingles
-    function Set-Ingles($l) { return @($l | ForEach-Object { $_.Replace('Tortugas y mas', 'TMNT 2 and more').Replace(' y mas)', ' and more)').Replace(' e Irem', ' and Irem') -replace ' y ', ' and ' }) }
-    $arcade = Set-Ingles $arcade ; $ordenador = Set-Ingles $ordenador
+    $buscador = $buscador.Replace('Buscador Arcade', 'Arcade finder').Replace(' juegos)', ' games)')
+    $arcade = @($arcade | ForEach-Object { $_.Replace('Clasicos', 'Classics').Replace('Los Simpson', 'The Simpsons').Replace('Tortugas Ninja', 'Ninja Turtles') })
 }
 $latin1 = [System.Text.Encoding]::GetEncoding(28591) # byte a byte: no cambia lo que hay
-foreach ($f in @(@('arcade.txt', $arcade), @('computer.txt', $ordenador), @('emulators.txt', ($arcade + $ordenador)))) {
+$es = $Idioma -eq 'es'
+# @(fichero, lo que va primero, lo que va al final). emulators.txt es la lista de todos
+foreach ($f in @(@('arcade.txt', @($buscador), $arcade), @('console.txt', @(), $consola), @('computer.txt', @(), $ordenador), @('emulators.txt', @($buscador), ($arcade + $ordenador + $consola)))) {
     $ruta = Join-Path $emu $f[0]
     if (-not (Test-Path -LiteralPath $ruta)) { continue }
     $texto = [System.IO.File]::ReadAllText($ruta, $latin1)
-    # la version 1 llamaba asi a la de 60 Hz, que ahora es la principal
-    $limpio = [regex]::Replace($texto, '(?m)^picoZXSpectrum60;[^\n]*(\n|$)', '')
-    # las dos del Spectrum tenian el mismo dibujo, y la de 60 Hz no lo decia
-    $limpio = [regex]::Replace($limpio, '(?m)^picoZXSpectrum50;zxspectrum;', 'picoZXSpectrum50;zxspectrum50;')
-    $limpio = [regex]::Replace($limpio, '(?m)^picoZXSpectrum;zxspectrum;ZX Spectrum(\r?)$', 'picoZXSpectrum;zxspectrum;ZX Spectrum (60 Hz)$1')
-    # Space Ace y Dragon's Lair van ahora dentro del programa de laserdisc
-    $limpio = [regex]::Replace($limpio, '(?m)^pico(SpaceAce|DragonsLairHQ);[^\n]*(\n|$)', '')
-    $limpio = $limpio.Replace('picoLaserdisc;laserdisc;Laserdisc (Cliff Hanger y mas)', 'picoLaserdisc;laserdisc;Laserdisc (Space Ace, Dragon''s Lair...)')
-    if ($limpio -ne $texto) { $texto = $limpio; [System.IO.File]::WriteAllText($ruta, $texto, $latin1) }
-    $hay = @($texto -split "`r?`n" | ForEach-Object { ($_ -split ';')[0].Trim() })
-    $faltan = @($f[1] | Where-Object { $hay -notcontains ($_ -split ';')[0] })
-    if ($faltan.Count) {
-        if ($texto -and -not $texto.EndsWith("`n")) { $texto += "`n" }
-        [System.IO.File]::WriteAllText($ruta, $texto + ($faltan -join "`n") + "`n", $latin1)
-        Write-Host ($(if ($Idioma -eq 'es') { '{0}: {1} lineas nuevas' } else { '{0}: {1} new lines' }) -f $f[0], $faltan.Count)
-    } else { Write-Host ($(if ($Idioma -eq 'es') { '{0}: ya estaba' } else { '{0}: already there' }) -f $f[0]) }
+    $nuestros = @{}
+    foreach ($l in @($f[1]) + @($f[2])) { $nuestros[($l -split ';')[0]] = $true }
+    foreach ($p in $viejos) { $nuestros[$p] = $true }
+    if ($f[0] -eq 'arcade.txt') { foreach ($l in $consola) { $nuestros[($l -split ';')[0]] = $true } }
+    $lineas = New-Object 'System.Collections.Generic.List[string]'
+    $antes = $false ; $quitadas = 0
+    foreach ($l in ($texto.TrimEnd("`r", "`n") -split "`r?`n")) {
+        $p = ($l -split ';')[0].Trim()
+        $es_linea = $l.Trim() -and -not $l.TrimStart().StartsWith('#')
+        if ($es_linea -and $nuestros.ContainsKey($p)) { $quitadas++ ; continue } # se vuelven a poner, con el nombre de ahora
+        if ($es_linea -and -not $antes) { foreach ($b in $f[1]) { $lineas.Add($b) } ; $antes = $true }
+        if ($es_linea -and $frank.ContainsKey($p)) { $l = $frank[$p] }
+        $lineas.Add($l)
+    }
+    if (-not $antes) { foreach ($b in $f[1]) { $lineas.Add($b) } }
+    foreach ($b in $f[2]) { $lineas.Add($b) }
+    $nuevo = ($lineas -join "`n") + "`n"
+    if ($nuevo -ne $texto) {
+        $copia = $ruta + '.antes'
+        if (-not (Test-Path -LiteralPath $copia)) { [System.IO.File]::WriteAllText($copia, $texto, $latin1) }
+        [System.IO.File]::WriteAllText($ruta, $nuevo, $latin1)
+        Write-Host ($(if ($es) { '{0}: puesto al dia, {1} programas nuestros' } else { '{0}: up to date, {1} programs of ours' }) -f $f[0], (@($f[1]).Count + @($f[2]).Count))
+    } else { Write-Host ($(if ($es) { '{0}: ya estaba' } else { '{0}: already there' }) -f $f[0]) }
+}
+# Los programas de versiones anteriores que siguen en la tarjeta: con ellos los juegos saldrian dos veces
+$antiguos = @('extra_Capcom84-87_PSRAM.uf2', 'extra_CapcomPang_PSRAM.uf2', 'extra_DataEast84-88_PSRAM.uf2', 'extra_DataEast_PSRAM.uf2', 'extra_Gradius.uf2', 'extra_GradiusII-III_PSRAM.uf2', 'extra_IremM62_PSRAM.uf2', 'extra_IremM72_PSRAM.uf2', 'extra_JalecoUPL_PSRAM.uf2', 'extra_Konami2_PSRAM.uf2', 'extra_Konami86-88_PSRAM.uf2', 'extra_Konami87-91_PSRAM.uf2', 'extra_Konami89-92_PSRAM.uf2', 'extra_KonamiClasicos.uf2', 'extra_Namco84-87_PSRAM.uf2', 'extra_SNK_PSRAM.uf2', 'extra_SegaSystem1-2_PSRAM.uf2', 'extra_SegaSystem16_PSRAM.uf2', 'extra_Taito82-86_PSRAM.uf2', 'extra_Taito_PSRAM.uf2', 'extra_TecmoTechnos_PSRAM.uf2', 'extra_Toaplan85-91_PSRAM.uf2', 'extra_TokiSnowBros_PSRAM.uf2', 'extra_WilliamsMidway_PSRAM.uf2', 'extra_SpaceAce.uf2', 'extra_DragonsLairHQ.uf2')
+$sobran = @(foreach ($d in @(Get-ChildItem -LiteralPath $emu -Directory | Where-Object { $_.Name -match '^\d+$' })) {
+        foreach ($n in $antiguos) { $r = Join-Path $d.FullName $n ; if (Test-Path -LiteralPath $r) { Get-Item -LiteralPath $r } } })
+if ($sobran.Count) {
+    Write-Host ''
+    Write-Host ($(if ($es) { 'Programas de versiones anteriores, que ya no hacen falta (sus juegos estan en los nuevos):' } else { 'Programs of earlier versions, no longer needed (their games are in the new ones):' }))
+    foreach ($x in $sobran) { Write-Host ('  ' + $x.Name) }
+    if ((Read-Host ($(if ($es) { 'Los borro? (S/N)' } else { 'Delete them? (Y/N)' }))).Trim() -match '^[sSyY]') {
+        foreach ($x in $sobran) { Remove-Item -LiteralPath $x.FullName -Force }
+        Write-Host ($(if ($es) { '  {0} borrados' } else { '  {0} deleted' }) -f $sobran.Count)
+    } else { Write-Host ($(if ($es) { '  se quedan' } else { '  kept' })) }
 }
 # Los juegos de los programas de arcade: se copian de tus carpetas de MAME, no se descargan
 $lista = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'arcades.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -101,6 +151,7 @@ function Get-Puntos([string] $ruta, $quiero) {
 }
 # Lo mas completo que hay en la carpeta de un juego: los programas miran todos los zip de
 # la carpeta juntos y reconocen cada ROM por su CRC, se llame como se llame el zip
+$accesorios = 'cchip', 'atarisy1', 'votrsc01a' # van con otro zip: no son un juego
 function Get-Completo([string] $destino, $j) {
     $hay = @{}
     if (Test-Path -LiteralPath $destino) {
@@ -108,7 +159,7 @@ function Get-Completo([string] $destino, $j) {
     }
     $mejor = @{ parte = 0.0 ; tiene = 0 ; total = 0 }
     foreach ($z in $j.zips.PSObject.Properties) {
-        if ($z.Name -eq 'cchip') { continue }
+        if ($accesorios -contains $z.Name) { continue }
         $n = 0 ; foreach ($c in $z.Value) { if ($hay.ContainsKey($c)) { $n++ } }
         $p = $n / [double]@($z.Value).Count
         if ($p -gt $mejor.parte) { $mejor = @{ parte = $p ; tiene = $n ; total = @($z.Value).Count } }
@@ -117,7 +168,7 @@ function Get-Completo([string] $destino, $j) {
 }
 function Get-Mejor([string] $ruta, $j) { # cuantas ROM de una de sus versiones trae un zip
     $k = 0
-    foreach ($z in $j.zips.PSObject.Properties) { if ($z.Name -ne 'cchip') { $k = [Math]::Max($k, (Get-Puntos $ruta $z.Value)) } }
+    foreach ($z in $j.zips.PSObject.Properties) { if ($accesorios -notcontains $z.Name) { $k = [Math]::Max($k, (Get-Puntos $ruta $z.Value)) } }
     return $k
 }
 function Copy-Juegos([string] $carpeta) {

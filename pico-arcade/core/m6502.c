@@ -34,6 +34,9 @@ static inline void wr(m6502_t *cpu, uint16_t a, uint8_t v)
 
 #define RD(a)    rd(cpu, (uint16_t)(a))
 #define WR(a, v) wr(cpu, (uint16_t)(a), (uint8_t)(v))
+/* where (zp,X) reads and writes, for the board that decodes it apart (Missile Command) */
+#define RDI(a)    (cpu->xr ? cpu->xr(cpu, (uint16_t)(a)) : RD(a))
+#define WRI(a, v) do { if (cpu->xw) cpu->xw(cpu, (uint16_t)(a), (uint8_t)(v)); else WR(a, v); } while (0)
 #define PUSH(v)  do { WR(0x0100 | cpu->sp, (v)); cpu->sp--; } while(0)
 #define POP()    (cpu->sp++, RD(0x0100 | cpu->sp))
 
@@ -209,6 +212,43 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x0B: case 0x13: case 0x23: case 0x3F: case 0x87: case 0xA3: case 0xBB: cpu->pc++; return 3;
     }
 
+    if (cpu->c02) switch (op) {
+#define ZPI ea = rd16_zp(cpu, RD(cpu->pc++))
+#define AL_(op_) do { cpu->a op_ tmp8; SET_NZ(cpu->a); } while (0)
+    case 0x12: ZPI; tmp8 = RD(ea); AL_(|=); return 5;
+    case 0x32: ZPI; tmp8 = RD(ea); AL_(&=); return 5;
+    case 0x52: ZPI; tmp8 = RD(ea); AL_(^=); return 5;
+    case 0x72: ZPI; do_adc(cpu, RD(ea)); return 5;
+    case 0x92: ZPI; WR(ea, cpu->a); return 5;
+    case 0xB2: ZPI; cpu->a = RD(ea); SET_NZ(cpu->a); return 5;
+    case 0xD2: ZPI; do_cmp(cpu, cpu->a, RD(ea)); return 5;
+    case 0xF2: ZPI; do_sbc(cpu, RD(ea)); return 5;
+    case 0x04: ea = RD(cpu->pc++); goto tsb;
+    case 0x0C: ea = rd16(cpu, cpu->pc); cpu->pc += 2; tsb: tmp8 = RD(ea); cpu->p = (cpu->p & ~FZ) | ((tmp8 & cpu->a) ? 0 : FZ); WR(ea, tmp8 | cpu->a); return 6;
+    case 0x14: ea = RD(cpu->pc++); goto trb;
+    case 0x1C: ea = rd16(cpu, cpu->pc); cpu->pc += 2; trb: tmp8 = RD(ea); cpu->p = (cpu->p & ~FZ) | ((tmp8 & cpu->a) ? 0 : FZ); WR(ea, tmp8 & ~cpu->a); return 6;
+    case 0x1A: cpu->a++; SET_NZ(cpu->a); return 2;
+    case 0x3A: cpu->a--; SET_NZ(cpu->a); return 2;
+    case 0x34: tmp8 = RD((RD(cpu->pc++) + cpu->x) & 0xFF); goto bit;
+    case 0x3C: ea = rd16(cpu, cpu->pc); cpu->pc += 2; tmp8 = RD(ea + cpu->x); bit: cpu->p = (cpu->p & ~(FN | FV | FZ)) | (tmp8 & (FN | FV)) | ((tmp8 & cpu->a) ? 0 : FZ); return 4;
+    case 0x89: tmp8 = RD(cpu->pc++); cpu->p = (cpu->p & ~FZ) | ((tmp8 & cpu->a) ? 0 : FZ); return 2;
+    case 0x5A: PUSH(cpu->y); return 3;
+    case 0xDA: PUSH(cpu->x); return 3;
+    case 0x7A: cpu->y = POP(); SET_NZ(cpu->y); return 4;
+    case 0xFA: cpu->x = POP(); SET_NZ(cpu->x); return 4;
+    case 0x64: ea = RD(cpu->pc++); WR(ea, 0); return 3;
+    case 0x74: ea = (RD(cpu->pc++) + cpu->x) & 0xFF; WR(ea, 0); return 4;
+    case 0x9C: ea = rd16(cpu, cpu->pc); cpu->pc += 2; WR(ea, 0); return 4;
+    case 0x9E: ea = rd16(cpu, cpu->pc); cpu->pc += 2; WR(ea + cpu->x, 0); return 5;
+    case 0x6C: ea = rd16(cpu, cpu->pc); cpu->pc = rd16(cpu, ea); return 6;
+    case 0x7C: ea = rd16(cpu, cpu->pc); cpu->pc = rd16(cpu, (uint16_t)(ea + cpu->x)); return 6;
+    case 0x80: return branch(cpu, 1);
+    default:
+        if ((op & 0x0F) == 0x07) { ea = RD(cpu->pc++); tmp8 = RD(ea); if (op & 0x80) tmp8 |= 1 << ((op >> 4) & 7); else tmp8 &= ~(1 << ((op >> 4) & 7)); WR(ea, tmp8); return 5; }
+        if ((op & 0x0F) == 0x0F) { tmp8 = RD(RD(cpu->pc++)); return branch(cpu, ((tmp8 >> ((op >> 4) & 7)) & 1) == (op >> 7)) + 3; }
+        break;
+    }
+
     switch (op) {
     /* LDA */
     case 0xA9: cpu->a = RD(cpu->pc++); SET_NZ(cpu->a); return 2;
@@ -217,7 +257,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0xAD: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cpu->a=RD(ea); SET_NZ(cpu->a); return 4;
     case 0xBD: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; cpu->a=RD(ea+cpu->x); SET_NZ(cpu->a); return 4+cross;
     case 0xB9: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; cpu->a=RD(ea+cpu->y); SET_NZ(cpu->a); return 4+cross;
-    case 0xA1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a=RD(ea); SET_NZ(cpu->a); return 6; }
+    case 0xA1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a=RDI(ea); SET_NZ(cpu->a); return 6; }
     case 0xB1: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; cpu->a=RD(ea+cpu->y); SET_NZ(cpu->a); return 5+cross; }
     /* LDX */
     case 0xA2: cpu->x=RD(cpu->pc++); SET_NZ(cpu->x); return 2;
@@ -237,7 +277,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x8D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; WR(ea, cpu->a); return 4;
     case 0x9D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; WR(ea+cpu->x, cpu->a); return 5;
     case 0x99: ea=rd16(cpu,cpu->pc); cpu->pc+=2; WR(ea+cpu->y, cpu->a); return 5;
-    case 0x81: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); WR(ea, cpu->a); return 6; }
+    case 0x81: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); WRI(ea, cpu->a); return 6; }
     case 0x91: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); WR(ea+cpu->y, cpu->a); return 6; }
     /* STX */
     case 0x86: WR(RD(cpu->pc++), cpu->x); return 3;
@@ -266,7 +306,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x2D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cpu->a&=RD(ea); SET_NZ(cpu->a); return 4;
     case 0x3D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; cpu->a&=RD(ea+cpu->x); SET_NZ(cpu->a); return 4+cross;
     case 0x39: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; cpu->a&=RD(ea+cpu->y); SET_NZ(cpu->a); return 4+cross;
-    case 0x21: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a&=RD(ea); SET_NZ(cpu->a); return 6; }
+    case 0x21: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a&=RDI(ea); SET_NZ(cpu->a); return 6; }
     case 0x31: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; cpu->a&=RD(ea+cpu->y); SET_NZ(cpu->a); return 5+cross; }
     /* ORA */
     case 0x09: cpu->a|=RD(cpu->pc++); SET_NZ(cpu->a); return 2;
@@ -275,7 +315,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x0D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cpu->a|=RD(ea); SET_NZ(cpu->a); return 4;
     case 0x1D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; cpu->a|=RD(ea+cpu->x); SET_NZ(cpu->a); return 4+cross;
     case 0x19: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; cpu->a|=RD(ea+cpu->y); SET_NZ(cpu->a); return 4+cross;
-    case 0x01: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a|=RD(ea); SET_NZ(cpu->a); return 6; }
+    case 0x01: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a|=RDI(ea); SET_NZ(cpu->a); return 6; }
     case 0x11: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; cpu->a|=RD(ea+cpu->y); SET_NZ(cpu->a); return 5+cross; }
     /* EOR */
     case 0x49: cpu->a^=RD(cpu->pc++); SET_NZ(cpu->a); return 2;
@@ -284,7 +324,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x4D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cpu->a^=RD(ea); SET_NZ(cpu->a); return 4;
     case 0x5D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; cpu->a^=RD(ea+cpu->x); SET_NZ(cpu->a); return 4+cross;
     case 0x59: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; cpu->a^=RD(ea+cpu->y); SET_NZ(cpu->a); return 4+cross;
-    case 0x41: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a^=RD(ea); SET_NZ(cpu->a); return 6; }
+    case 0x41: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); cpu->a^=RDI(ea); SET_NZ(cpu->a); return 6; }
     case 0x51: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; cpu->a^=RD(ea+cpu->y); SET_NZ(cpu->a); return 5+cross; }
     /* BIT */
     case 0x24: tmp8=RD(RD(cpu->pc++)); cpu->p=(cpu->p&~(FN|FV|FZ))|(tmp8&(FN|FV))|(cpu->a&tmp8?0:FZ); return 3;
@@ -296,7 +336,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0x6D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; do_adc(cpu,RD(ea)); return 4;
     case 0x7D: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; do_adc(cpu,RD(ea+cpu->x)); return 4+cross;
     case 0x79: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; do_adc(cpu,RD(ea+cpu->y)); return 4+cross;
-    case 0x61: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_adc(cpu,RD(ea)); return 6; }
+    case 0x61: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_adc(cpu,RDI(ea)); return 6; }
     case 0x71: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; do_adc(cpu,RD(ea+cpu->y)); return 5+cross; }
     /* SBC */
     case 0xE9: do_sbc(cpu,RD(cpu->pc++)); return 2;
@@ -305,7 +345,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0xED: ea=rd16(cpu,cpu->pc); cpu->pc+=2; do_sbc(cpu,RD(ea)); return 4;
     case 0xFD: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; do_sbc(cpu,RD(ea+cpu->x)); return 4+cross;
     case 0xF9: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; do_sbc(cpu,RD(ea+cpu->y)); return 4+cross;
-    case 0xE1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_sbc(cpu,RD(ea)); return 6; }
+    case 0xE1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_sbc(cpu,RDI(ea)); return 6; }
     case 0xF1: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; do_sbc(cpu,RD(ea+cpu->y)); return 5+cross; }
     /* CMP */
     case 0xC9: do_cmp(cpu,cpu->a,RD(cpu->pc++)); return 2;
@@ -314,7 +354,7 @@ M6502_IRAM int m6502_step(m6502_t *cpu) {
     case 0xCD: ea=rd16(cpu,cpu->pc); cpu->pc+=2; do_cmp(cpu,cpu->a,RD(ea)); return 4;
     case 0xDD: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->x))>>8)&1; do_cmp(cpu,cpu->a,RD(ea+cpu->x)); return 4+cross;
     case 0xD9: ea=rd16(cpu,cpu->pc); cpu->pc+=2; cross=((ea^(ea+cpu->y))>>8)&1; do_cmp(cpu,cpu->a,RD(ea+cpu->y)); return 4+cross;
-    case 0xC1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_cmp(cpu,cpu->a,RD(ea)); return 6; }
+    case 0xC1: { uint8_t p=(RD(cpu->pc++)+cpu->x)&0xFF; ea=rd16_zp(cpu,p); do_cmp(cpu,cpu->a,RDI(ea)); return 6; }
     case 0xD1: { uint8_t p=RD(cpu->pc++); ea=rd16_zp(cpu,p); cross=((ea^(ea+cpu->y))>>8)&1; do_cmp(cpu,cpu->a,RD(ea+cpu->y)); return 5+cross; }
     /* CPX */
     case 0xE0: do_cmp(cpu,cpu->x,RD(cpu->pc++)); return 2;

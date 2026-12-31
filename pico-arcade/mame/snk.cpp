@@ -4208,6 +4208,7 @@ void snk_state::tnk3(machine_config &config)
 
 void snk_state::aso(machine_config &config)
 {
+	cpu_device::s_keep = true; // mini-MAME: its sound CPU polls the latch too
 	tnk3(config);
 
 	/* basic machine hardware */

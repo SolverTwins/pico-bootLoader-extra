@@ -1,1 +1,1 @@
-cd "$(dirname "$0")"; ./hb.sh midway mame/games_midway.cpp mame/{williams,williams_v,williams_m,6821pia,mcr,mcr_v,mcr_m,mcr3,mcr3_v,midway,csd}.cpp 2>&1 | cut -c1-230
+cd "$(dirname "$0")"; ./hb.sh midway mame/games_midway.cpp mame/williams.cpp mame/mcr.cpp mame/rampage.cpp mame/mcr3.cpp mame/williams_m.cpp mame/6821pia.cpp mame/williams_v.cpp mame/mcr_m.cpp mame/mcr_v.cpp mame/midway.cpp mame/mcr3_v.cpp mame/csd.cpp 2>&1 | cut -c1-230

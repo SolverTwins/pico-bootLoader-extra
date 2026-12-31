@@ -7,7 +7,7 @@ struct m6800_cpu
 {
 	const uint8_t *rd[256]; uint8_t *wr[256];
 	uint8_t (*read)(void *, uint16_t); void (*write)(void *, uint16_t, uint8_t); void (*ack)(void *); void *ctx;
-	int icount; uint16_t pc, s, x; uint8_t a, b, cc, wai, irq, nmi, nmip;
+	int icount; uint16_t pc, s, x; uint8_t a, b, cc, wai, irq, nmi, nmip; uint8_t ns = 0; /* an NSC8105: bits of its opcodes change places */
 	void reset(); void run(int n); void irq_line(int st) { irq = st != 0; } void nmi_line(int st) { if (st && !nmi) nmip = 1; nmi = st != 0; }
 	uint8_t r(uint16_t ad) { const uint8_t *p = rd[ad >> 8]; return p ? p[ad & 255] : read(ctx, ad); }
 	void w(uint16_t ad, uint8_t d) { uint8_t *p = wr[ad >> 8]; if (p) p[ad & 255] = d; else write(ctx, ad, d); }

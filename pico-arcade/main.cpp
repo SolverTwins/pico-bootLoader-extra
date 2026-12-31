@@ -46,6 +46,7 @@ FRENS_ATTRACT_DIRS(MM_ATTRACT_DIRS);
 
 #include "mm.h"
 #include "mm_pads.h"
+#include "launch.h"
 
 #if !HSTX && !(HW_CONFIG == 7)
 #error "This program needs a board with HSTX video output"
@@ -727,6 +728,7 @@ static void startDips(int set)
 // ---------------------------------------------------------------------------
 static void enterChooser();
 static void waitSound();
+static void paceFrame(bool init);
 
 static void startSet(int set)
 {
@@ -764,8 +766,30 @@ static void startSet(int set)
     state = State::Game;
 }
 
+#if MM_FINDER
+static void launchProgress(int percent)
+{
+    char t[41];
+    snprintf(t, sizeof(t), "%3d %%", percent);
+    screenText(-1, 18, t, SCR_FG, SCR_BG);
+}
+#endif
+
+// Back to the finder (finder.inc), if it started this program
+static void enterFinder()
+{
+    if (!finderActive())
+        return;
+    waitSound();
+    mm_stop();
+    screenClear(SCR_BG);
+    screenText(-1, 14, "Back to the finder...", SCR_HI, SCR_BG);
+    finderBack();
+}
+
 static void enterChooser()
 {
+    enterFinder();
     menuCanvas();
     running = -1;
     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
@@ -780,9 +804,26 @@ static void enterChooser()
     state = State::Chooser;
 }
 
+#if MM_FINDER
+#include "finder.inc"
+#endif
+
 // Where the board goes after booting, or when a game is quit.
 static void enterSets()
 {
+#if MM_FINDER
+    state = State::Chooser;
+    finderBegin();
+    return;
+#endif
+    if (const char *f = finderGame())
+        for (int s = 0; s < mm_ntitles; s++)
+            if (available[s] >= 0 && !strcmp(f, mm_titles[s].folder))
+            {
+                startSet(s);
+                return;
+            }
+    enterFinder();
     if (navailable == 0)
     {
         state = State::NoSets;
@@ -1389,8 +1430,10 @@ static void processPerFrame()
     paceFrame(false);
 
     presentFrame(); // and, after its first band, the sound of an earlier frame
+#if !MM_FINDER
     if (state == State::Chooser)
         carouselRender(carousel); // ahead of the scan-out
+#endif
 
     Frens::pollHeadPhoneJack();
 
@@ -1435,7 +1478,7 @@ static void processPerFrame()
             nvram(running, true);
         audioPending = false;
         g_settings_visibility =
-            (state == State::Game && navailable > 1) ? g_settings_visibility_mm_quit : g_settings_visibility_mm;
+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_mm_quit : g_settings_visibility_mm;
         menuCanvas();
         int rval = showSettingsMenu(true);
 
@@ -1458,7 +1501,7 @@ static void processPerFrame()
         {
             const bool newDips = dipsChanged;
             dipsChanged = false;
-            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
+            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game: back to the set menu
                 enterChooser();
             else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
             {
@@ -1468,7 +1511,11 @@ static void processPerFrame()
         }
         else if (state == State::Chooser)
         {
+#if MM_FINDER
+            finderRedraw();
+#else
             carouselRedraw();
+#endif
         }
         else if (state == State::Failed)
         {
@@ -1503,6 +1550,10 @@ static void processPerFrame()
         memset(audioBuf, 0, sizeof(audioBuf));
         if (!soundOnCore1)
             audioPending = true;
+#if MM_FINDER
+        finderFrame(p1);
+        break;
+#endif
         const int set = carouselFrame(carousel, carouselButtons(p1));
         if (set >= 0)
         {
@@ -1571,6 +1622,7 @@ int main()
     // No ROM is ever selected through the browser; the sets are read below.
     char dummyRom[FF_MAX_LFN];
     dummyRom[0] = 0;
+    launchReadMark();
     clearRestartMark();
     sdOk = Frens::initAll(dummyRom, GR_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
 
