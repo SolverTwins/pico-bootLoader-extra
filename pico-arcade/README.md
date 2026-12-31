@@ -15,13 +15,6 @@ On the RP2350-PiZero the picture goes to an ILI9341 panel when one is connected,
 - `core/`: CPUs and sound chips. `compat/`: headers a driver of MAME asks for.
 - `games.cmake`: the sources and the memory of each program.
 
-
-## The programs of v0.9.4
-
-`tools/programs.txt` says which games are in which program, with the memory of each and the pictures of the menu; `tools/programs.py` makes `games.cmake`, the lists of games and the host builds from it. Every program compiles only the drivers, processors and sound chips of its own games.
-
-`picoBuscador`, the finder, is one more of them (`finder.inc`). `launch.cpp` starts another program of the card: it reads its `.uf2` into the PSRAM and writes it over this one from the SRAM, and the game goes in `/currentloadedrom.txt`. `tools/mkfinder.py OUTDIR` makes the finder's `games.txt` and `pics.bin`, which go to `/BUSCADOR` on the card; the pictures come from a folder of your own (`ART`).
-
 ## Controls
 
 - SELECT inserts a coin, START starts. SELECT + START opens the settings: DIP switches, picture, sound, and leaving the game.

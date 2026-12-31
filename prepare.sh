@@ -19,7 +19,7 @@ mkdir -p .cache
 get $GH/pico_shared.git $SHARED .cache/pico_shared pico_shared.patch
 get $GH/pico_lib.git $LIB .cache/pico_lib pico_lib.patch
 get $GH/tusb_xinput.git $XINPUT .cache/tusb_xinput
-for d in pico-arcade pico-atari pico-laserdisc pico-computers pico-gradius2 pico-konami pico-gradius; do
+for d in pico-arcade pico-laserdisc pico-computers pico-gradius2 pico-konami pico-gradius; do
     for s in pico_shared pico_lib tusb_xinput; do
         [ -e "$d/$s/CMakeLists.txt" ] || { rm -rf "$d/$s"; cp -r ".cache/$s" "$d/$s"; }
     done

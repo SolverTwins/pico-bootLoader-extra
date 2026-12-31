@@ -18,7 +18,7 @@ More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for
 
 ## New in v0.9.4: the Arcade finder
 
-> **Not tried on a real board yet.** This is the `v0.9.4` branch. The games were compared with MAME on a PC, where the set was at hand, and the programs were started in a simulator of the RP2350-PiZero. It has been built for that board (HW_CONFIG 7) only.
+> **Not tried on a real board yet.** This is the `v0.9.4` branch. Every game was compared with MAME on a PC, and the programs were started in a simulator of the RP2350-PiZero. It has been built for that board (HW_CONFIG 7) only.
 
 - **Arcade finder** (`picoBuscador`): one list, A to Z, of the 788 arcade games of the card: ours, Frank's and those of his Neo Geo program. Each with a picture, its maker, year and kind, and with filters, favourites and the last ones played. It starts the program that has the game with that game running, and quitting comes back to it. It needs PSRAM.
 - **Frank's arcade programs do the same**, with a small patch for each: see [pizero-ports](pizero-ports). Started from the menu they work as always. The code is `pico-arcade/launch.cpp`, two hundred lines that any program can take.
