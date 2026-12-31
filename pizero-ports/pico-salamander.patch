@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 63b586d..3db0551 100644
+index 63b586d..07463ad 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -40,7 +40,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
@@ -11,7 +11,15 @@ index 63b586d..3db0551 100644
      message(FATAL_ERROR
          "picoSalamander needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
  endif()
-@@ -257,8 +257,15 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -108,6 +108,7 @@ set(SAL_M68K_SRC
+ 
+ add_executable(${projectname}
+     main.cpp
++    launch.cpp
+     splash.cpp
+     ${SAL_CORE_SRC}
+     ${SAL_M68K_SRC}
+@@ -257,8 +258,15 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -28,14 +36,275 @@ index 63b586d..3db0551 100644
  )
  target_compile_definitions(${projectname} PRIVATE
      PICO_STACK_SIZE=4096
+diff --git a/launch.cpp b/launch.cpp
+new file mode 100644
+index 0000000..fc6abb0
+--- /dev/null
++++ b/launch.cpp
+@@ -0,0 +1,228 @@
++/*
++ * Starting another program of the card without going through the loader's menu.
++ *
++ * pico-bootLoader runs the program that is in the application partition. When
++ * the board restarts by watchdog_enable() it goes straight back into it (that is
++ * how pico_shared's programs restart to copy a ROM into the flash). So the .uf2
++ * is read into the PSRAM, a routine in the SRAM writes it over this program, and
++ * the watchdog does the rest. The first sector goes last: if the power fails on
++ * the way there is no program there, and the loader shows its menu.
++ */
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <malloc.h>
++#include "pico/stdlib.h"
++#include "pico/multicore.h"
++#include "hardware/dma.h"
++#include "hardware/flash.h"
++#include "hardware/structs/psm.h"
++#include "hardware/structs/qmi.h"
++#include "hardware/sync.h"
++#include "hardware/watchdog.h"
++#include "hardware/xip_cache.h"
++#include "ff.h"
++#include "lwmem/lwmem.h"
++#include "FrensHelpers.h"
++#include "launch.h"
++
++#define APP_OFFSET 0x80000u // 0x10080000, as in the .uf2 files
++#define UF2_FAMILY 0xe48bff59u
++
++#if HSTX
++extern "C" uint16_t *hstx_getlineFromFramebuffer(int scanline);
++static uint32_t *pictureMemory() { return (uint32_t *)hstx_getlineFromFramebuffer(0); }
++#else
++static uint32_t *pictureMemory() { return (uint32_t *)Frens::framebuffer; }
++#endif
++
++struct uf2_block_t
++{
++    uint32_t magic0, magic1, flags, addr, size, no, blocks, family;
++    uint8_t data[476];
++    uint32_t end;
++};
++static uint32_t *sector; // in the SRAM
++static bool marked = false, looked = false, active = false;
++
++void launchReadMark()
++{
++    marked = watchdog_enable_caused_reboot();
++    watchdog_hw->scratch[4] = 0; // initAll() would take it for a ROM picked in pico_shared's browser
++}
++
++const char *finderGame()
++{
++    static char rom[80];
++    if (looked)
++        return nullptr;
++    looked = true;
++    if (!marked)
++    {
++        f_unlink(ROMINFOFILE); // of another day
++        return nullptr;
++    }
++    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
++    UINT br = 0;
++    if (fil && f_open(fil, ROMINFOFILE, FA_READ) == FR_OK)
++    {
++        if (f_read(fil, rom, sizeof(rom) - 1, &br) != FR_OK)
++            br = 0;
++        f_close(fil);
++    }
++    Frens::f_free(fil);
++    rom[br] = 0;
++    for (char *p = rom; *p; p++)
++        if (*p == '\r' || *p == '\n')
++            *p = 0;
++    const char *name = strrchr(rom, '/');
++    if (strncmp(rom, "/roms/", 6) || !name || !name[1])
++        return nullptr;
++    active = true;
++    return name + 1;
++}
++
++bool finderActive() { return active; }
++
++void finderBack()
++{
++    if (!active)
++        return;
++    active = false;
++    char path[64];
++    snprintf(path, sizeof(path), "%s/%s", EMU_DIR, FINDER_NAME);
++    const char *why = launchProgram(path, nullptr, nullptr);
++    printf("No way back to the finder: %s\n", why);
++}
++
++// pico_shared: the way out to the loader's menu leads here first
++extern "C" void frensLeaving() { finderBack(); }
++
++// Nothing of the flash can be used from here on: neither code nor constants.
++static void __noinline __not_in_flash_func(burn)(const volatile uint32_t *image, uint32_t sectors, uint32_t *sector)
++{
++    flash_range_erase(APP_OFFSET, sectors * FLASH_SECTOR_SIZE);
++    for (uint32_t k = 1; k <= sectors; k++)
++    {
++        const uint32_t s = k == sectors ? 0 : k; // 1, 2 ... and 0
++        const volatile uint32_t *p = image + s * (FLASH_SECTOR_SIZE / 4);
++        volatile uint32_t *q = sector;
++        for (uint32_t i = 0; i < FLASH_SECTOR_SIZE / 4; i++)
++            q[i] = p[i];
++        flash_range_program(APP_OFFSET + s * FLASH_SECTOR_SIZE, (const uint8_t *)sector, FLASH_SECTOR_SIZE);
++    }
++    // watchdog_enable(), which is in the flash
++    watchdog_hw->scratch[4] = 0x6ab73121; // WATCHDOG_NON_REBOOT_MAGIC
++    hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);
++    hw_set_bits(&psm_hw->wdsel, PSM_WDSEL_BITS & ~(PSM_WDSEL_ROSC_BITS | PSM_WDSEL_XOSC_BITS));
++    hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_PAUSE_DBG0_BITS | WATCHDOG_CTRL_PAUSE_DBG1_BITS | WATCHDOG_CTRL_PAUSE_JTAG_BITS);
++    watchdog_hw->load = 1000;
++    hw_set_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);
++    while (true)
++        ;
++}
++
++const char *launchProgram(const char *path, const char *rom, void (*progress)(int percent))
++{
++    if (!Frens::isPsramEnabled()) // the .uf2 is read into it
++        return "It needs 8 MB of PSRAM.";
++    if (!sector) // not Frens::f_malloc(): that is the PSRAM
++    {
++        // malloc() panics when there is no room. Then the picture's memory does: it is on its way out
++        extern char end, __StackLimit;
++        const struct mallinfo m = mallinfo();
++        sector = (uint32_t)(&__StackLimit - &end) - m.arena + m.fordblks > 2 * FLASH_SECTOR_SIZE
++                     ? (uint32_t *)malloc(FLASH_SECTOR_SIZE)
++                     : pictureMemory();
++    }
++    if (!sector || ((uintptr_t)sector >> 24) != 0x20)
++        return "Not enough memory.";
++    const char *why = nullptr;
++    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
++    uint8_t *image = nullptr;
++    bool spoilt = false;
++    uint32_t top = 0;
++    if (!fil || f_open(fil, path, FA_READ) != FR_OK)
++    {
++        Frens::f_free(fil);
++        return "The program is not on the card.";
++    }
++    const uint32_t blocks = (uint32_t)(f_size(fil) / 512), most = blocks * 256 + FLASH_SECTOR_SIZE;
++    image = (uint8_t *)lwmem_malloc(most + 4); // Frens::f_malloc() would panic without room
++    if (!image && !rom) // on the way back to the finder nothing of a game matters any more
++    {
++        image = (uint8_t *)(0x11000000u + 8 * 1024 * 1024 - most - 4);
++        image = (uint8_t *)((uintptr_t)image & ~(uintptr_t)255);
++        spoilt = true;
++    }
++    if (!image)
++        why = "Not enough memory.";
++    else
++        memset(image, 0xff, most);
++    uf2_block_t *b = (uf2_block_t *)sector; // eight blocks at a time
++    for (uint32_t n = 0; n < blocks && !why; n += 8)
++    {
++        UINT br = 0;
++        if (f_read(fil, sector, FLASH_SECTOR_SIZE, &br) != FR_OK || !br)
++        {
++            why = "The card cannot be read.";
++            break;
++        }
++        for (UINT i = 0; i < br / 512; i++)
++        {
++            const uf2_block_t &u = b[i];
++            if (u.magic0 != 0x0a324655 || u.magic1 != 0x9e5d5157 || u.end != 0x0ab16f30)
++            {
++                why = "The program's file is damaged.";
++                break;
++            }
++            if (((u.flags & 0x2000) && u.family != UF2_FAMILY) || (u.flags & 1))
++                continue;
++            const uint32_t o = u.addr - (XIP_BASE + APP_OFFSET);
++            if (u.addr < XIP_BASE + APP_OFFSET || u.size > 256 || o + u.size > most)
++            {
++                why = "It is not a program for the loader.";
++                break;
++            }
++            memcpy(image + o, u.data, u.size);
++            if (o + u.size > top)
++                top = o + u.size;
++        }
++        if (progress && !(n & 0xff))
++            progress((int)(n * 100 / blocks));
++    }
++    f_close(fil);
++    const uint32_t *vt = (const uint32_t *)image;
++    if (!why && (top < 1024 || (vt[0] >> 20) != 0x200 || vt[1] < XIP_BASE + APP_OFFSET || vt[1] >= XIP_BASE + APP_OFFSET + top))
++        why = "It is not a program for the loader.";
++    if (!why)
++    {
++        f_unlink(ROMINFOFILE);
++        if (f_open(fil, ROMINFOFILE, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
++        {
++            UINT bw;
++            if (rom)
++                f_write(fil, rom, (UINT)strlen(rom), &bw);
++            f_close(fil);
++        }
++        if (progress)
++            progress(100);
++    }
++    Frens::f_free(fil);
++    if (why && spoilt)
++        Frens::rebootToBootloader();
++    if (why)
++    {
++        Frens::f_free(image);
++        return why;
++    }
++    printf("Starting %s (%lu KB) with %s\n", path, (unsigned long)(top / 1024), rom ? rom : "nothing");
++    stdio_flush();
++    sleep_ms(60); // the last picture reaches the display
++    multicore_reset_core1();
++    save_and_disable_interrupts();
++    dma_hw->abort = (1u << NUM_DMA_CHANNELS) - 1;
++    xip_cache_clean_all(); // the image, from the cache to the PSRAM
++    burn((const uint32_t *)image, (top + FLASH_SECTOR_SIZE - 1) / FLASH_SECTOR_SIZE, sector);
++    return nullptr;
++}
+diff --git a/launch.h b/launch.h
+new file mode 100644
+index 0000000..b68cb04
+--- /dev/null
++++ b/launch.h
+@@ -0,0 +1,20 @@
++// Starts another program of the card: launch.cpp
++#pragma once
++#include <stdint.h>
++// Where the finder (picoBuscador) is on the card, and where it keeps its things
++#define LAUNCH_STR_(x) #x
++#define LAUNCH_STR(x) LAUNCH_STR_(x)
++#define FINDER_NAME "extra_Buscador_PSRAM.uf2"
++#define FINDER_DIR "/BUSCADOR"
++#define EMU_DIR "/emu/" LAUNCH_STR(HW_CONFIG)
++// Writes the .uf2 at `path` over this program and starts it. rom, which may be null, is what
++// it is to start at once: it goes to /currentloadedrom.txt, as pico_shared's own programs do.
++// Returns only when it cannot: the reason.
++const char *launchProgram(const char *path, const char *rom, void (*progress)(int percent));
++// In the programs that the finder starts. First of all in main():
++void launchReadMark();
++// With the card mounted: the game to start at once, the last part of its path ("PUNCHOUT"), or null
++const char *finderGame();
++// Whether the finder started this, and then: back to it. It returns if there is nothing to go back to.
++bool finderActive();
++void finderBack();
 diff --git a/main.cpp b/main.cpp
-index 53d356f..b2d4df9 100644
+index 53d356f..b93d87a 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -37,6 +37,10 @@
+@@ -37,6 +37,11 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
++#include "launch.h" // started by the finder (picoBuscador) with a game, and back to it
 +#if FRENS_LCD_AUTO
 +#include "drivers/lcd_auto/lcd_auto.h"
 +#include "drivers/lcd_auto/lcd_touch.h"
@@ -43,7 +312,7 @@ index 53d356f..b2d4df9 100644
  #include "pico/rand.h"
  // pico-bootLoader attract mode may start this application with a random one of these sets
  // (bootloader builds only, see pico_shared/attract.h).
-@@ -56,15 +60,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
+@@ -56,15 +61,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
  #include "sal_input.h"
  #include "sal_store.h"
  
@@ -71,7 +340,7 @@ index 53d356f..b2d4df9 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -223,12 +238,20 @@ const uint8_t g_available_screen_modes_sal[] = {
+@@ -223,12 +239,20 @@ const uint8_t g_available_screen_modes_sal[] = {
  // ---------------------------------------------------------------------------
  static inline uint16_t *fbLine(int line)
  {
@@ -92,7 +361,30 @@ index 53d356f..b2d4df9 100644
  }
  
  // ---------------------------------------------------------------------------
-@@ -1050,11 +1073,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -935,6 +959,7 @@ static void startSet(int set)
+ 
+ static void enterChooser()
+ {
++    finderBack();
+     running = -1;
+     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
+     int sel = readLastSet();
+@@ -951,6 +976,14 @@ static void enterChooser()
+ // Where the board goes after booting, or when a game is quit.
+ static void enterSets()
+ {
++    if (const char *f = finderGame())
++        for (int s = 0; s < SAL_SET_COUNT; s++)
++            if (available[s] >= 0 && !strcmp(f, sal_sets[s].folder))
++            {
++                startSet(s);
++                return;
++            }
++    finderBack();
+     if (navailable == 0)
+     {
+         state = State::NoSets;
+@@ -1050,11 +1083,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
  
      if (!ext)
      {
@@ -112,7 +404,7 @@ index 53d356f..b2d4df9 100644
          for (int i = 0; i < n; i++)
          {
              const int16_t l = mute ? 0 : buf[2 * i], r = mute ? 0 : buf[2 * i + 1];
-@@ -1062,7 +1093,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -1062,7 +1103,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
              if (settings.flags.enableVUMeter)
                  addSampleToVUMeter((int16_t)((l + r) / 2));
  #endif
@@ -124,7 +416,7 @@ index 53d356f..b2d4df9 100644
          }
          return;
      }
-@@ -1154,7 +1189,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+@@ -1154,7 +1199,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
          if (Frens::time_us() - t0 > 100000)
          {
              printf("Sound on core1 does not answer: on core0 from now on\n");
@@ -134,7 +426,7 @@ index 53d356f..b2d4df9 100644
              soundOnCore1 = false;
              soundDone = soundPosted;
              break;
-@@ -1361,6 +1398,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+@@ -1361,6 +1408,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
              for (int i = 0; i < DRAW_BAND; i++)
                  memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * SAL_W, SAL_W * sizeof(uint16_t));
  #else
@@ -150,7 +442,7 @@ index 53d356f..b2d4df9 100644
              sal_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
  #endif
              if (y == 0)
-@@ -1386,7 +1432,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
+@@ -1386,7 +1442,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
          // overwritten by the next frame's band before it shows. The border is
          // four cells wide, so the count moves to column 0 at 100 and stops at
          // 999; the serial log gives the exact total with each resync.
@@ -159,7 +451,7 @@ index 53d356f..b2d4df9 100644
          int n = get_video_output_resync_count();
          if (n > 999)
              n = 999;
-@@ -1524,7 +1570,7 @@ static void wiipadPoll()
+@@ -1524,7 +1580,7 @@ static void wiipadPoll()
  // ---------------------------------------------------------------------------
  static inline uint32_t displayFrameCounter()
  {
@@ -168,7 +460,7 @@ index 53d356f..b2d4df9 100644
  }
  
  static void paceFrame(bool init)
-@@ -1588,6 +1634,9 @@ static void processPerFrame()
+@@ -1588,6 +1644,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -178,7 +470,25 @@ index 53d356f..b2d4df9 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -1742,7 +1791,7 @@ int main()
+@@ -1612,7 +1671,7 @@ static void processPerFrame()
+         waitSound(); // core1 idle: Reset Game resets the sound board from here
+         audioPending = false;
+         g_settings_visibility =
+-            (state == State::Game && navailable > 1) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
++            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
+         int rval = showSettingsMenu(true);
+ 
+         // menu.cpp saves only down the SAVE path; `settings` only ever holds
+@@ -1636,7 +1695,7 @@ static void processPerFrame()
+             dipsChanged = false;
+             if (newDips)
+                 sal_set_dips(dipPorts);
+-            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
++            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game: back to the set menu
+                 enterChooser();
+             else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
+             {
+@@ -1742,13 +1801,14 @@ int main()
      statsStartCounter();
  #endif
      FrensSettings::initSettings(FrensSettings::ARCADE);
@@ -187,7 +497,14 @@ index 53d356f..b2d4df9 100644
  
      // No ROM is ever selected through the browser; the sets are read below.
      // A set waiting to be copied into flash is copied inside initAll(), before
-@@ -1784,9 +1833,13 @@ int main()
+     // the display starts (see "The flash store").
+     char dummyRom[FF_MAX_LFN];
+     dummyRom[0] = 0;
++    launchReadMark();
+     clearRestartMark();
+     Frens::setPreVideoInitTask(prepareFlash);
+     sdOk = Frens::initAll(dummyRom, SAL_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
+@@ -1784,12 +1844,18 @@ int main()
          wiipad_begin();
  #endif
  
@@ -201,3 +518,8 @@ index 53d356f..b2d4df9 100644
  
      openFlashStore(); // without a card initAll() did not; the sets in it still play
      probeSets();
++    if (copiedSet >= 0)
++        finderGame(); // it came from the finder, perhaps
+     if (copiedSet >= 0 && available[copiedSet] >= 0)
+         startSet(copiedSet); // just copied into flash: started straight away
+     else
