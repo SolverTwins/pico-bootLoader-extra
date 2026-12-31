@@ -18,7 +18,7 @@ Más juegos de arcade, juegos de laserdisc, el Amstrad CPC, MSX y el ZX Spectrum
 
 ## Lo nuevo de la v0.9.4: el Buscador Arcade
 
-> **Todavía no se ha probado en una placa real.** Esto es la rama `v0.9.4`. Todos los juegos se han comparado con MAME en un PC, y los programas se han arrancado en un simulador de la RP2350-PiZero. Solo está compilado para esa placa (HW_CONFIG 7).
+> **Todavía no se ha probado en una placa real.** Esto es la rama `v0.9.4`. Los juegos se han comparado con MAME en un PC, los que teníamos a mano, y los programas se han arrancado en un simulador de la RP2350-PiZero. Solo está compilado para esa placa (HW_CONFIG 7).
 
 - **Buscador Arcade** (`picoBuscador`): una sola lista, de la A a la Z, con los 788 juegos de arcade de la tarjeta: los nuestros, los de Frank y los de su programa de Neo Geo. Cada uno con una imagen, marca, año y género, y con filtros, favoritos y los últimos jugados. Arranca el programa que tiene el juego con ese juego en marcha, y al salir se vuelve a él. Necesita PSRAM.
 - **Los programas de arcade de Frank hacen lo mismo**, con un parche pequeño en cada uno: ver [pizero-ports](pizero-ports). Arrancados desde el menú funcionan como siempre. El código está en `pico-arcade/launch.cpp`, doscientas líneas que puede usar cualquier programa.
