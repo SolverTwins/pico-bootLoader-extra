@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 072f419..4581252 100644
+index 7add762..8be5d5c 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -40,6 +40,12 @@ if(NOT BUILD_FOR_BOOTLOADER)
@@ -24,15 +24,15 @@ index 072f419..4581252 100644
      message(FATAL_ERROR
          "picoNeoGeo needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
  endif()
-@@ -124,6 +130,7 @@ set(NG_M68K_SRC
+@@ -125,6 +131,7 @@ set(NG_M68K_SRC
  
  add_executable(${projectname}
      main.cpp
 +    launch.cpp
+     ngcd_disc.c
+     nglist.cpp
      ngo.c
-     ngmame.c
-     sdstream.c
-@@ -159,7 +166,8 @@ set_source_files_properties(${NG_CORE_SRC} ${NG_M68K_SRC} PROPERTIES
+@@ -162,7 +169,8 @@ set_source_files_properties(${NG_CORE_SRC} ${NG_M68K_SRC} PROPERTIES
  target_compile_definitions(${projectname} PRIVATE NG_Z80_SPLIT=1)
  # The SPI LCD (HW_CONFIG 19) reads the framebuffer at any moment: rows are
  # drawn into a buffer and copied whole (ng_video.c)
@@ -42,7 +42,7 @@ index 072f419..4581252 100644
      target_compile_definitions(${projectname} PRIVATE NG_ROW_BUFFER=1)
  endif()
  
-@@ -321,8 +329,13 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -370,8 +378,13 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -318,7 +318,7 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index 796b15c..b2ae68e 100644
+index 85fb5a6..301a086 100644
 --- a/main.cpp
 +++ b/main.cpp
 @@ -54,6 +54,11 @@
@@ -333,7 +333,7 @@ index 796b15c..b2ae68e 100644
  #include "FrensFonts.h"
  #include "gamepad.h"
  #include "menu.h"
-@@ -81,7 +86,7 @@
+@@ -89,7 +94,7 @@ bi_decl(bi_program_feature("requires:psram"));
  #include "ngo.h"
  #include "sdstream.h"
  
@@ -342,7 +342,7 @@ index 796b15c..b2ae68e 100644
  #error "picoNeoGeo needs a display with a framebuffer: HDMI through HSTX, or the Touch Deck LCD"
  #endif
  
-@@ -98,10 +103,20 @@
+@@ -106,10 +111,20 @@ bi_decl(bi_program_feature("requires:psram"));
  // valid instruction as undefined, 2026-12-11), as pico-snesPlus notes for
  // heavy scenes below 1.70 V; 480 MHz at 1.50 V failed within a second.
  // 1.70 V is far above the RP2350's rating and can damage the chip.
@@ -363,7 +363,7 @@ index 796b15c..b2ae68e 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -168,6 +183,164 @@ enum class State
+@@ -172,6 +187,164 @@ enum class State
  };
  static State state = State::NoGames;
  
@@ -528,15 +528,15 @@ index 796b15c..b2ae68e 100644
  static bool sdOk = false;
  static bool biosOk = false;
  static bool arcadeMode = false; // the UniBIOS's mode chosen in the settings: arcade, else console
-@@ -3980,6 +4153,7 @@ static uint32_t carouselButtons(uint32_t a)
+@@ -5123,6 +5296,7 @@ static bool fromSplash = false; // the splash screen is still shown
  
  static void enterChooser()
  {
 +    finderBack();
      running = -1;
-     carousel.count = ngames;
-     picturesOpen();
-@@ -3992,6 +4166,12 @@ static void enterChooser()
+     if (!fromSplash)
+         screenClear(SCR_BG);
+@@ -5143,6 +5317,12 @@ static void enterChooser()
  // failure.
  static void enterGames()
  {
@@ -549,7 +549,7 @@ index 796b15c..b2ae68e 100644
      if (ngames == 0 || !biosOk)
      {
          state = State::NoGames;
-@@ -4404,6 +4584,7 @@ static void __not_in_flash_func(core1Draw)()
+@@ -5588,6 +5768,7 @@ static void __not_in_flash_func(core1Draw)()
  
  static void __not_in_flash_func(soundTask)()
  {
@@ -557,7 +557,7 @@ index 796b15c..b2ae68e 100644
      if (core1Hold)
      {
          core1Held = true; // see holdCore1()
-@@ -4545,6 +4726,7 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+@@ -5735,6 +5916,7 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
              video_output_set_background_task(nullptr);
              hdmiByCore1 = false;
              soundOnCore1 = false;
@@ -565,7 +565,7 @@ index 796b15c..b2ae68e 100644
              drawInline();
              soundDone = soundPosted;
              break;
-@@ -4996,11 +5178,13 @@ static void drawOnCore1Start()
+@@ -6240,11 +6422,13 @@ static void drawOnCore1Start()
      ng_set_draw_async(drawWait);
      __dmb();
      drawOnCore1 = true;
@@ -579,7 +579,7 @@ index 796b15c..b2ae68e 100644
      __dmb();
      ng_set_draw_async(nullptr);
      ng_set_row_hook(rowHook);
-@@ -5090,6 +5274,7 @@ static void __not_in_flash_func(pushFrameSound)()
+@@ -6334,6 +6518,7 @@ static void __not_in_flash_func(pushFrameSound)()
  // At the start of a game frame: its display frame, and whether it is drawn.
  static void paceFrame(bool init)
  {
@@ -587,7 +587,7 @@ index 796b15c..b2ae68e 100644
      if (init)
      {
          // a display frame's start seen exactly: the game's frame begins with it
-@@ -6060,6 +6245,9 @@ static void processPerFrame()
+@@ -7501,6 +7686,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -597,16 +597,16 @@ index 796b15c..b2ae68e 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -6090,7 +6278,7 @@ static void processPerFrame()
-             memcardSave(); // Quit, USB drive mode or the power off after the menu: saved
+@@ -7532,7 +7720,7 @@ static void processPerFrame()
              backupSave();
+             bramSave();
          }
 -        g_settings_visibility = (state == State::Game && ngames > 1) ? g_settings_visibility_tm_quit
 +        g_settings_visibility = (state == State::Game && (ngames > 1 || finderActive())) ? g_settings_visibility_tm_quit
                                                                        : g_settings_visibility_tm;
+         setSystemRows(); // whether a game runs now
          int rval = showSettingsMenu(true);
- 
-@@ -6147,7 +6335,7 @@ static void processPerFrame()
+@@ -7591,7 +7779,7 @@ static void processPerFrame()
          }
          if (state == State::Game)
          {
@@ -614,8 +614,8 @@ index 796b15c..b2ae68e 100644
 +            if (rval == 3 && (ngames > 1 || finderActive())) // Quit game: back to the list
              {
                  // the game's data out of PSRAM, as a game's start does: the
-                 // carousel's pictures need room there (Metal Slug X leaves
-@@ -6282,8 +6470,13 @@ int main()
+                 // list needs room there (Metal Slug X leaves
+@@ -7758,8 +7946,13 @@ int main()
      // No ROM is ever selected through the browser; the games are found below.
      char dummyRom[FF_MAX_LFN];
      dummyRom[0] = 0;
@@ -629,7 +629,7 @@ index 796b15c..b2ae68e 100644
  
      if (sdOk)
      {
-@@ -6315,6 +6508,7 @@ int main()
+@@ -7791,6 +7984,7 @@ int main()
      video_output_set_background_task(soundTask);
      ng_synth_set_yield(synthYield);
      soundOnCore1 = true;
@@ -637,16 +637,16 @@ index 796b15c..b2ae68e 100644
      printf("Sound on core1\n");
  
      ng_set_framebuffer(fbLine(PIC_Y), SCREENWIDTH);
-@@ -6350,6 +6544,8 @@ int main()
+@@ -7827,6 +8021,8 @@ int main()
      openFlashPart();
      // started again after copying a game's data into flash: that game at once
      const int restartGame = takeRestartStart();
 +    if (restartGame >= 0)
 +        finderGame(); // it came from the finder, perhaps
-     if (restartGame >= 0 && biosOk)
-         startGame(restartGame);
-     else
-@@ -6357,5 +6553,8 @@ int main()
+ #ifdef NG_FORCE_DISC
+     // (the tour's place, after a restart for a copy into flash)
+     if (restartGame >= 0 && (watchdog_hw->scratch[2] & 0xff000000u) == TOUR_MARK)
+@@ -7853,5 +8049,8 @@ int main()
  
      lastFrameUs = Frens::time_us();
      while (true)

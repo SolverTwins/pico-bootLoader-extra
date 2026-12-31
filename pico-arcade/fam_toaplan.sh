@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh toaplan mame/games_toaplan.cpp mame/twincobr.cpp mame/slapfght.cpp mame/truxton2.cpp mame/snowbros.cpp mame/wardner.cpp mame/toaplan_scu.cpp mame/twincobr_v.cpp mame/twincobr_m.cpp mame/slapfght_v.cpp mame/slapfght_m.cpp mame/taito68705.cpp mame/gp9001.cpp mame/kan_pand.cpp mame/snowbros_v.cpp 2>&1 | cut -c1-230

@@ -56,13 +56,15 @@ DATA EAST 2 (13)
 DDRAGON (2)
   Double Dragon, Double Dragon II
 
-GALAGINO (47)
-  Pac-Man, Galaga, Donkey Kong, Frogger, Dig Dug, 1942, Ali Baba, Amidar, Anteater, Bagman,
-  Bomb Jack, Bump 'n' Jump, BurgerTime, Circus Charlie, Crush Roller, Donkey Kong 3, Donkey
-  Kong Jr., Eyes, Fantasy, Galaxian, Gaplus, Gyruss, Lady Bug, Lizard Wizard, Mappy, Moon
-  Cresta, Mr. Do!, Mr. TNT, Ms. Pac-Man, Nibbler, Pengo, Phoenix, Pinball Action, Pooyan,
-  Roc'n Rope, Scramble, Space Invaders, Star Force, Super Cobra, The Glob, Time Pilot, Tower
-  of Druaga, Turtles, Tutankham, Van-Van Car, Vanguard, Xevious
+GALAGINO (59)
+  1942, Ali Baba, Amidar, Anteater, Bagman, Bomb Jack, Bump 'n' Jump, BurgerTime, Circus
+  Charlie, Crush Roller, Dig Dug, Donkey Kong, Donkey Kong 3, Donkey Kong Jr., Eyes,
+  Fantasy, Frogger, Galaga, Galaxian, Gaplus, Green Beret, Gyruss, Hyper Sports, Jail
+  Break, Konami's Ping-Pong, Lady Bug, Lizard Wizard, Mappy, Mikie, Moon Cresta, Mr. Do!,
+  Mr. Goemon, Mr. TNT, Ms. Pac-Man, Nibbler, Pac-Man, Pengo, Phoenix, Pinball Action,
+  Pooyan, Road Fighter, Roc'n Rope, Scramble, Shao-lin's Road, Space Invaders, Star Force,
+  Super Basketball, Super Cobra, The Glob, Time Pilot, Time Pilot '84, Tower of Druaga,
+  Track & Field, Turtles, Tutankham, Van-Van Car, Vanguard, Xevious, Yie Ar Kung-Fu
 
 IREM 1 (14)
   10-Yard Fight, Kid Niki, Kung-Fu Master, Lode Runner, Lode Runner II, Lode Runner III,
@@ -89,31 +91,24 @@ KANEKO (17)
   Crystals, Mission 660, Prebillian, Samurai Nihon-Ichi, Sand Scorpion, VS Gong Fight, Vs.
   Hot Smash, Wing Force
 
-KONAMI 1 (12)
-  Green Beret, Hyper Sports, Jail Break, Konami's Ping-Pong, Mikie, Mr. Goemon, Road
-  Fighter, Shao-lin's Road, Super Basketball, Time Pilot '84, Track & Field, Yie Ar Kung-Fu
-
-KONAMI 2 (8)
+KONAMI 1 (8)
   Double Dribble, Finalizer, Iron Horse, Jackal, Juno First, Mega Zone, Pandora's Palace,
   Scooter Shooter
 
-KONAMI 3 (11)
+KONAMI 2 (11)
   Battlantis, Blades of Steel, Combat School, Devastators, Fast Lane, Haunted Castle,
   Hexion, Labyrinth Runner, The Main Event, MX5000, Rock'n Rage
 
-KONAMI 4 (16)
+KONAMI 3 (16)
   88 Games, Ajax, Aliens, Block Hole, Bottom of the Ninth, Crime Fighters, Escape Kids, Gang
   Busters, Parodius DA!, Rollergames, S.P.Y., The Simpsons, Super Contra, Surprise Attack,
   Thunder Cross, Vendetta
 
-KONAMI 5 (10)
+KONAMI 4 (10)
   Bells & Whistles, Cue Brick, Lightning Fighters, M.I.A., Punk Shot, Sunset Riders, Teenage
   Mutant Ninja Turtles, Thunder Cross II, TMNT: Turtles in Time, Ultraman
 
-KONAMI 6 (7)
-  Salamander, Lifeforce, Nemesis, Gradius, TwinBee, Galactic Warriors, Black Panther
-
-KONAMI 7 (4)
+KONAMI 5 (4)
   Gradius II - GOFER no Yabou, Vulcan Venture, Gradius III, Devil World
 
 LASERDISC (8)
@@ -215,6 +210,9 @@ ROBOCOP (1)
 ROBOCOP2 (1)
   RoboCop 2
 
+SALAMANDER (7)
+  Salamander, Lifeforce, Nemesis, Gradius, TwinBee, Galactic Warriors, Black Panther
+
 SEGA 1 (18)
   4-D Warriors, Calorie Kun vs Moguranian, Choplifter, Flicky, Gigas, Gigas Mark II, Heavy
   Metal, Mister Viking, My Hero, Pitfall II, Regulus, Sega Ninja, Spatter, Super Locomotive,
@@ -306,7 +304,7 @@ DE LA A A LA Z: juego, programa y carpeta de su zip
 4-D Warriors                                   Sega 1           /roms/arcade/4DWARRIO
 64th. Street - A Detective Story               Jaleco 2         /roms/arcade/64STREET
 720 Degrees                                    Atari 2          /roms/arcade/720
-88 Games                                       Konami 4         /roms/arcade/88GAMES
+88 Games                                       Konami 3         /roms/arcade/88GAMES
 Act-Fancer Cybernetick Hyper Weapon            Data East 2      /roms/arcade/ACTFANCR
 Action Fighter                                 Sega 2           /roms/arcade/AFIGHTER
 Aero Fighters 2 / Sonic Wings 2                Neo Geo          /roms/neogeo/sonicwi2
@@ -316,11 +314,11 @@ Agress - Missile Daisenryaku                   Technos          /roms/arcade/AGR
 Air Buster: Trouble Specialty Raid Unit        Kaneko           /roms/arcade/AIRBUSTR
 Air Duel                                       Irem 2           /roms/arcade/AIRDUEL
 Airwolf                                        Clasicos         /roms/arcade/AIRWOLF
-Ajax                                           Konami 4         /roms/arcade/AJAX
+Ajax                                           Konami 3         /roms/arcade/AJAX
 Alex Kidd: The Lost Stars                      Sega 2           /roms/arcade/ALEXKIDD
 Ali Baba                                       Galagino         /roms/arcade/ALIBABA
 Alien Syndrome                                 Sega 2           /roms/arcade/ALIENSYN
-Aliens                                         Konami 4         /roms/arcade/ALIENS
+Aliens                                         Konami 3         /roms/arcade/ALIENS
 Alpha Mission II / ASO II - Last Guardian      Neo Geo          /roms/neogeo/alpham2
 Alpine Ski                                     Taito 1          /roms/arcade/ALPINE
 Altered Beast                                  System 16        /roms/arcade/ALTBEAST
@@ -355,22 +353,22 @@ Bang Bead                                      Neo Geo          /roms/neogeo/ban
 Baraduke                                       Namco 2          /roms/arcade/BARADUKE
 Baseball Stars 2                               Neo Geo          /roms/neogeo/bstars2
 Baseball Stars Professional                    Neo Geo          /roms/neogeo/bstars
-Battlantis                                     Konami 3         /roms/arcade/BATTLNTS
+Battlantis                                     Konami 2         /roms/arcade/BATTLNTS
 Battle Chopper                                 Irem 2           /roms/arcade/BCHOPPER
 Battle Lane! Vol. 5                            Technos          /roms/arcade/BATTLANE
 Bay Route                                      Sega 2           /roms/arcade/BAYROUTE
-Bells & Whistles                               Konami 5         /roms/arcade/BLSWHSTL
+Bells & Whistles                               Konami 4         /roms/arcade/BLSWHSTL
 The Berlin Wall                                Kaneko           /roms/arcade/BERLWALL
 Bermuda Triangle                               SNK 1            /roms/arcade/BERMUDAT
 Big Striker                                    Jaleco 2         /roms/arcade/BIGSTRIK
 Bionic Commando                                Capcom 2         /roms/arcade/BIONICC
-Black Panther                                  Konami 6         /roms/arcade/BLKPNTHR
+Black Panther                                  Salamander       /roms/arcade/BLKPNTHR
 Black Tiger                                    Capcom 1         /roms/arcade/BLKTIGER
-Blades of Steel                                Konami 3         /roms/arcade/BLADESTL
+Blades of Steel                                Konami 2         /roms/arcade/BLADESTL
 Blaze On                                       Kaneko           /roms/arcade/BLAZEON
 Blazing Star                                   Neo Geo          /roms/neogeo/blazstar
 Block Block                                    Capcom 2         /roms/arcade/BLOCK
-Block Hole                                     Konami 4         /roms/arcade/BLOCKHL
+Block Hole                                     Konami 3         /roms/arcade/BLOCKHL
 Block Out                                      Technos          /roms/arcade/BLOCKOUT
 Blood Bros.                                    Seibu + TAD      /roms/arcade/BLOODBRO
 Blue's Journey / Raguy (ALM-001 ~ ALH-001)     Neo Geo          /roms/neogeo/bjourney
@@ -378,7 +376,7 @@ Body Slam                                      Sega 2           /roms/arcade/BOD
 Bomb Jack                                      Galagino         /roms/arcade/BOMBJACK
 Bombs Away                                     Jaleco 1         /roms/arcade/BOMBSA
 Bonze Adventure                                Taito 5          /roms/arcade/BONZEADV
-Bottom of the Ninth                            Konami 4         /roms/arcade/BOTTOM9
+Bottom of the Ninth                            Konami 3         /roms/arcade/BOTTOM9
 Boulder Dash                                   Data East 2      /roms/arcade/BOULDASH
 Break Thru                                     Data East 1      /roms/arcade/BRKTHRU
 Breakers                                       Neo Geo          /roms/neogeo/breakers
@@ -421,7 +419,7 @@ City Connection                                Jaleco 1         /roms/arcade/CIT
 Cliff Hanger                                   Laserdisc        /roms/arcade/CLIFFHGR
 Cobra Command                                  Laserdisc        /roms/arcade/COBRAM3
 Cobra-Command                                  Data East 1      /roms/arcade/COBRACOM
-Combat School                                  Konami 3         /roms/arcade/COMBATSC
+Combat School                                  Konami 2         /roms/arcade/COMBATSC
 Commando                                       Capcom 1         /roms/arcade/COMMANDO
 Contra                                         Contra           /roms/arcade/CONTRA
 Cop 01                                         Nichibutsu       /roms/arcade/COP01
@@ -429,12 +427,12 @@ Cosmo Police Galivan                           Nichibutsu       /roms/arcade/GAL
 Cotton                                         Sega 2           /roms/arcade/COTTON
 Crazy Climber 2                                Nichibutsu       /roms/arcade/CCLIMBR2
 Crime City                                     Taito 4          /roms/arcade/CRIMEC
-Crime Fighters                                 Konami 4         /roms/arcade/CRIMFGHT
+Crime Fighters                                 Konami 3         /roms/arcade/CRIMFGHT
 Crossed Swords (ALM-002 ~ ALH-002)             Neo Geo          /roms/neogeo/crsword
 Crossed Swords 2 (bootleg of CD version)       Neo Geo          /roms/neogeo/crswd2bl
 Crush Roller                                   Galagino         /roms/arcade/CRUSHROLLER
 Crystal Castles                                Atari 1          /roms/arcade/CCASTLES
-Cue Brick                                      Konami 5         /roms/arcade/CUEBRICK
+Cue Brick                                      Konami 4         /roms/arcade/CUEBRICK
 Cybattler                                      Jaleco 2         /roms/arcade/CYBATTLR
 Cyber-Lip                                      Neo Geo          /roms/neogeo/cyberlip
 Cycle Shooting                                 Taito 2          /roms/arcade/CYCLSHTG
@@ -443,8 +441,8 @@ Darwin 4078                                    Data East 1      /roms/arcade/DAR
 Dead Angle                                     Seibu + TAD      /roms/arcade/DEADANG
 Dead Connection                                Taito 5          /roms/arcade/DEADCONX
 Defender                                       Midway           /roms/arcade/DEFENDER
-Devastators                                    Konami 3         /roms/arcade/DEVSTORS
-Devil World                                    Konami 7         /roms/arcade/DEVILW
+Devastators                                    Konami 2         /roms/arcade/DEVSTORS
+Devil World                                    Konami 5         /roms/arcade/DEVILW
 Dig Dug                                        Galagino         /roms/arcade/DIGDUG
 Dig Dug II                                     Namco 1          /roms/arcade/DIGDUG2
 Digger Man (prototype)                         Neo Geo          /roms/neogeo/diggerma
@@ -459,7 +457,7 @@ Double Dragon                                  DDragon          /roms/arcade/DDR
 Double Dragon (Neo-Geo)                        Neo Geo          /roms/neogeo/doubledr
 Double Dragon 3                                Technos          /roms/arcade/DDRAGON3
 Double Dragon II                               DDragon          /roms/arcade/DDRAGON2
-Double Dribble                                 Konami 2         /roms/arcade/DDRIBBLE
+Double Dribble                                 Konami 1         /roms/arcade/DDRIBBLE
 DownTown / Mokugeki                            Seta             /roms/arcade/DOWNTOWN
 Dr. Toppel's Adventure                         Kaneko           /roms/arcade/DRTOPPEL
 Dragon Breed                                   Irem 2           /roms/arcade/DBREED
@@ -480,7 +478,7 @@ E.D.F. : Earth Defense Force                   Jaleco 2         /roms/arcade/EDF
 Eight Man                                      Neo Geo          /roms/neogeo/eightman
 Elevator Action                                Taito 1          /roms/arcade/ELEVATOR
 Empire City: 1931                              Seibu + TAD      /roms/arcade/EMPCITY
-Escape Kids                                    Konami 4         /roms/arcade/ESCKIDS
+Escape Kids                                    Konami 3         /roms/arcade/ESCKIDS
 Exed Exes                                      Capcom 1         /roms/arcade/EXEDEXES
 Exerion                                        Jaleco 1         /roms/arcade/EXERION
 Express Raider                                 Data East 1      /roms/arcade/EXPRRAID
@@ -493,7 +491,7 @@ Fantasy Zone                                   Sega 2           /roms/arcade/FAN
 Fantasy Zone (Time Attack)                     Sega 2           /roms/arcade/FANTZTA
 Fantasy Zone II                                Sega 2           /roms/arcade/FANTZN2X
 Far East of Eden - Kabuki Klash / Tengai Makyou - Shin Den Neo Geo          /roms/neogeo/kabukikl
-Fast Lane                                      Konami 3         /roms/arcade/FASTLANE
+Fast Lane                                      Konami 2         /roms/arcade/FASTLANE
 Fatal Fury - King of Fighters / Garou Densetsu - Shukumei no Tatakai Neo Geo          /roms/neogeo/fatfury1
 Fatal Fury 2 / Garou Densetsu 2 - Arata-naru Tatakai Neo Geo          /roms/neogeo/fatfury2
 Fatal Fury 3 - Road to the Final Victory / Garou Densetsu 3 - Haruka-naru Tatakai Neo Geo          /roms/neogeo/fatfury3
@@ -506,7 +504,7 @@ Fighting Soccer                                SNK 1            /roms/arcade/FSO
 Final Blow                                     Taito 5          /roms/arcade/FINALB
 Final Fight                                    CPS1             /roms/arcade/FFIGHT
 Final Star Force                               Tecmo            /roms/arcade/FSTARFRC
-Finalizer                                      Konami 2         /roms/arcade/FINALIZR
+Finalizer                                      Konami 1         /roms/arcade/FINALIZR
 Fire Trap                                      Data East 1      /roms/arcade/FIRETRAP
 Flash Point                                    Sega 2           /roms/arcade/FPOINT
 Flashgal                                       Clasicos         /roms/arcade/FLASHGAL
@@ -523,7 +521,7 @@ Frisky Tom                                     Nichibutsu       /roms/arcade/FRI
 Frogger                                        Galagino         /roms/arcade/FROGGER
 Front Line                                     Taito 1          /roms/arcade/FRONTLIN
 Funky Jet                                      Data East 2      /roms/arcade/FUNKYJET
-Galactic Warriors                              Konami 6         /roms/arcade/GWARRIOR
+Galactic Warriors                              Salamander       /roms/arcade/GWARRIOR
 Galaga                                         Galagino         /roms/arcade/GALAGA
 Galaga '88                                     Namco System 1   /roms/arcade/GALAGA88
 Galaxian                                       Galagino         /roms/arcade/GALAXIAN
@@ -531,7 +529,7 @@ Galaxy Fight - Universal Warriors              Neo Geo          /roms/neogeo/gal
 Galmedes                                       Taito 5          /roms/arcade/GALMEDES
 Ganbare Ginkun                                 Tecmo            /roms/arcade/GINKUN
 Ganbare! Marine Kun                            CPS1             /roms/arcade/GANBARE
-Gang Busters                                   Konami 4         /roms/arcade/GBUSTERS
+Gang Busters                                   Konami 3         /roms/arcade/GBUSTERS
 Gang Wars                                      SNK 2            /roms/arcade/GANGWARS
 Ganryu / Musashi Ganryuki                      Neo Geo          /roms/neogeo/ganryu
 Gaplus                                         Galagino         /roms/arcade/GAPLUS
@@ -554,11 +552,11 @@ Goal! Goal! Goal!                              Neo Geo          /roms/neogeo/goa
 Gold Medalist                                  SNK 2            /roms/arcade/GOLDMEDL
 Golden Axe                                     System 16        /roms/arcade/GOLDNAXE
 Gondomania                                     Data East 1      /roms/arcade/GONDO
-Gradius                                        Konami 6         /roms/arcade/GRADIUS
-Gradius II - GOFER no Yabou                    Konami 7         /roms/arcade/GRADIUS2
-Gradius III                                    Konami 7         /roms/arcade/GRADIUS3
+Gradius                                        Salamander       /roms/arcade/GRADIUS
+Gradius II - GOFER no Yabou                    Konami 5         /roms/arcade/GRADIUS2
+Gradius III                                    Konami 5         /roms/arcade/GRADIUS3
 Great Swordsman                                Taito 2          /roms/arcade/GSWORD
-Green Beret                                    Konami 1         /roms/arcade/GREENBERET
+Green Beret                                    Galagino         /roms/arcade/GREENBERET
 Grobda                                         Namco 1          /roms/arcade/GROBDA
 Growl                                          Taito 5          /roms/arcade/GROWL
 Guardian                                       Toaplan          /roms/arcade/GRDIAN
@@ -572,16 +570,16 @@ Gyrodine                                       Clasicos         /roms/arcade/GYR
 Gyruss                                         Galagino         /roms/arcade/GYRUSS
 Hachoo!                                        Jaleco 2         /roms/arcade/HACHOO
 Hammerin' Harry                                Irem 2           /roms/arcade/HHARRY
-Haunted Castle                                 Konami 3         /roms/arcade/HCASTLE
+Haunted Castle                                 Konami 2         /roms/arcade/HCASTLE
 Heavy Barrel                                   Data East 2      /roms/arcade/HBARREL
 Heavy Metal                                    Sega 1           /roms/arcade/HVYMETAL
 Heavy Unit                                     Kaneko           /roms/arcade/HVYUNIT
 Hellfire                                       Toaplan          /roms/arcade/HELLFIRE
-Hexion                                         Konami 3         /roms/arcade/HEXION
+Hexion                                         Konami 2         /roms/arcade/HEXION
 Hippodrome                                     Data East 2      /roms/arcade/HIPPODRM
 Hit the Ice                                    Taito 4          /roms/arcade/HITICE
 Hopping Mappy                                  Namco 2          /roms/arcade/HOPMAPPY
-Hyper Sports                                   Konami 1         /roms/arcade/HYPERSPORTS
+Hyper Sports                                   Galagino         /roms/arcade/HYPERSPORTS
 Idol Mahjong Final Romance 2 (Neo-Geo, bootleg of CD version) Neo Geo          /roms/neogeo/froman2b
 Ikari III: The Rescue                          SNK 2            /roms/arcade/IKARI3
 Ikari Warriors                                 SNK 1            /roms/arcade/IKARI
@@ -589,17 +587,17 @@ Image Fight                                    Irem 2           /roms/arcade/IMG
 Indiana Jones and the Temple of Doom           Atari 2          /roms/arcade/INDYTEMP
 Indoor Soccer                                  Clasicos         /roms/arcade/IDSOCCER
 Insector X                                     Taito 3          /roms/arcade/INSECTX
-Iron Horse                                     Konami 2         /roms/arcade/IRONHORS
+Iron Horse                                     Konami 1         /roms/arcade/IRONHORS
 The Irritating Maze / Ultra Denryu Iraira Bou  Neo Geo          /roms/neogeo/irrmaze
-Jackal                                         Konami 2         /roms/arcade/JACKAL
-Jail Break                                     Konami 1         /roms/arcade/JAILBREAK
+Jackal                                         Konami 1         /roms/arcade/JACKAL
+Jail Break                                     Galagino         /roms/arcade/JAILBREAK
 Janshin Densetsu - Quest of Jongmaster         Neo Geo          /roms/neogeo/janshin
 Jitsuryoku!! Pro Yakyuu                        Jaleco 2         /roms/arcade/JITSUPRO
 Journey                                        Midway           /roms/arcade/JOURNEY
 Joust                                          Midway           /roms/arcade/JOUST
 Jumping Jack                                   Clasicos         /roms/arcade/JJACK
 Jungle King / Jungle Hunt                      Taito 1          /roms/arcade/JUNGLEK
-Juno First                                     Konami 2         /roms/arcade/JUNOFRST
+Juno First                                     Konami 1         /roms/arcade/JUNOFRST
 Kageki                                         Kaneko           /roms/arcade/KAGEKI
 Karate Champ                                   Data East 1      /roms/arcade/KCHAMP
 Karate Champ VS                                Data East 1      /roms/arcade/KCHAMPVS
@@ -627,14 +625,14 @@ Kizuna Encounter - Super Tag Battle / Fu'un Super Tag Battle Neo Geo          /r
 Klax                                           Atari 2          /roms/arcade/KLAX
 Knights of the Round                           CPS1             /roms/arcade/KNIGHTS
 Kokontouzai Eto Monogatari                     Taito 5          /roms/arcade/ETO
-Konami's Ping-Pong                             Konami 1         /roms/arcade/PINGPONG
+Konami's Ping-Pong                             Galagino         /roms/arcade/PINGPONG
 Kozure Ookami                                  Nichibutsu       /roms/arcade/KOZURE
 Krull                                          Clasicos         /roms/arcade/KRULL
 Kung-Fu Master                                 Irem 1           /roms/arcade/KUNGFUM
 Kung-Fu Taikun                                 Seibu + TAD      /roms/arcade/KUNGFUT
 Kuri Kinton                                    Taito 3          /roms/arcade/KURIKINT
 Kyros                                          SNK 2            /roms/arcade/KYROS
-Labyrinth Runner                               Konami 3         /roms/arcade/TRICKTRP
+Labyrinth Runner                               Konami 2         /roms/arcade/TRICKTRP
 Lady Bug                                       Galagino         /roms/arcade/LADYBUG
 Lady Master of Kung Fu                         Kaneko           /roms/arcade/LADYMSTR
 Land Sea Air Squad                             Taito 2          /roms/arcade/LSASQUAD
@@ -655,8 +653,8 @@ Legend of Success Joe / Ashita no Joe Densetsu Neo Geo          /roms/neogeo/leg
 Legendary Wings                                Capcom 1         /roms/arcade/LWINGS
 Legion                                         Nichibutsu       /roms/arcade/LEGION
 Libble Rabble                                  Namco 1          /roms/arcade/LIBLRABL
-Lifeforce                                      Konami 6         /roms/arcade/LIFEFRCE
-Lightning Fighters                             Konami 5         /roms/arcade/LGTNFGHT
+Lifeforce                                      Salamander       /roms/arcade/LIFEFRCE
+Lightning Fighters                             Konami 4         /roms/arcade/LGTNFGHT
 Liquid Kids                                    Taito 5          /roms/arcade/LIQUIDK
 Lizard Wizard                                  Galagino         /roms/arcade/LIZARDWIZARD
 Lode Runner                                    Irem 1           /roms/arcade/LDRUN
@@ -665,7 +663,7 @@ Lode Runner III                                Irem 1           /roms/arcade/LDR
 Lode Runner IV                                 Irem 1           /roms/arcade/LDRUN4
 Lot Lot                                        Irem 1           /roms/arcade/LOTLOT
 M.A.C.H. 3                                     Laserdisc        /roms/arcade/MACH3
-M.I.A.                                         Konami 5         /roms/arcade/MIA
+M.I.A.                                         Konami 4         /roms/arcade/MIA
 Mad Gear                                       Capcom 2         /roms/arcade/MADGEAR
 Mad Planets                                    Clasicos         /roms/arcade/MPLANETS
 Mag Max                                        Nichibutsu       /roms/arcade/MAGMAX
@@ -676,7 +674,7 @@ Magical Drop III                               Neo Geo          /roms/neogeo/mag
 Magician Lord                                  Neo Geo          /roms/neogeo/maglord
 Mahjong Kyo Retsuden                           Neo Geo          /roms/neogeo/mahretsu
 Main Event                                     SNK 1            /roms/arcade/MAINSNK
-The Main Event                                 Konami 3         /roms/arcade/MAINEVT
+The Main Event                                 Konami 2         /roms/arcade/MAINEVT
 Mania Challenge                                Technos          /roms/arcade/MANIACH
 Mappy                                          Galagino         /roms/arcade/MAPPY
 Marble Madness                                 Atari 2          /roms/arcade/MARBLE
@@ -688,7 +686,7 @@ Matrimelee / Shin Gouketsuji Ichizoku Toukon   Neo Geo          /roms/neogeo/mat
 Maze of Flott                                  Taito 5          /roms/arcade/MOFFLOTT
 Mega Man: The Power Battle                     CPS1             /roms/arcade/MEGAMAN
 Mega Twins                                     CPS1             /roms/arcade/MTWINS
-Mega Zone                                      Konami 2         /roms/arcade/MEGAZONE
+Mega Zone                                      Konami 1         /roms/arcade/MEGAZONE
 Mercs                                          CPS1             /roms/arcade/MERCS
 Meta Fox                                       Seta             /roms/arcade/METAFOX
 Metal Black                                    Taito 5          /roms/arcade/METALB
@@ -700,7 +698,7 @@ Metal Soldier Isaac II                         Taito 2          /roms/arcade/MSI
 Metro-Cross                                    Namco 2          /roms/arcade/METROCRS
 Midnight Resistance                            Data East 2      /roms/arcade/MIDRES
 Mighty Guy                                     Nichibutsu       /roms/arcade/MIGHTGUY
-Mikie                                          Konami 1         /roms/arcade/MIKIE
+Mikie                                          Galagino         /roms/arcade/MIKIE
 Millipede                                      Atari 1          /roms/arcade/MILLIPED
 Minasan no Okagesamadesu! Dai Sugoroku Taikai (MOM-001 ~ MOH-001) Neo Geo          /roms/neogeo/minasan
 Mirax                                          Clasicos         /roms/arcade/MIRAX
@@ -715,19 +713,19 @@ Motos                                          Namco 1          /roms/arcade/MOT
 Mr. Do!                                        Galagino         /roms/arcade/MRDO
 Mr. Do's Castle                                Clasicos         /roms/arcade/DOCASTLE
 Mr. Do's Wild Ride                             Clasicos         /roms/arcade/DOWILD
-Mr. Goemon                                     Konami 1         /roms/arcade/MRGOEMON
+Mr. Goemon                                     Galagino         /roms/arcade/MRGOEMON
 Mr. TNT                                        Galagino         /roms/arcade/MRTNT
 Ms. Pac-Man                                    Galagino         /roms/arcade/MSPACMAN
 Muscle Bomber Duo                              CPS1             /roms/arcade/MBOMBRD
 Mutant Night                                   UPL              /roms/arcade/MNIGHT
 Mutation Nation                                Neo Geo          /roms/neogeo/mutnat
 MVP                                            Sega 2           /roms/arcade/MVP
-MX5000                                         Konami 3         /roms/arcade/MX5000
+MX5000                                         Konami 2         /roms/arcade/MX5000
 My Hero                                        Sega 1           /roms/arcade/MYHERO
 N.Y. Captor                                    Taito 2          /roms/arcade/NYCAPTOR
 NAM-1975                                       Neo Geo          /roms/neogeo/nam1975
 Nastar                                         Taito 4          /roms/arcade/NASTAR
-Nemesis                                        Konami 6         /roms/arcade/NEMESIS
+Nemesis                                        Salamander       /roms/arcade/NEMESIS
 Nemo                                           CPS1             /roms/arcade/NEMO
 Neo Bomberman                                  Neo Geo          /roms/neogeo/neobombe
 Neo Drift Out - New Technology                 Neo Geo          /roms/neogeo/neodrift
@@ -762,12 +760,12 @@ Pac-Man                                        Galagino         /roms/arcade/PAC
 Pac-Mania                                      Namco System 1   /roms/arcade/PACMANIA
 Paddle Mania                                   SNK 2            /roms/arcade/PADDLEMA
 Palamedes                                      Taito 3          /roms/arcade/PALAMED
-Pandora's Palace                               Konami 2         /roms/arcade/PANDORAS
+Pandora's Palace                               Konami 1         /roms/arcade/PANDORAS
 Pang                                           Capcom 2         /roms/arcade/PANG
 Pang! 3                                        CPS1             /roms/arcade/PANG3
 Panic Bomber                                   Neo Geo          /roms/neogeo/panicbom
 Paperboy                                       Atari 2          /roms/arcade/PAPERBOY
-Parodius DA!                                   Konami 4         /roms/arcade/PARODIUS
+Parodius DA!                                   Konami 3         /roms/arcade/PARODIUS
 Passing Shot                                   Sega 2           /roms/arcade/PASSSHT
 Peek-a-Boo!                                    Jaleco 2         /roms/arcade/PEEKABOO
 Pengo                                          Galagino         /roms/arcade/PENGO
@@ -803,7 +801,7 @@ PuLiRuLa                                       Taito 5          /roms/arcade/PUL
 Pulstar                                        Neo Geo          /roms/neogeo/pulstar
 Punch-Out!!                                    Nintendo         /roms/arcade/PUNCHOUT
 The Punisher                                   CPS1             /roms/arcade/PUNISHER
-Punk Shot                                      Konami 5         /roms/arcade/PUNKSHOT
+Punk Shot                                      Konami 4         /roms/arcade/PUNKSHOT
 Puzzle Bobble                                  Taito 4          /roms/arcade/PBOBBLE
 Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083) Neo Geo          /roms/neogeo/pbobblen
 Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)  Neo Geo          /roms/neogeo/pbobbl2n
@@ -849,26 +847,26 @@ Riding Hero                                    Neo Geo          /roms/neogeo/rid
 Riot                                           Tecmo            /roms/arcade/RIOT
 Riot City                                      Sega 2           /roms/arcade/RIOTCITY
 Road Blasters                                  Atari 2          /roms/arcade/ROADBLST
-Road Fighter                                   Konami 1         /roms/arcade/ROADFIGHTER
+Road Fighter                                   Galagino         /roms/arcade/ROADFIGHTER
 Road Runner                                    Atari 2          /roms/arcade/ROADRUNN
 Robo Army                                      Neo Geo          /roms/neogeo/roboarmy
 RoboCop                                        RoboCop          /roms/arcade/ROBOCOP
 RoboCop 2                                      RoboCop2         /roms/arcade/ROBOCOP2
 Robotron 2084                                  Midway           /roms/arcade/ROBOTRON
 Roc'n Rope                                     Galagino         /roms/arcade/ROCNROPE
-Rock'n Rage                                    Konami 3         /roms/arcade/ROCKRAGE
+Rock'n Rage                                    Konami 2         /roms/arcade/ROCKRAGE
 Rod-Land                                       Jaleco 2         /roms/arcade/RODLAND
 Roller Jammer                                  Nichibutsu       /roms/arcade/RJAMMER
-Rollergames                                    Konami 4         /roms/arcade/ROLLERG
+Rollergames                                    Konami 3         /roms/arcade/ROLLERG
 Rolling Thunder                                Namco 2          /roms/arcade/RTHUNDER
 Rygar                                          Tecmo            /roms/arcade/RYGAR
 Ryu Jin                                        Taito 4          /roms/arcade/RYUJIN
 RyuKyu                                         Sega 2           /roms/arcade/RYUKYU
 S.A.R.                                         SNK 2            /roms/arcade/SEARCHAR
-S.P.Y.                                         Konami 4         /roms/arcade/SPY
+S.P.Y.                                         Konami 3         /roms/arcade/SPY
 S.R.D. Mission                                 Clasicos         /roms/arcade/SRDMISSN
 Saint Dragon                                   Jaleco 2         /roms/arcade/STDRAGON
-Salamander                                     Konami 6         /roms/arcade/SALAMAND
+Salamander                                     Salamander       /roms/arcade/SALAMAND
 Samurai Nihon-Ichi                             Kaneko           /roms/arcade/TSAMURAI
 Samurai Shodown / Samurai Spirits              Neo Geo          /roms/neogeo/samsho
 Samurai Shodown II / Shin Samurai Spirits - Haohmaru Jigokuhen Neo Geo          /roms/neogeo/samsho2
@@ -879,7 +877,7 @@ Satan's Hollow                                 Midway           /roms/arcade/SHO
 Saturday Night Slam Masters                    CPS1             /roms/arcade/SLAMMAST
 Savage Reign / Fu'un Mokushiroku - Kakutou Sousei Neo Geo          /roms/neogeo/savagere
 Scion                                          Seibu + TAD      /roms/arcade/SCION
-Scooter Shooter                                Konami 2         /roms/arcade/SCOTRSHT
+Scooter Shooter                                Konami 1         /roms/arcade/SCOTRSHT
 Scramble                                       Galagino         /roms/arcade/SCRAMBLE
 SDI                                            System 16        /roms/arcade/SDI
 Section Z                                      Capcom 1         /roms/arcade/SECTIONZ
@@ -893,7 +891,7 @@ Senjyo                                         Tecmo            /roms/arcade/SEN
 Shackled                                       Data East 1      /roms/arcade/SHACKLED
 Shadowland                                     Namco System 1   /roms/arcade/SHADOWLD
 Shanghai Kid                                   Clasicos         /roms/arcade/SHANGKID
-Shao-lin's Road                                Konami 1         /roms/arcade/SHAOLINSROAD
+Shao-lin's Road                                Galagino         /roms/arcade/SHAOLINSROAD
 Shinobi                                        Sega 2           /roms/arcade/SHINOBI
 Shock Troopers (set 1)                         Neo Geo          /roms/neogeo/shocktro
 Shock Troopers - 2nd Squad                     Neo Geo          /roms/neogeo/shocktr2
@@ -903,7 +901,7 @@ Side Arms                                      Capcom 1         /roms/arcade/SID
 Side Pocket                                    Data East 1      /roms/arcade/SIDEPCKT
 Silent Dragon                                  Taito 4          /roms/arcade/SILENTD
 Silk Worm                                      Tecmo            /roms/arcade/SILKWORM
-The Simpsons                                   Konami 4         /roms/arcade/SIMPSONS
+The Simpsons                                   Konami 3         /roms/arcade/SIMPSONS
 Sinistar                                       Midway           /roms/arcade/SINISTAR
 Sky Adventure                                  SNK 2            /roms/arcade/SKYADVNT
 Sky Fox                                        Jaleco 1         /roms/arcade/SKYFOX
@@ -951,13 +949,13 @@ Street Smart                                   SNK 2            /roms/arcade/STR
 Strider                                        CPS1             /roms/arcade/STRIDER
 Strike Gunner S.T.G                            Seta             /roms/arcade/STG
 Strikers 1945 Plus                             Neo Geo          /roms/neogeo/s1945p
-Sunset Riders                                  Konami 5         /roms/arcade/SSRIDERS
-Super Basketball                               Konami 1         /roms/arcade/SUPERBASKETBALL
+Sunset Riders                                  Konami 4         /roms/arcade/SSRIDERS
+Super Basketball                               Galagino         /roms/arcade/SUPERBASKETBALL
 Super Bubble Pop                               Neo Geo          /roms/neogeo/sbp
 Super Burger Time                              Data East 2      /roms/arcade/SUPBTIME
 Super Champion Baseball                        SNK 2            /roms/arcade/SBASEBAL
 Super Cobra                                    Galagino         /roms/arcade/SUPERCOBRA
-Super Contra                                   Konami 4         /roms/arcade/SCONTRA
+Super Contra                                   Konami 3         /roms/arcade/SCONTRA
 Super Dodge Ball                               Technos          /roms/arcade/SPDODGEB
 Super Dodge Ball / Kunio no Nekketsu Toukyuu Densetsu Neo Geo          /roms/neogeo/sdodgeb
 Super Don Quix-ote                             Laserdisc        /roms/arcade/SUPERDQ
@@ -972,13 +970,13 @@ Super Sidekicks 3 - The Next Glory / Tokuten Ou 3 - Eikou e no Chousen Neo Geo  
 Super Space Invaders '91                       Taito 5          /roms/arcade/SSI
 The Super Spy                                  Neo Geo          /roms/neogeo/superspy
 Superman                                       Taito 4          /roms/arcade/SUPERMAN
-Surprise Attack                                Konami 4         /roms/arcade/SURATK
+Surprise Attack                                Konami 3         /roms/arcade/SURATK
 T.N.K. III                                     SNK 1            /roms/arcade/TNK3
 Tapper                                         Midway           /roms/arcade/TAPPER
 Tecmo Knight                                   Tecmo            /roms/arcade/WILDFANG
 Tecmo World Soccer '96                         Neo Geo          /roms/neogeo/twsoc96
 Teddy Boy Blues                                Sega 1           /roms/arcade/TEDDYBB
-Teenage Mutant Ninja Turtles                   Konami 5         /roms/arcade/TMNT
+Teenage Mutant Ninja Turtles                   Konami 4         /roms/arcade/TMNT
 Tehkan World Cup                               Tecmo            /roms/arcade/TEHKANWC
 Tenchi wo Kurau II                             CPS1             /roms/arcade/WOFCH
 Terra Cresta                                   Nichibutsu       /roms/arcade/TERRACRE
@@ -988,18 +986,18 @@ Tetris (Sega)                                  Sega 2           /roms/arcade/SEG
 Thrash Rally (ALM-003 ~ ALH-003)               Neo Geo          /roms/neogeo/trally
 Three Wonders                                  CPS1             /roms/arcade/3WONDERS
 Thunder & Lightning                            Seta             /roms/arcade/THUNDERL
-Thunder Cross                                  Konami 4         /roms/arcade/THUNDERX
-Thunder Cross II                               Konami 5         /roms/arcade/THNDRX2
+Thunder Cross                                  Konami 3         /roms/arcade/THUNDERX
+Thunder Cross II                               Konami 4         /roms/arcade/THNDRX2
 Thunder Fox                                    Taito 5          /roms/arcade/THUNDFOX
 Thundercade / Twin Formation                   Seta             /roms/arcade/TNDRCADE
 Tiger Road                                     Capcom 2         /roms/arcade/TIGEROAD
 Tiger-Heli                                     Toaplan          /roms/arcade/TIGERH
 Timber                                         Midway           /roms/arcade/TIMBER
 Time Pilot                                     Galagino         /roms/arcade/TIMEPILOT
-Time Pilot '84                                 Konami 1         /roms/arcade/TIMEPILOT84
+Time Pilot '84                                 Galagino         /roms/arcade/TIMEPILOT84
 Time Scanner                                   Sega 2           /roms/arcade/TIMESCAN
 Time Soldiers                                  SNK 2            /roms/arcade/TIMESOLD
-TMNT: Turtles in Time                          Konami 5         /roms/arcade/TMNT2
+TMNT: Turtles in Time                          Konami 4         /roms/arcade/TMNT2
 Toki                                           Seibu + TAD      /roms/arcade/TOKI
 Tokio                                          Taito 2          /roms/arcade/TOKIO
 Top Hunter - Roddy & Cathy                     Neo Geo          /roms/neogeo/tophuntr
@@ -1008,7 +1006,7 @@ Toryumon                                       Sega 2           /roms/arcade/TOR
 Tough Turf                                     Sega 2           /roms/arcade/TTURF
 Tower of Druaga                                Galagino         /roms/arcade/TOWEROFDRUAGA
 Toypop                                         Namco 1          /roms/arcade/TOYPOP
-Track & Field                                  Konami 1         /roms/arcade/TRACKANDFIELD
+Track & Field                                  Galagino         /roms/arcade/TRACKANDFIELD
 Traverse USA                                   Irem 1           /roms/arcade/TRAVRUSA
 Trio The Punch - Never Forget Me...            Data East 2      /roms/arcade/TRIOTHEP
 Trojan                                         Capcom 1         /roms/arcade/TROJAN
@@ -1023,13 +1021,13 @@ Tutankham                                      Galagino         /roms/arcade/TUT
 Twin Cobra                                     Toaplan          /roms/arcade/TWINCOBR
 Twin Eagle - Revenge Joe's Brother             Seta             /roms/arcade/TWINEAGL
 Twin Hawk                                      Taito 4          /roms/arcade/TWINHAWK
-TwinBee                                        Konami 6         /roms/arcade/TWINBEE
+TwinBee                                        Salamander       /roms/arcade/TWINBEE
 Twinkle Star Sprites                           Neo Geo          /roms/neogeo/twinspri
 U.N. Defense Force: Earth Joker                Taito 5          /roms/arcade/EARTHJKR
 U.N. Squadron                                  CPS1             /roms/arcade/UNSQUAD
 Ufo Robo Dangar                                Nichibutsu       /roms/arcade/DANGAR
 The Ultimate 11 - The SNK Football Championship / Tokuten Ou - Honoo no Libero Neo Geo          /roms/neogeo/ssideki4
-Ultraman                                       Konami 5         /roms/arcade/ULTRAMAN
+Ultraman                                       Konami 4         /roms/arcade/ULTRAMAN
 Up'n Down                                      Sega 1           /roms/arcade/UPNDOWN
 Us vs. Them                                    Laserdisc        /roms/arcade/USVSTHEM
 V'Ball                                         Technos          /roms/arcade/VBALL
@@ -1038,7 +1036,7 @@ Van-Van Car                                    Galagino         /roms/arcade/VAN
 Vanguard                                       Galagino         /roms/arcade/VANGUARD
 Varth                                          CPS1             /roms/arcade/VARTH
 Vastar                                         Clasicos         /roms/arcade/VASTAR
-Vendetta                                       Konami 4         /roms/arcade/VENDETTA
+Vendetta                                       Konami 3         /roms/arcade/VENDETTA
 Victory Road                                   SNK 1            /roms/arcade/VICTROAD
 Viewpoint                                      Neo Geo          /roms/neogeo/viewpoin
 Vigilante                                      Irem 2           /roms/arcade/VIGILANT
@@ -1048,7 +1046,7 @@ Volfied                                        Taito 3          /roms/arcade/VOL
 Voltage Fighter - Gowcaizer / Choujin Gakuen Gowcaizer Neo Geo          /roms/neogeo/gowcaizr
 VS Gong Fight                                  Kaneko           /roms/arcade/VSGONGF
 Vs. Hot Smash                                  Kaneko           /roms/arcade/HOTSMASH
-Vulcan Venture                                 Konami 7         /roms/arcade/VULCAN
+Vulcan Venture                                 Konami 5         /roms/arcade/VULCAN
 Vulgus                                         Capcom 1         /roms/arcade/VULGUS
 Wacko                                          Midway           /roms/arcade/WACKO
 Waku Waku 7                                    Neo Geo          /roms/neogeo/wakuwak7
@@ -1078,7 +1076,7 @@ X Multiply                                     Irem 2           /roms/arcade/XMU
 Xain'd Sleena                                  Technos          /roms/arcade/XSLEENA
 Xevious                                        Galagino         /roms/arcade/XEVIOUS
 XX Mission                                     UPL              /roms/arcade/XXMISSIO
-Yie Ar Kung-Fu                                 Konami 1         /roms/arcade/YIEARKUNGFU
+Yie Ar Kung-Fu                                 Galagino         /roms/arcade/YIEARKUNGFU
 Zed Blade / Operation Ragnarok                 Neo Geo          /roms/neogeo/zedblade
 Zero Wing                                      Toaplan          /roms/arcade/ZEROWING
 Zintrick / Oshidashi Zentrix (bootleg of CD version) Neo Geo          /roms/neogeo/zintrckb

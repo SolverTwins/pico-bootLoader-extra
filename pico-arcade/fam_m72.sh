@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh m72 mame/games_m72.cpp mame/m72.cpp mame/vigilant.cpp mame/mb8421.cpp mame/m72_a.cpp mame/m72_v.cpp mame/pic8259.cpp mame/rstbuf.cpp mame/vigilant_v.cpp 2>&1 | cut -c1-230

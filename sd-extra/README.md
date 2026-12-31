@@ -2,7 +2,7 @@
 
 **English** · [Español](#español)
 
-They go in the `extra` folder of the card; `pico-extra_sdcard.zip` has them there already. They need Windows, and nothing has to be installed.
+They go in the `extra` folder of the card; the complete package has them there already. They need Windows, and nothing has to be installed.
 
 | Start this | What it does |
 |---|---|
@@ -16,13 +16,13 @@ They go in the `extra` folder of the card; `pico-extra_sdcard.zip` has them ther
 - Cleaning leaves two lists beside itself: `sobra_placa<N>.txt`, with all that is not needed, and `limpieza.txt`, with what was deleted.
 - Some messages are only in Spanish, those about Amstrad, MSX and laserdiscs.
 
-Files: `extra.ps1` (menu and games), `ordenadores.ps1` (Amstrad CPC and MSX), `laserdisc.ps1` (starts `ld2pico.exe`), `limpiar.ps1` (cleaning, with the list of boards at its top) and `arcades.json` (298 games: program, folder, MAME sets and the CRCs of their files). There are no ROMs in it, only their checksums.
+Files: `extra.ps1` (menu and games), `ordenadores.ps1` (Amstrad CPC and MSX), `laserdisc.ps1` (starts `ld2pico.exe`), `limpiar.ps1` (cleaning, with the list of boards at its top) and `arcades.json` (500 games: program, folder, MAME sets and the CRCs of their files). There are no ROMs in it, only their checksums.
 
 ---
 
 ## Español
 
-Van en la carpeta `extra` de la tarjeta; `pico-extra_sdcard.zip` ya los trae ahí. Necesitan Windows, y no hay que instalar nada.
+Van en la carpeta `extra` de la tarjeta; el paquete completo ya los trae ahí. Necesitan Windows, y no hay que instalar nada.
 
 | Ejecuta | Qué hace |
 |---|---|
@@ -35,4 +35,4 @@ Van en la carpeta `extra` de la tarjeta; `pico-extra_sdcard.zip` ya los trae ah�
 - Un zip se reconoce por los CRC de lo que lleva dentro, no por su nombre.
 - La limpieza deja al lado dos listas: `sobra_placa<N>.txt`, con todo lo que sobra, y `limpieza.txt`, con lo que se ha borrado.
 
-Archivos: `extra.ps1` (menú y juegos), `ordenadores.ps1` (Amstrad CPC y MSX), `laserdisc.ps1` (llama a `ld2pico.exe`), `limpiar.ps1` (limpieza, con la lista de placas al principio) y `arcades.json` (298 juegos: programa, carpeta, sets de MAME y los CRC de sus archivos). No lleva ROMs, solo sus sumas de comprobación.
+Archivos: `extra.ps1` (menú y juegos), `ordenadores.ps1` (Amstrad CPC y MSX), `laserdisc.ps1` (llama a `ld2pico.exe`), `limpiar.ps1` (limpieza, con la lista de placas al principio) y `arcades.json` (500 juegos: programa, carpeta, sets de MAME y los CRC de sus archivos). No lleva ROMs, solo sus sumas de comprobación.

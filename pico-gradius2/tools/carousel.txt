@@ -1,4 +1,0 @@
-gradius2  vulcan.ppm    0 0 320 240
-vulcan    vulcan.ppm    0 0 320 240
-gradius3  gradius3.ppm  0 0 320 240
-devilw    devilw.ppm    0 0 320 240

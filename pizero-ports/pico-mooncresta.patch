@@ -1,5 +1,5 @@
 diff --git a/mooncresta/mooncresta.c b/mooncresta/mooncresta.c
-index 2507e3f..54dd9ba 100644
+index f2c540c..4dd6faf 100644
 --- a/mooncresta/mooncresta.c
 +++ b/mooncresta/mooncresta.c
 @@ -746,18 +746,28 @@ void mcr_render_borders(const mcr_gfx_t *g, mcr_orient_t orient, uint16_t *fb, i

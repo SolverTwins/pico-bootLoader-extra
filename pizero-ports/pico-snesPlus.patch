@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 6547df0..a4eeb1e 100644
+index 89f472d..641c991 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -32,6 +32,12 @@ if(NOT USE_HSTX)
@@ -24,15 +24,15 @@ index 6547df0..a4eeb1e 100644
      add_definitions(-DRENDER_TO_FB=1)
      message(STATUS "RENDER_TO_FB=1 — snes9x renders directly into the HSTX framebuffer")
  elseif(RENDER_TO_FB)
-@@ -284,6 +290,7 @@ add_executable(${projectname}
-     romflash.cpp
+@@ -285,6 +291,7 @@ add_executable(${projectname}
      splash.cpp
+     splash_gfx.cpp # the splash of the graphical menu
      DefaultSS555.c
 +    DefaultSS444.c
  )
  
  pico_set_program_name(${projectname} "${projectname}")
-@@ -355,6 +362,11 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -356,6 +363,11 @@ target_compile_definitions(${projectname} PRIVATE
      MANTAPAD_DEFAULT_MODE=2
  )
  
@@ -44,7 +44,7 @@ index 6547df0..a4eeb1e 100644
  target_compile_definitions(${projectname} PRIVATE
      PICO_PIO_USE_GPIO_BASE=1
      PICO_STACK_SIZE=3072
-@@ -362,7 +374,7 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -363,7 +375,7 @@ target_compile_definitions(${projectname} PRIVATE
      # Claim the full 4 KB bank: the .scratch_x data section is empty in
      # HSTX builds (software-TMDS sections are GC'd), and the resync path
      # printf on core1 needs the headroom (newlib vfprintf uses 1-2 KB).
@@ -53,7 +53,7 @@ index 6547df0..a4eeb1e 100644
      # Strict sbrk: any request that would cross __StackLimit fails with -1
      # and malloc returns NULL (PICO_MALLOC_PANIC=0 below), letting the
      # SRAM-first allocations fall back to PSRAM. OPTIMISTIC_SBRK=1 is
-@@ -466,6 +478,8 @@ endif()
+@@ -467,6 +479,8 @@ endif()
  # idle background-task hook instead of core0 (~2.5 ms per rendered frame
  # given back to emulation). See core1_blit_task in main.cpp. Only relevant
  # to the legacy private-screen path: with RENDER_TO_FB there is no blit.
@@ -2926,10 +2926,10 @@ index 0000000..25c602d
 +};
 +const unsigned int DefaultSS160_444_len = 34244;
 diff --git a/main.cpp b/main.cpp
-index 3b56fe2..a6c2b31 100644
+index 1f10110..2cdc6c2 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -51,6 +51,18 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/SNES");
+@@ -50,6 +50,18 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/SNES");
  #if HSTX
  #include "hstx.h"
  #endif
@@ -2948,7 +2948,7 @@ index 3b56fe2..a6c2b31 100644
  #include "display_sync.h"
  
  #include "hardware/structs/scb.h"
-@@ -117,7 +129,11 @@ extern "C" void     s9x_port_tear_stats(uint32_t *frames, uint32_t *torn, uint32
+@@ -116,7 +128,11 @@ extern "C" void     s9x_port_tear_stats(uint32_t *frames, uint32_t *torn, uint32
  extern uint16_t *g_snes_private_screen;
  #endif
  
@@ -2960,7 +2960,7 @@ index 3b56fe2..a6c2b31 100644
  #define EMULATOR_MAX_CLOCKFREQ_KHZ 504000  /* RP2350 max overclock — 504 MHz (experiment, may be unstable) */
  #define AUDIOBUFFERSIZE 1024
  /* 44100, matching everything downstream: the TLV320 DAC's register
-@@ -280,7 +296,7 @@ static int audio_free_samples(bool toExtAudio)
+@@ -279,7 +295,7 @@ static int audio_free_samples(bool toExtAudio)
  #else
      (void)toExtAudio;
  #endif
@@ -2969,7 +2969,7 @@ index 3b56fe2..a6c2b31 100644
      int level = hstx_di_queue_get_level();
      int free_packets = HSTX_AUDIO_DI_HIGH_WATERMARK - level;
      if (free_packets <= 0) return 0;
-@@ -290,11 +306,11 @@ static int audio_free_samples(bool toExtAudio)
+@@ -289,11 +305,11 @@ static int audio_free_samples(bool toExtAudio)
  #endif
  }
  
@@ -2983,7 +2983,7 @@ index 3b56fe2..a6c2b31 100644
  /* -------------------------------------------------------------------------
   * Off-load the GFX.Screen (PSRAM) → HSTX framebuffer (SRAM) blit to core1.
   * core1's video work all happens in dma_irq_handler; its thread context
-@@ -346,7 +362,7 @@ static inline void blit_submit(const uint16_t *src, uint16_t *dst, int rows)
+@@ -345,7 +361,7 @@ static inline void blit_submit(const uint16_t *src, uint16_t *dst, int rows)
  }
  #endif
  
@@ -2992,7 +2992,7 @@ index 3b56fe2..a6c2b31 100644
  /* -------------------------------------------------------------------------
   * Audio mixing + HDMI data-island encode on core1. Two wins:
   *   - core0 gets ~850 us/frame back (the entire pump_audio cost);
-@@ -456,7 +472,7 @@ static inline void mix_c1_resume(void)
+@@ -455,7 +471,7 @@ static inline void mix_c1_resume(void)
  }
  #endif
  
@@ -3001,7 +3001,7 @@ index 3b56fe2..a6c2b31 100644
  /* Single background task for core1's idle loop. Blit first — it has a
   * (soft) deadline against the next rendered frame; audio has ~25 ms of
   * queue headroom. */
-@@ -526,7 +542,7 @@ static void dbg_apply_apu_bypass(bool on)
+@@ -525,7 +541,7 @@ static void dbg_apply_apu_bypass(bool on)
   * (core1_mix_task replaces it under MIX_ON_CORE1; keeping this compiled
   * would waste mix_buf's 1 KB of .bss, which counts against the SRAM
   * heap budget that decides whether FillRAM fits in SRAM). */
@@ -3010,7 +3010,7 @@ index 3b56fe2..a6c2b31 100644
  static void __not_in_flash_func(pump_audio)(void)
  {
  #if PROFILE_BUCKETS
-@@ -567,13 +583,13 @@ static void __not_in_flash_func(pump_audio)(void)
+@@ -566,13 +582,13 @@ static void __not_in_flash_func(pump_audio)(void)
          return;
      }
  #endif
@@ -3026,16 +3026,7 @@ index 3b56fe2..a6c2b31 100644
  
  /* -------------------------------------------------------------------------
   * Frame pacing — 60 Hz NTSC via PaceFrames60fps, 50 Hz PAL via sleep_until.
-@@ -1020,7 +1036,7 @@ static int snes_u32_to_dec(char *out, uint32_t v)
-     return n;
- }
- 
--#if HSTX
-+#if SNES_FB
- /* Progress bar during a ROM-to-flash write. Must be SRAM-resident: core1 is
-  * still servicing scan-out while XIP is off, and progress_bar_draw() is
-  * __not_in_flash_func for the same reason. Colours are RGB555 literals so
-@@ -1474,7 +1490,7 @@ static void run_emulator(void)
+@@ -1438,7 +1454,7 @@ static void run_emulator(void)
      const int marginLeft = (320 - SNES_WIDTH) / 2;
  #endif
  
@@ -3044,7 +3035,7 @@ index 3b56fe2..a6c2b31 100644
      uint16_t * const fb = (uint16_t *)hstx_getframebuffer();
      /* Clear border once. SNES region gets overwritten every rendered frame. */
      memset(fb, 0, 320 * 240 * sizeof(uint16_t));
-@@ -1485,7 +1501,7 @@ static void run_emulator(void)
+@@ -1449,7 +1465,7 @@ static void run_emulator(void)
      if (!S9xInitGFX())     { snprintf(ErrorMessage, ERRORMESSAGESIZE, "GFX init failed");     return; }
      Frens::dumpHeapStats("after-GFX");
  
@@ -3053,7 +3044,7 @@ index 3b56fe2..a6c2b31 100644
      /* Sound is fully initialized (S9xInitSound + S9xSetPlaybackRate ran
       * in main()) — core1 may start mixing. */
      mix_c1_resume();
-@@ -1502,7 +1518,7 @@ static void run_emulator(void)
+@@ -1466,7 +1482,7 @@ static void run_emulator(void)
       * publishes with the frame — never a visible gap on the live scan-out. */
      s9x_port_strip_top_hook = fps_overlay_strip_hook;
  #endif
@@ -3062,7 +3053,7 @@ index 3b56fe2..a6c2b31 100644
      uint32_t audio_min_level = UINT32_MAX;
      uint32_t audio_underruns_last = hstx_di_queue_get_underrun_count();
  #endif
-@@ -1516,11 +1532,11 @@ static void run_emulator(void)
+@@ -1480,11 +1496,11 @@ static void run_emulator(void)
  #endif
  
          if (wantsMenu()) {
@@ -3076,7 +3067,7 @@ index 3b56fe2..a6c2b31 100644
              /* The menu's wavplayer is the other DI-queue producer, and
               * menu actions may touch sound state — park the mixer. */
              mix_c1_park();
-@@ -1578,7 +1594,7 @@ static void run_emulator(void)
+@@ -1542,7 +1558,7 @@ static void run_emulator(void)
  #endif
              }
              /* Repaint border in case the menu touched the framebuffer. */
@@ -3085,7 +3076,7 @@ index 3b56fe2..a6c2b31 100644
              memset(fb, 0, 320 * 240 * sizeof(uint16_t));
  #endif
  #if HSTX && RENDER_TO_FB
-@@ -1587,7 +1603,7 @@ static void run_emulator(void)
+@@ -1551,7 +1567,7 @@ static void run_emulator(void)
  #if ENABLE_MSU1
              msu1_resume();          /* mirror of the park order above */
  #endif
@@ -3094,7 +3085,7 @@ index 3b56fe2..a6c2b31 100644
              mix_c1_resume();
  #endif
              paceFrame(true);
-@@ -1609,7 +1625,7 @@ static void run_emulator(void)
+@@ -1573,7 +1589,7 @@ static void run_emulator(void)
  
          IPPU.RenderThisFrame = (skipFrames == 0);
  
@@ -3103,7 +3094,7 @@ index 3b56fe2..a6c2b31 100644
          /* S9xMainLoop overwrites GFX.Screen on rendered frames; the
           * previous blit must have consumed it first. With frameskip on
           * the blit finished two frames ago and this never spins. */
-@@ -1664,7 +1680,7 @@ static void run_emulator(void)
+@@ -1628,7 +1644,7 @@ static void run_emulator(void)
           * were published with the frame's pixels. Stamping into the live
           * single-buffered FB after the copy-out (as this used to) left a gap
           * where scan-out saw the top rows without the overlay — it flickered. */
@@ -3112,7 +3103,7 @@ index 3b56fe2..a6c2b31 100644
          /* Blit private PSRAM screen → HSTX SRAM framebuffer, centered.
           * 256*224*2 = 112 KB per NTSC frame (~2.5 ms of PSRAM reads). */
          if (IPPU.RenderThisFrame) {
-@@ -1716,7 +1732,7 @@ static void run_emulator(void)
+@@ -1680,7 +1696,7 @@ static void run_emulator(void)
           * the PROFILE_BUCKETS "pump" bucket so its cost is measurable. */
          msu1_pump();
  #endif
@@ -3121,7 +3112,7 @@ index 3b56fe2..a6c2b31 100644
          pump_audio();
  #endif
  #if PROFILE_BUCKETS
-@@ -1729,7 +1745,7 @@ static void run_emulator(void)
+@@ -1693,7 +1709,7 @@ static void run_emulator(void)
  #endif
          frame++;
  
@@ -3130,7 +3121,7 @@ index 3b56fe2..a6c2b31 100644
          /* Audio health tracking (always on — dropouts were reported in
           * release builds): min DI-queue level per second, sampled once
           * per frame. Underrun ground truth comes from the queue itself.
-@@ -1781,7 +1797,7 @@ static void run_emulator(void)
+@@ -1745,7 +1761,7 @@ static void run_emulator(void)
               * rare, and a per-second value would blink past unnoticed. */
              {
                  int resyncs = 0;
@@ -3139,7 +3130,7 @@ index 3b56fe2..a6c2b31 100644
                  resyncs = get_video_output_resync_count();
  #endif
                  int n = snprintf(g_fps_text, sizeof(g_fps_text), "%02lu R%d F%d",
-@@ -1848,7 +1864,7 @@ static void run_emulator(void)
+@@ -1812,7 +1828,7 @@ static void run_emulator(void)
              prof_frames_r = prof_frames_s = 0;
              g_prof_us_sfx = g_prof_sfx_runs = 0;
  #endif
@@ -3148,7 +3139,7 @@ index 3b56fe2..a6c2b31 100644
  #if EXT_AUDIO_IS_ENABLED
              if (!audio_route_to_ext())
  #endif
-@@ -1891,7 +1907,11 @@ int main()
+@@ -1855,7 +1871,11 @@ int main()
      // may cause hardfaults on heavy scenes. 1.7V is the safe limit for 504 Mhz. 
      // BUT CAN CAUSE DAMAGE !!!!!!
      // 384 Mhz runs at 1.50 V, the pair pico_shared's FlashParams use. 1.6V was the safe limit found at 378 Mhz.
@@ -3160,7 +3151,7 @@ index 3b56fe2..a6c2b31 100644
  #if HW_CONFIG == 2 || HW_CONFIG == 8 || HW_CONFIG == 19
      Frens::setOverclockLimits(EMULATOR_CLOCKFREQ_KHZ,  EMULATOR_MAX_CLOCKFREQ_KHZ, 
                                voltage,vreg_voltage::VREG_VOLTAGE_1_70);
-@@ -1926,7 +1946,7 @@ int main()
+@@ -1890,7 +1910,7 @@ int main()
  
      FrensSettings::initSettings(FrensSettings::emulators::SNES);
  
@@ -3169,7 +3160,7 @@ index 3b56fe2..a6c2b31 100644
      /* Register BEFORE initAll launches core1: background_task isn't
       * volatile in video_output.c, so core1's loop may legally cache it —
       * registering first guarantees visibility. The task no-ops until the
-@@ -1940,6 +1960,9 @@ int main()
+@@ -1904,6 +1924,9 @@ int main()
      /* Framebuffer mode + 1024-byte audio buffer on RP2350. */
      isFatalError = !Frens::initAll(selectedRom, CPUFreqKHz, 0, 0,
                                     AUDIOBUFFERSIZE, false, true);

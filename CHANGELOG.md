@@ -1,15 +1,39 @@
 # CHANGELOG
 
+## v0.9.6 (31 December 2026), not tried on a real board
+
+- Each program has a repository of its own; this one is the front page, with the package for the card. The sources of v0.9.5 are in the branches `v0.9.5`.
+- Frank Hoedemakers' new graphical menu, from pico_shared v1.0, in all the programs; and his programs, at v1.0, in the package.
+- The Arcade finder is new, in the same style and in English.
+- Neo Geo Pocket and Neo Geo Pocket Color: Frank's pico-ngpPlus v1.0. And his pico-neogeo v1.0 plays Neo Geo CD discs.
+- Quicker: the sprites and the tilemaps of all the programs; the lists of sprites of Taito F2 and Jaleco's Mega System 1, made once for each picture and not for each strip of it; Mat Mania's background; the scaled layers of the TC0480SCP; the bank switching of The New Zealand Story and others; the waiting loops of Final Blow.
+- More sound is kept ready in the programs that leave out pictures when they are late: it crackled.
+- Pictures wider than 320 points (384 in CPS1, R-Type, Side Arms and others) are mixed into 320 and no columns are lost.
+- Up'n Down shows its whole width.
+- `picoKonami` and `picoGradius` are gone: Frank's pico-galagino and pico-salamander v1.0 have their games. The five Konami programs that are left are numbered again.
+
+## v0.9.6 (31 de diciembre de 2026), sin probar en una placa real
+
+- Cada programa tiene su propio repositorio; este es la portada, con el paquete para la tarjeta. Los fuentes de la v0.9.5 están en las ramas `v0.9.5`.
+- El menú gráfico nuevo de Frank Hoedemakers, de pico_shared v1.0, en todos los programas; y los programas de Frank, en su v1.0, en el paquete.
+- El Arcade finder es nuevo, con el mismo estilo y en inglés.
+- Neo Geo Pocket y Neo Geo Pocket Color: el pico-ngpPlus v1.0 de Frank. Y su pico-neogeo v1.0 abre discos de Neo Geo CD.
+- Más rápido: los sprites y los tilemaps de todos los programas; las listas de sprites de Taito F2 y del Mega System 1 de Jaleco, que se hacen una vez por imagen y no por cada franja; el fondo de Mat Mania; las capas con zoom del TC0480SCP; los cambios de banco de The New Zealand Story y otros; los bucles de espera de Final Blow.
+- Se guarda más sonido por adelantado en los programas que se saltan imágenes cuando van tarde: chasqueaba.
+- Las imágenes de más de 320 puntos de ancho (384 en CPS1, R-Type, Side Arms y otros) se mezclan en 320 y no se pierde ninguna columna.
+- Up'n Down se ve entero.
+- Ya no están `picoKonami` ni `picoGradius`: sus juegos están en el pico-galagino y el pico-salamander v1.0 de Frank. Los cinco programas de Konami que quedan se han vuelto a numerar.
+
 ## v0.9.5 (31 December 2026), not tried on a real board
 
-- Vectrex and Intellivision (with Intellivoice, and the ECS for the cartridges that need it): two more programs of [pico-atari](pico-atari).
+- Vectrex and Intellivision (with Intellivoice, and the ECS for the cartridges that need it): two more programs of [pico-atari](https://github.com/SolverTwins/pico-atari).
 - The consoles take zipped cartridges, and open their own folder of games.
 - The scripts for the card copy the cartridges of the consoles.
 - `patches/pico_shared.patch` lacked the settings types of the Atari consoles: pico-atari of the branch v0.9.4 did not build.
 
 ## v0.9.5 (31 de diciembre de 2026), sin probar en una placa real
 
-- Vectrex e Intellivision (con Intellivoice, y el ECS para los cartuchos que lo necesitan): dos programas más de [pico-atari](pico-atari).
+- Vectrex e Intellivision (con Intellivoice, y el ECS para los cartuchos que lo necesitan): dos programas más de [pico-atari](https://github.com/SolverTwins/pico-atari).
 - Las consolas aceptan cartuchos en zip y abren su propia carpeta de juegos.
 - Los scripts de la tarjeta copian los cartuchos de las consolas.
 - A `patches/pico_shared.patch` le faltaban los tipos de ajustes de las Atari: el pico-atari de la rama v0.9.4 no compilaba.

@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh clasicos mame/games_clasicos.cpp mame/kyugo.cpp mame/shangkid.cpp mame/docastle.cpp mame/m63.cpp mame/freekick.cpp mame/gottlieb.cpp mame/mirax.cpp mame/vastar.cpp mame/kyugo_v.cpp mame/shangkid_v.cpp mame/docastle_v.cpp mame/docastle_m.cpp mame/i8255.cpp mame/mc8123.cpp mame/gottlieb_a.cpp mame/orca40c.cpp mame/vastar_viddev.cpp 2>&1 | cut -c1-230

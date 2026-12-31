@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh taito82 mame/games_taito82.cpp mame/taitosj.cpp mame/chaknpop.cpp mame/flstory.cpp mame/lkage.cpp mame/qix.cpp mame/retofinv.cpp mame/taitosjsec.cpp mame/taitosj_m.cpp mame/taitosj_v.cpp mame/taito68705.cpp mame/6821pia.cpp mame/qix_a.cpp mame/qix_m.cpp mame/qix_v.cpp 2>&1 | cut -c1-230

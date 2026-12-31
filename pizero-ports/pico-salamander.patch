@@ -1,37 +1,41 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 63b586d..07463ad 100644
+index c66c7fa..0b0e02a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -40,7 +40,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
          "picoSalamander is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
  endif()
- # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+ # The LCDs of HW_CONFIG 19 and 20 (FRENS_LCD) have the same framebuffer and clock.
 -if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
 +if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
      message(FATAL_ERROR
-         "picoSalamander needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+         "picoSalamander needs a board with HSTX video output or an SPI LCD (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18, 19 or 20).")
  endif()
-@@ -108,6 +108,7 @@ set(SAL_M68K_SRC
+@@ -109,6 +109,7 @@ set(SAL_M68K_SRC
  
  add_executable(${projectname}
      main.cpp
 +    launch.cpp
      splash.cpp
+     splash_gfx.cpp
      ${SAL_CORE_SRC}
-     ${SAL_M68K_SRC}
-@@ -257,8 +258,15 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -265,11 +266,18 @@ target_compile_definitions(${projectname} PRIVATE
+ )
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
- # SCRATCH_Y bank.
+-# SCRATCH_Y bank. The SDK's stack for core1, in SCRATCH_X, is not used: main.cpp
++# SCRATCH_Y bank. The SDK's stack for core1, in SCRATCH_X, is not used on HSTX: main.cpp
+ # keeps a frame's sound there, and these 512 bytes stay free between that and
+ # core0's stack.
 +# PicoDVI (HW_CONFIG 7) keeps its 512-byte TMDS table in SCRATCH_X as well,
 +# so core1 (which there only encodes the picture) gets 3.5 KB.
 +if(HW_CONFIG EQUAL 7)
 +    set(SAL_CORE1_STACK 3584)
 +else()
-+    set(SAL_CORE1_STACK 4096)
++    set(SAL_CORE1_STACK 512)
 +endif()
  target_compile_definitions(${projectname} PUBLIC
--    PICO_CORE1_STACK_SIZE=4096
+-    PICO_CORE1_STACK_SIZE=512
 +    PICO_CORE1_STACK_SIZE=${SAL_CORE1_STACK}
  )
  target_compile_definitions(${projectname} PRIVATE
@@ -297,10 +301,10 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index 53d356f..b93d87a 100644
+index b61ab13..dd5a241 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -37,6 +37,11 @@
+@@ -42,6 +42,11 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
@@ -312,7 +316,7 @@ index 53d356f..b93d87a 100644
  #include "pico/rand.h"
  // pico-bootLoader attract mode may start this application with a random one of these sets
  // (bootloader builds only, see pico_shared/attract.h).
-@@ -56,15 +61,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE");
+@@ -65,15 +70,26 @@ FRENS_ATTRACT_DIRS("/roms/arcade/SALAMAND|/roms/arcade/LIFEFRCE|/roms/arcade/NEM
  #include "sal_input.h"
  #include "sal_store.h"
  
@@ -340,15 +344,34 @@ index 53d356f..b93d87a 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -223,12 +239,20 @@ const uint8_t g_available_screen_modes_sal[] = {
- // ---------------------------------------------------------------------------
+@@ -269,8 +285,8 @@ static bool setTallCanvas(bool tall)
+     if (w == fbWidth && h == fbHeight)
+         return false;
+     // read with the other stride, the old picture would show as noise
+-    memset(hstx_getframebuffer(), 0, SCREENWIDTH * SCREENHEIGHT * sizeof(uint16_t));
+-    if (!hstx_setFrameSize(w, h))
++    memset(Frens::getFrameBufferLine(0), 0, SCREENWIDTH * SCREENHEIGHT * sizeof(uint16_t));
++    if (!Frens::setFrameSize(w, h))
+         panic("hstx_setFrameSize(%d, %d) failed\n", w, h);
+     fbWidth = w;
+     fbHeight = h;
+@@ -285,21 +301,25 @@ static void menuCanvas()
+     if (fbWidth == SCREENWIDTH && fbHeight == SCREENHEIGHT)
+         return;
+     Frens::waitForVSync();
+-    if (!hstx_setFrameSize(SCREENWIDTH, SCREENHEIGHT))
++    if (!Frens::setFrameSize(SCREENWIDTH, SCREENHEIGHT))
+         panic("hstx_setFrameSize(%d, %d) failed\n", SCREENWIDTH, SCREENHEIGHT);
+-    ArcadeUi::toMenuCanvas((uint16_t *)hstx_getframebuffer(), fbWidth, fbHeight);
++    ArcadeUi::toMenuCanvas(Frens::getFrameBufferLine(0), fbWidth, fbHeight);
+     fbWidth = SCREENWIDTH;
+     fbHeight = SCREENHEIGHT;
+ }
+ 
  static inline uint16_t *fbLine(int line)
  {
-+#if SAL_PICODVI
-+    return Frens::Video::fbLine(line);
-+#else
-     return hstx_getlineFromFramebuffer(line);
-+#endif
+-    return hstx_getlineFromFramebuffer(line);
++    return Frens::getFrameBufferLine(line);
  }
  
  static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
@@ -361,15 +384,15 @@ index 53d356f..b93d87a 100644
  }
  
  // ---------------------------------------------------------------------------
-@@ -935,6 +959,7 @@ static void startSet(int set)
+@@ -1083,6 +1103,7 @@ static bool fromSplash = false; // the splash screen is still shown
  
  static void enterChooser()
  {
 +    finderBack();
-     running = -1;
-     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
-     int sel = readLastSet();
-@@ -951,6 +976,14 @@ static void enterChooser()
+     setTallCanvas(false);
+     waitSound();
+     freeCore();
+@@ -1104,6 +1125,14 @@ static void enterChooser()
  // Where the board goes after booting, or when a game is quit.
  static void enterSets()
  {
@@ -384,18 +407,43 @@ index 53d356f..b93d87a 100644
      if (navailable == 0)
      {
          state = State::NoSets;
-@@ -1050,11 +1083,19 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -1151,6 +1180,7 @@ static void enterSets()
+ #define AUDIO_CUSHION 512   // ~12 ms
+ #define AUDIO_TRIM_BAND 192 // drift tolerated before a frame is trimmed
+ #define HSTX_CUSHION 32     // ~0.7 ms, 8 packets
++#define DVI_CUSHION 1000    // PicoDVI: ~23 ms
+ 
+ // Whether the HDMI queue has run dry, for HSTX_CUSHION. On a board whose sound goes only to
+ // the PWM output (the PicoPocket handhelds: an SPI LCD without an I2S DAC),
+@@ -1160,8 +1190,10 @@ static inline bool hdmiQueueEmpty()
+ {
+ #if FRENS_LCD && !EXT_AUDIO_IS_ENABLED && PWM_AUDIO_IS_ENABLED
+     return pwm_audio_queued_frames() == 0;
+-#else
++#elif HSTX || FRENS_LCD
+     return hstx_di_queue_get_level() == 0;
++#else
++    return Frens::Video::audioFreeSamples() >= AUDIOBUFFERSIZE - 1; // PicoDVI
+ #endif
+ }
+ 
+@@ -1216,11 +1248,24 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
  
      if (!ext)
      {
 +#if SAL_PICODVI
-+        if (Frens::Video::audioFreeSamples() >= AUDIOBUFFERSIZE - 1)
++        // A frame that takes longer than a displayed one is made up for by the next, which is
++        // not drawn, so its sound comes up to 16 ms late: that much has to be waiting here.
++        const int waiting = AUDIOBUFFERSIZE - 1 - Frens::Video::audioFreeSamples();
++        if (waiting < 8)
 +        {
-+            for (int i = 0; i < HSTX_CUSHION * 4; i++)
++            for (int i = 0; i < DVI_CUSHION; i++)
 +                Frens::Video::audioPush(0, 0);
 +        }
++        else if (waiting > DVI_CUSHION + AUDIO_TRIM_BAND)
++            n--;
 +#else
-         if (hstx_di_queue_get_level() == 0)
+         if (hdmiQueueEmpty())
          {
              for (int i = 0; i < HSTX_CUSHION; i++)
                  hstx_push_audio_sample(0, 0);
@@ -404,7 +452,7 @@ index 53d356f..b93d87a 100644
          for (int i = 0; i < n; i++)
          {
              const int16_t l = mute ? 0 : buf[2 * i], r = mute ? 0 : buf[2 * i + 1];
-@@ -1062,7 +1103,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
+@@ -1228,7 +1273,11 @@ static void __noinline __not_in_flash_func(pushAudio)(const int16_t *buf, int n)
              if (settings.flags.enableVUMeter)
                  addSampleToVUMeter((int16_t)((l + r) / 2));
  #endif
@@ -416,7 +464,19 @@ index 53d356f..b93d87a 100644
          }
          return;
      }
-@@ -1154,7 +1199,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
+@@ -1288,7 +1337,11 @@ typedef struct
+ } SoundSlot;
+ // The first in SCRATCH_X, which core1's stack leaves unused (CMakeLists.txt),
+ // the others on the heap: nullptr when there is no sound.
++#if SAL_PICODVI // where the TMDS table and core1's stack are; and the sound is made on core0
++static SoundSlot soundSlot0;
++#else
+ static SoundSlot __scratch_x("sound") soundSlot0;
++#endif
+ static SoundSlot *soundSlots[SOUND_SLOTS];
+ static volatile uint32_t soundPosted = 0, soundDone = 0;
+ static uint32_t soundPushed = 0; // core0's own
+@@ -1350,7 +1403,9 @@ static void __not_in_flash_func(waitSoundDone)(uint32_t frames)
          if (Frens::time_us() - t0 > 100000)
          {
              printf("Sound on core1 does not answer: on core0 from now on\n");
@@ -426,7 +486,7 @@ index 53d356f..b93d87a 100644
              soundOnCore1 = false;
              soundDone = soundPosted;
              break;
-@@ -1361,6 +1408,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+@@ -1604,6 +1659,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
              for (int i = 0; i < DRAW_BAND; i++)
                  memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * SAL_W, SAL_W * sizeof(uint16_t));
  #else
@@ -442,16 +502,16 @@ index 53d356f..b93d87a 100644
              sal_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
  #endif
              if (y == 0)
-@@ -1386,7 +1442,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
-         // overwritten by the next frame's band before it shows. The border is
+@@ -1631,7 +1695,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
          // four cells wide, so the count moves to column 0 at 100 and stops at
-         // 999; the serial log gives the exact total with each resync.
+         // 999; the serial log gives the exact total with each resync. The tall
+         // canvas has no room for it.
 -#if FRENS_HDMI // the LCD (FRENS_LCD) has no resyncs
 +#if FRENS_HDMI && !SAL_PICODVI // the LCD and PicoDVI have no resyncs
-         int n = get_video_output_resync_count();
-         if (n > 999)
-             n = 999;
-@@ -1524,7 +1580,7 @@ static void wiipadPoll()
+         if (tate == 0)
+         {
+             lastDrawUs = (uint32_t)(Frens::time_us() - t0);
+@@ -1777,7 +1841,7 @@ static void wiipadPoll()
  // ---------------------------------------------------------------------------
  static inline uint32_t displayFrameCounter()
  {
@@ -460,7 +520,7 @@ index 53d356f..b93d87a 100644
  }
  
  static void paceFrame(bool init)
-@@ -1588,6 +1644,9 @@ static void processPerFrame()
+@@ -1841,6 +1905,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -470,16 +530,16 @@ index 53d356f..b93d87a 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -1612,7 +1671,7 @@ static void processPerFrame()
+@@ -1867,7 +1934,7 @@ static void processPerFrame()
          waitSound(); // core1 idle: Reset Game resets the sound board from here
          audioPending = false;
-         g_settings_visibility =
--            (state == State::Game && navailable > 1) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
-+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_sal_quit : g_settings_visibility_sal;
-         int rval = showSettingsMenu(true);
- 
-         // menu.cpp saves only down the SAVE path; `settings` only ever holds
-@@ -1636,7 +1695,7 @@ static void processPerFrame()
+         g_settings_visibility = state != State::Game ? visibilityList
+-                                : navailable > 1     ? visibilityQuit[sal_vertical()]
++                                : navailable > 1 || finderActive() ? visibilityQuit[sal_vertical()]
+                                                      : visibilityOnly[sal_vertical()];
+         menuCanvas();
+         freeSoundSlots(); // the menu may need the memory
+@@ -1895,7 +1962,7 @@ static void processPerFrame()
              dipsChanged = false;
              if (newDips)
                  sal_set_dips(dipPorts);
@@ -488,7 +548,7 @@ index 53d356f..b93d87a 100644
                  enterChooser();
              else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
              {
-@@ -1742,13 +1801,14 @@ int main()
+@@ -2006,13 +2073,14 @@ int main()
      statsStartCounter();
  #endif
      FrensSettings::initSettings(FrensSettings::ARCADE);
@@ -504,7 +564,7 @@ index 53d356f..b93d87a 100644
      clearRestartMark();
      Frens::setPreVideoInitTask(prepareFlash);
      sdOk = Frens::initAll(dummyRom, SAL_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
-@@ -1784,12 +1844,18 @@ int main()
+@@ -2052,15 +2120,21 @@ int main()
          wiipad_begin();
  #endif
  
@@ -513,10 +573,13 @@ index 53d356f..b93d87a 100644
 +#else
      video_output_set_background_task(soundTask);
      soundOnCore1 = true;
+     takeSoundSlots();
      printf("Sound board on core1\n");
 +#endif
  
      openFlashStore(); // without a card initAll() did not; the sets in it still play
+     if (copiedSet < 0)
+         fromSplash = ArcadeUi::splash(); // it stays while the sets are looked for
      probeSets();
 +    if (copiedSet >= 0)
 +        finderGame(); // it came from the finder, perhaps

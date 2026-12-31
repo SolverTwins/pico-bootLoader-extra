@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 2defa0b..7704a04 100644
+index 080a350..de2a8cb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -27,6 +27,12 @@ if(NOT USE_HSTX)
@@ -18,11 +18,11 @@ index 2defa0b..7704a04 100644
 @@ -40,7 +46,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
          "picoRoboCop is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
  endif()
- # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+ # The LCDs of HW_CONFIG 19 and 20 (FRENS_LCD) have the same framebuffer and clock.
 -if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
 +if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
      message(FATAL_ERROR
-         "picoRoboCop needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+         "picoRoboCop needs a board with HSTX video output or an SPI LCD (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18, 19 or 20).")
  endif()
 @@ -114,6 +120,7 @@ set(RC_M68K_SRC
  
@@ -31,8 +31,8 @@ index 2defa0b..7704a04 100644
 +    launch.cpp
      pico_shared/flashstore.cpp
      splash.cpp
-     ${RC_CORE_SRC}
-@@ -310,8 +317,13 @@ target_compile_definitions(${projectname} PRIVATE
+     splash_gfx.cpp
+@@ -313,8 +320,13 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -308,10 +308,10 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index a2b30ce..a02ca08 100644
+index fb59c7a..fa2c61a 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -38,6 +38,12 @@
+@@ -39,6 +39,12 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
@@ -324,7 +324,7 @@ index a2b30ce..a02ca08 100644
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h), also on a board without PSRAM, where the games run from flash (see
  // "The flash store"); a set too large for the board's flash is never picked, and with none
-@@ -56,15 +62,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/ROBOCOP");
+@@ -60,15 +66,23 @@ FRENS_ATTRACT_DIRS("/roms/arcade/ROBOCOP");
  #include "rc.h"
  #include "rc_input.h"
  
@@ -349,30 +349,30 @@ index a2b30ce..a02ca08 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -998,6 +1012,7 @@ static void startSet(int set)
- 
- static void enterChooser()
- {
-+    finderBack();
-     running = -1;
-     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
-     chooserIdle = 0;
-@@ -1016,6 +1031,14 @@ static void enterChooser()
- // failure.
+@@ -922,6 +936,8 @@ static void startSet(int set)
+ // Where the board goes after booting, or after a failure.
  static void enterSets()
  {
-+    if (const char *f = finderGame())
-+        for (int s = 0; s < RC_SET_COUNT; s++)
-+            if (available[s] >= 0 && !strcmp(f, rc_sets[s].folder))
-+            {
-+                startSet(s);
-+                return;
-+            }
-+    finderBack();
-     if (navailable == 0)
-     {
-         state = State::NoSets;
-@@ -1602,6 +1625,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
++    if (!finderGame())
++        finderBack();
+     for (int s = 0; s < RC_SET_COUNT; s++)
+         if (available[s] >= 0)
+         {
+@@ -945,7 +961,13 @@ static void enterSets()
+ // ---------------------------------------------------------------------------
+ #define AUDIO_CUSHION 512   // ~12 ms
+ #define AUDIO_TRIM_BAND 192 // drift tolerated before a frame is trimmed
++#if HSTX || FRENS_LCD
+ #define HSTX_CUSHION 32     // ~0.7 ms, 8 packets
++#else
++// PicoDVI (HW_CONFIG 7): a frame that overruns is made up for by the next one, and its
++// sound comes up to 16 ms late
++#define HSTX_CUSHION 1000   // ~23 ms
++#endif
+ 
+ // Whether the HDMI queue has run dry, for HSTX_CUSHION. On a board whose sound goes only to
+ // the PWM output (the PicoPocket handhelds: an SPI LCD without an I2S DAC),
+@@ -1500,6 +1522,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
              for (int i = 0; i < DRAW_BAND; i++)
                  memcpy(fbLine(PIC_Y + y + i) + PIC_X, bandBuf + i * RC_W, RC_W * sizeof(uint16_t));
  #else
@@ -388,7 +388,7 @@ index a2b30ce..a02ca08 100644
              rc_render_rows(fbLine(PIC_Y + y) + PIC_X, SCREENWIDTH, y, y + DRAW_BAND);
  #endif
  #if RC_FRAME_STATS
-@@ -1868,6 +1900,9 @@ static void processPerFrame()
+@@ -1769,6 +1800,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -398,25 +398,26 @@ index a2b30ce..a02ca08 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -1892,7 +1927,7 @@ static void processPerFrame()
+@@ -1795,6 +1829,7 @@ static void processPerFrame()
          waitSound(); // core1 idle: Reset Game resets the sound board from here
          audioPending = false;
-         g_settings_visibility =
--            (state == State::Game && navailable > 1) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
-+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
+         g_settings_visibility_tm[MOPT_RESET_GAME] = state == State::Game ? 1 : -1;
++        g_settings_visibility_tm[MOPT_EXIT_GAME] = state == State::Game && finderActive() ? 1 : -1;
          int rval = showSettingsMenu(true);
  
          // menu.cpp saves only down the SAVE path; `settings` only ever holds
-@@ -1916,7 +1951,7 @@ static void processPerFrame()
+@@ -1818,7 +1853,9 @@ static void processPerFrame()
              dipsChanged = false;
              if (newDips)
                  rc_set_dips(dipPorts);
--            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
-+            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game: back to the set menu
-                 enterChooser();
-             else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
+-            if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
++            if (rval == 3 && finderActive()) // Quit game: back to the finder
++                finderBack();
++            else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
              {
-@@ -2083,8 +2118,12 @@ int main()
+                 rc_reset();
+                 rc_sound_reset();
+@@ -1951,8 +1988,12 @@ int main()
      // No ROM is ever selected through the browser; the sets are read below.
      char dummyRom[FF_MAX_LFN];
      dummyRom[0] = 0;
@@ -429,8 +430,8 @@ index a2b30ce..a02ca08 100644
  
      if (sdOk)
      {
-@@ -2128,6 +2167,8 @@ int main()
-     FlashStore::open();
+@@ -1997,6 +2038,8 @@ int main()
+     ArcadeUi::splash();
      probeSets();
      startedAfterCopy = FlashStore::takeRestartStart();
 +    if (startedAfterCopy >= 0)

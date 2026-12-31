@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh capcom mame/games_capcom.cpp mame/blktiger.cpp mame/commando.cpp mame/exedexes.cpp mame/gng.cpp mame/gunsmoke.cpp mame/lwings.cpp mame/higemaru.cpp mame/sidearms.cpp mame/sonson.cpp mame/srumbler.cpp mame/vulgus.cpp mame/sidearms_v.cpp 2>&1 | cut -c1-230

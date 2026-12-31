@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 71f74dd..a142d27 100644
+index bab97c5..275f43e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -29,6 +29,12 @@ if(NOT USE_HSTX)
@@ -30,9 +30,9 @@ index 71f74dd..a142d27 100644
      main.cpp
 +    launch.cpp
      splash.cpp
+     splash_gfx.cpp
      ${NS1_CORE_SRC}
-     DefaultSS444.c
-@@ -266,8 +273,13 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -269,8 +276,13 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -308,10 +308,10 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index 1ed4e78..9446fe5 100644
+index 81ba19b..ac7c50e 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -45,6 +45,12 @@
+@@ -46,6 +46,12 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
@@ -324,7 +324,7 @@ index 1ed4e78..9446fe5 100644
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h); not on a board without PSRAM, where the loader also leaves it out of
  // its menu.
-@@ -64,15 +70,23 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
+@@ -66,15 +72,23 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
  #include "ns1.h"
  #include "ns1_input.h"
  
@@ -349,7 +349,7 @@ index 1ed4e78..9446fe5 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -83,13 +97,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
+@@ -85,13 +99,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/GALAGA88|/roms/arcade/PACMANIA|/roms/arca
  // the middle of the canvas.
  #define DRAW_BAND 16
  
@@ -366,7 +366,7 @@ index 1ed4e78..9446fe5 100644
  // core1 (drawPicture) runs from RAM, as core0 may be writing flash; GCC would
  // make a copy loop a call to memcpy, which is in flash: volatile stops that.
  // dst and src 4-byte aligned, n even.
-@@ -1075,6 +1091,7 @@ static void startSet(int set)
+@@ -1058,6 +1074,7 @@ static bool fromSplash = false; // the splash screen is still shown
  
  static void enterChooser()
  {
@@ -374,7 +374,7 @@ index 1ed4e78..9446fe5 100644
      running = -1;
      menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
      int sel = readLastSet();
-@@ -1092,6 +1109,14 @@ static void enterChooser()
+@@ -1078,6 +1095,14 @@ static void enterChooser()
  // failure.
  static void enterSets()
  {
@@ -389,7 +389,7 @@ index 1ed4e78..9446fe5 100644
      if (navailable == 0)
      {
          state = State::NoSets;
-@@ -1831,6 +1856,15 @@ static void __not_in_flash_func(drawPicture)()
+@@ -1817,6 +1842,15 @@ static void __not_in_flash_func(drawPicture)()
          for (int i = 0; i < DRAW_BAND && y + i < picH; i++)
              copyRow(fbLine(picY + y + i) + picX, bandBuf + i * picW, picW);
  #else
@@ -405,7 +405,7 @@ index 1ed4e78..9446fe5 100644
          ns1_render_rows(drawBuf, fbLine(picY + y) + picX, fbWidth, y, y + DRAW_BAND);
  #endif
          if (time_us_32() - frameStartUs > rowSentUs(y))
-@@ -2198,6 +2232,9 @@ static void processPerFrame()
+@@ -2184,6 +2218,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -415,16 +415,16 @@ index 1ed4e78..9446fe5 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -2226,7 +2263,7 @@ static void processPerFrame()
+@@ -2214,7 +2251,7 @@ static void processPerFrame()
          waitSound(); // core1 idle: Reset Game resets the sound chips from here
          audioPending = false;
-         g_settings_visibility =
--            (state == State::Game && navailable > 1) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
-+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
+         g_settings_visibility = state != State::Game ? visibilityList
+-                                : navailable > 1     ? visibilityQuit
++                                : navailable > 1 || finderActive() ? visibilityQuit
+                                                      : visibilityOnly;
          // the Tate setting is the vertical games'
-         g_settings_visibility_tm_quit[MOPT_TATE_MODE] = g_settings_visibility_tm[MOPT_TATE_MODE] =
-             (state == State::Game && gameVertical()) ? 1 : 0;
-@@ -2254,7 +2291,7 @@ static void processPerFrame()
+         visibilityQuit[MOPT_TATE_MODE] = visibilityOnly[MOPT_TATE_MODE] =
+@@ -2243,7 +2280,7 @@ static void processPerFrame()
              dipsChanged = dipsReset = false;
              if (newDips)
                  ns1_set_dips(dipPorts);
@@ -433,7 +433,7 @@ index 1ed4e78..9446fe5 100644
                  enterChooser();
              else
              {
-@@ -2328,7 +2365,7 @@ static void processPerFrame()
+@@ -2317,7 +2354,7 @@ static void processPerFrame()
          // the timing tour (CMake NS1_TOUR): the next set found after N
          // seconds, in the order of ns1_sets
          static uint32_t tourFrames = 0;
@@ -442,7 +442,7 @@ index 1ed4e78..9446fe5 100644
          {
              tourFrames = 0;
              int next = running;
-@@ -2412,8 +2449,12 @@ int main()
+@@ -2404,8 +2441,12 @@ int main()
      // No ROM is ever selected through the browser; the sets are read below.
      char dummyRom[FF_MAX_LFN];
      dummyRom[0] = 0;

@@ -21,9 +21,11 @@ These programs were written for boards with HSTX video, and have no official bui
 
 `apply.sh` clones the project at the commit in `commits.txt`, applies its patch, and those of `../patches` to its pico_shared and pico_lib. ColecoJam is built with its own `pizero-build-forbootloader.sh`.
 
-Other programs have an official build for this board; what is here for them is the choice between HDMI and an ILI9341 ([docs/SCREEN.md](../docs/SCREEN.md)): `pico-infonesPlus`, `pico-smsplus`, `pico-peanutGB`, `pico-pcePlus`, `pico-pacPlus`, `pico-c64`, `pico-994A`, `pico-1943`, `pico-galagino`, `pico-phoenix`, `pico-mooncresta`, `pico-dragonslair`, and `pico-bootLoader` itself (`./bld.sh -2 -c 7`, without `-b`). Most of their patch files are empty: the change is all in pico_shared and pico_lib.
+The patches are made on Frank's v1.0 of each program, with its new graphical menu. Three are still on the versions of December 2026, with `../patches/older`: ColecoJam, `pico-c64` and `pico-bootLoader`.
 
-**Overclock:** nearly all of them run at 504 MHz and 1.70 V. At your own risk.
+Other programs have an official build for this board; what is here for them is the choice between HDMI and an ILI9341 ([docs/SCREEN.md](../docs/SCREEN.md)): `pico-infonesPlus`, `pico-smsplus`, `pico-peanutGB`, `pico-pcePlus`, `pico-pacPlus`, `pico-c64`, `pico-994A`, `pico-ngpPlus`, `pico-1943`, `pico-galagino`, `pico-phoenix`, `pico-mooncresta`, `pico-dragonslair`, and `pico-bootLoader` itself (`./bld.sh -2 -c 7`, without `-b`). Most of their patch files are empty: the change is all in pico_shared and pico_lib.
+
+**Overclock:** all the programs of the table run at 504 MHz and 1.70 V, far outside the specification of the RP2350: it can damage the board in the long run, and some screens show an unstable picture or none. That is why Frank does not release them for this board. At your own risk. Those with an official build stay at 252 MHz, or offer the overclock as an option.
 
 ## How it works
 

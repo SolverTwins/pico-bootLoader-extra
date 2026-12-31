@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh seibu mame/games_seibu.cpp mame/bloodbro.cpp mame/cabal.cpp mame/deadang.cpp mame/dynduke.cpp mame/stfight.cpp mame/wiz.cpp mame/shisen.cpp mame/raiden.cpp mame/toki.cpp mame/sei021x_sei0220_spr.cpp mame/seibu_crtc.cpp mame/seibusound.cpp mame/upd4701.cpp mame/airraid_dev.cpp mame/stfight_dev.cpp mame/m72_a.cpp mame/rstbuf.cpp 2>&1 | cut -c1-230

@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh konami90 mame/games_konami90.cpp mame/tmnt2.cpp mame/tmnt.cpp mame/ultraman.cpp mame/k051960.cpp mame/k052109.cpp mame/k053244_k053245.cpp mame/k053251.cpp mame/k054000.cpp mame/konami_helper.cpp mame/k051316.cpp 2>&1 | cut -c1-230

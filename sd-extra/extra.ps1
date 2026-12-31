@@ -2,14 +2,13 @@
 # y descarga los sets que falten. No toca los programas ni el updateAll de Frank.
 param([switch] $SoloMenu, [string] $Mame, [switch] $Discos, [string] $Idioma = 'es')
 $ErrorActionPreference = 'Stop'
-function T([string] $a, [string] $b) { if ($Idioma -eq 'es') { return $a } ; return $b }
 $raiz = Split-Path -Parent $PSScriptRoot
 $emu = Join-Path $raiz 'emu'
 if (-not (Test-Path -LiteralPath (Join-Path $emu 'arcade.txt'))) {
-    Write-Host (T 'No encuentro /emu/arcade.txt. Ejecuta esto desde la carpeta extra de la microSD.' 'There is no /emu/arcade.txt. Run this from the extra folder of the microSD.') ; exit 1
+    Write-Host 'No encuentro /emu/arcade.txt. Ejecuta esto desde la carpeta extra de la microSD.' ; exit 1
 }
 # El Buscador va el primero del menu Arcade; los demas, por marcas, con los juegos que trae cada uno
-$buscador = 'picoBuscador;buscador;Buscador Arcade (788 juegos)'
+$buscador = 'picoBuscador;buscador;Arcade finder (788 games)'
 $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoAtari16;atari16;Atari 2 (11) - Gauntlet, Paperboy, ...',
           'picoCapcom;capcom8;Capcom 1 (13) - Ghosts''n Goblins, Commando, ...',
@@ -22,13 +21,11 @@ $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoJaleco;jaleco;Jaleco 1 (10) - City Connection, Momoko, ...',
           'picoMegaSys1;megasys1;Jaleco 2 (18) - Astyanax, Rod Land, ...',
           'picoKaneko;kaneko;Kaneko (17) - DJ Boy, Kageki, ...',
-          'picoKonami;konami83;Konami 1 (12) - Green Beret, Track & Field, ...',
-          'picoKonami2;konami2;Konami 2 (8) - Jackal, Iron Horse, ...',
-          'picoKonami87;konami87;Konami 3 (11) - Combat School, Haunted Castle, ...',
-          'picoKonami88;konami88;Konami 4 (16) - Los Simpson, Aliens, ...',
-          'picoKonami90;konami90;Konami 5 (10) - Tortugas Ninja, Sunset Riders, ...',
-          'picoGradius;gradius1;Konami 6 (7) - Nemesis, Salamander, TwinBee, ...',
-          'picoGradius2;gradius2;Konami 7 (4) - Gradius II, Gradius III, ...',
+          'picoKonami2;konami2;Konami 1 (8) - Jackal, Iron Horse, ...',
+          'picoKonami87;konami87;Konami 2 (11) - Combat School, Haunted Castle, ...',
+          'picoKonami88;konami88;Konami 3 (16) - Los Simpson, Aliens, ...',
+          'picoKonami90;konami90;Konami 4 (10) - Tortugas Ninja, Sunset Riders, ...',
+          'picoGradius2;gradius2;Konami 5 (4) - Gradius II, Gradius III, ...',
           'picoLaserdisc;laserdisc;Laserdisc (8) - Space Ace, Dragon''s Lair, ...',
           'picoMidway;midway;Midway (17) - Spy Hunter, Rampage, Defender, ...',
           'picoNamco83;namco83;Namco 1 (8) - Super Pac-Man, Dig Dug II, ...',
@@ -55,27 +52,28 @@ $consola = 'picoAtari2600;atari2600;Atari 2600',
            'picoAtari7800;atari7800;Atari 7800',
            'picoVectrex;vectrex;Vectrex',
            'picoIntellivision;intv;Intellivision'
+$portatil = @('picoNGPPlus;ngp;Neo Geo Pocket/Color')
 $ordenador = 'picoZXSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
              'picoZXSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
              'picoCPC;cpc;Amstrad CPC 6128',
              'picoMSX;msx;MSX y MSX2'
 # Los de Frank que traen varios juegos: el numero, y Galagino con el mismo dibujo que los demas
-$frank = @{ 'picoGalagino' = 'picoGalagino;galagin2;Galagino (47) - Pac-Man, Galaga, Donkey Kong, ...'
+$frank = @{ 'picoGalagino' = 'picoGalagino;galagin2;Galagino (59) - Pac-Man, Galaga, Green Beret, Track & Field, ...'
+            'picoSalamander' = 'picoSalamander;salamander;Salamander (7) - Nemesis, Gradius, TwinBee, ...'
             'picoCPS1' = 'picoCPS1;cps1;CPS1 (36) - Street Fighter II, Final Fight, ...'
             'picoSystem16' = 'picoSystem16;system16;System 16 (6) - Golden Axe, Altered Beast, ...'
             'picoNamcoS1' = 'picoNamcoS1;namcos1;Namco System 1 (6) - Pac-Mania, Splatterhouse, ...'
             'picoNeoGeo' = 'picoNeoGeo;neogeo;Neo Geo (148) - Metal Slug, KOF, ...' }
 # Programas nuestros de versiones anteriores que ya no estan: sus juegos estan en los de ahora
 $viejos = 'picoSpaceAce', 'picoDragonsLairHQ', 'picoZXSpectrum60', 'picoIremM62', 'picoDataEast', 'picoDataEast2', 'picoToki', 'picoSeibu89', 'picoTaitoL',
-          'picoTaitoAsuka', 'picoArcade83', 'picoArcade84', 'picoClassic82', 'picoAlpha68', 'picoKonamiExtra', 'picoToaplan2', 'picoKaneko16'
+          'picoTaitoAsuka', 'picoArcade83', 'picoArcade84', 'picoClassic82', 'picoAlpha68', 'picoKonamiExtra', 'picoKonami', 'picoGradius', 'picoToaplan2', 'picoKaneko16'
 if ($Idioma -ne 'es') { # los nombres del menu en ingles
-    $buscador = $buscador.Replace('Buscador Arcade', 'Arcade finder').Replace(' juegos)', ' games)')
     $arcade = @($arcade | ForEach-Object { $_.Replace('Clasicos', 'Classics').Replace('Los Simpson', 'The Simpsons').Replace('Tortugas Ninja', 'Ninja Turtles') })
 }
 $latin1 = [System.Text.Encoding]::GetEncoding(28591) # byte a byte: no cambia lo que hay
 $es = $Idioma -eq 'es'
 # @(fichero, lo que va primero, lo que va al final). emulators.txt es la lista de todos
-foreach ($f in @(@('arcade.txt', @($buscador), $arcade), @('console.txt', @(), $consola), @('computer.txt', @(), $ordenador), @('emulators.txt', @($buscador), ($arcade + $ordenador + $consola)))) {
+foreach ($f in @(@('arcade.txt', @($buscador), $arcade), @('console.txt', @(), $consola), @('computer.txt', @(), $ordenador), @('handheld.txt', @(), $portatil), @('emulators.txt', @($buscador), ($arcade + $ordenador + $consola + $portatil)))) {
     $ruta = Join-Path $emu $f[0]
     if (-not (Test-Path -LiteralPath $ruta)) { continue }
     $texto = [System.IO.File]::ReadAllText($ruta, $latin1)
@@ -103,8 +101,11 @@ foreach ($f in @(@('arcade.txt', @($buscador), $arcade), @('console.txt', @(), $
         Write-Host ($(if ($es) { '{0}: puesto al dia, {1} programas nuestros' } else { '{0}: up to date, {1} programs of ours' }) -f $f[0], (@($f[1]).Count + @($f[2]).Count))
     } else { Write-Host ($(if ($es) { '{0}: ya estaba' } else { '{0}: already there' }) -f $f[0]) }
 }
+# El Arcade finder guarda que juegos hay en la tarjeta: que los vuelva a mirar la proxima vez.
+# pics.bin eran las fotos de la 9.5; las de ahora estan en art.bin
+foreach ($n in 'have.txt', 'pics.bin') { $v = Join-Path (Join-Path $raiz 'BUSCADOR') $n ; if (Test-Path -LiteralPath $v) { Remove-Item -LiteralPath $v -Force } }
 # Los programas de versiones anteriores que siguen en la tarjeta: con ellos los juegos saldrian dos veces
-$antiguos = @('extra_Capcom84-87_PSRAM.uf2', 'extra_CapcomPang_PSRAM.uf2', 'extra_DataEast84-88_PSRAM.uf2', 'extra_DataEast_PSRAM.uf2', 'extra_Gradius.uf2', 'extra_GradiusII-III_PSRAM.uf2', 'extra_IremM62_PSRAM.uf2', 'extra_IremM72_PSRAM.uf2', 'extra_JalecoUPL_PSRAM.uf2', 'extra_Konami2_PSRAM.uf2', 'extra_Konami86-88_PSRAM.uf2', 'extra_Konami87-91_PSRAM.uf2', 'extra_Konami89-92_PSRAM.uf2', 'extra_KonamiClasicos.uf2', 'extra_Namco84-87_PSRAM.uf2', 'extra_SNK_PSRAM.uf2', 'extra_SegaSystem1-2_PSRAM.uf2', 'extra_SegaSystem16_PSRAM.uf2', 'extra_Taito82-86_PSRAM.uf2', 'extra_Taito_PSRAM.uf2', 'extra_TecmoTechnos_PSRAM.uf2', 'extra_Toaplan85-91_PSRAM.uf2', 'extra_TokiSnowBros_PSRAM.uf2', 'extra_WilliamsMidway_PSRAM.uf2', 'extra_SpaceAce.uf2', 'extra_DragonsLairHQ.uf2')
+$antiguos = @('extra_Konami1_GreenBeret.uf2', 'extra_Konami6_Nemesis.uf2', 'extra_Konami2_Jackal_PSRAM.uf2', 'extra_Konami3_CombatSchool_PSRAM.uf2', 'extra_Konami4_Simpsons_PSRAM.uf2', 'extra_Konami5_Tortugas_PSRAM.uf2', 'extra_Konami7_GradiusII-III_PSRAM.uf2', 'extra_Capcom84-87_PSRAM.uf2', 'extra_CapcomPang_PSRAM.uf2', 'extra_DataEast84-88_PSRAM.uf2', 'extra_DataEast_PSRAM.uf2', 'extra_Gradius.uf2', 'extra_GradiusII-III_PSRAM.uf2', 'extra_IremM62_PSRAM.uf2', 'extra_IremM72_PSRAM.uf2', 'extra_JalecoUPL_PSRAM.uf2', 'extra_Konami2_PSRAM.uf2', 'extra_Konami86-88_PSRAM.uf2', 'extra_Konami87-91_PSRAM.uf2', 'extra_Konami89-92_PSRAM.uf2', 'extra_KonamiClasicos.uf2', 'extra_Namco84-87_PSRAM.uf2', 'extra_SNK_PSRAM.uf2', 'extra_SegaSystem1-2_PSRAM.uf2', 'extra_SegaSystem16_PSRAM.uf2', 'extra_Taito82-86_PSRAM.uf2', 'extra_Taito_PSRAM.uf2', 'extra_TecmoTechnos_PSRAM.uf2', 'extra_Toaplan85-91_PSRAM.uf2', 'extra_TokiSnowBros_PSRAM.uf2', 'extra_WilliamsMidway_PSRAM.uf2', 'extra_SpaceAce.uf2', 'extra_DragonsLairHQ.uf2')
 $sobran = @(foreach ($d in @(Get-ChildItem -LiteralPath $emu -Directory | Where-Object { $_.Name -match '^\d+$' })) {
         foreach ($n in $antiguos) { $r = Join-Path $d.FullName $n ; if (Test-Path -LiteralPath $r) { Get-Item -LiteralPath $r } } })
 if ($sobran.Count) {
@@ -174,7 +175,7 @@ function Get-Mejor([string] $ruta, $j) { # cuantas ROM de una de sus versiones t
     return $k
 }
 function Copy-Juegos([string] $carpeta) {
-    Write-Host (T 'Buscando los zip...' 'Looking for the zips...')
+    Write-Host 'Buscando los zip...'
     $zips = @{}
     Get-ChildItem -LiteralPath $carpeta -Recurse -File -Filter '*.zip' -ErrorAction SilentlyContinue |
         ForEach-Object { $n = $_.BaseName.ToLower() ; if (-not $zips.ContainsKey($n)) { $zips[$n] = @() } ; $zips[$n] += $_.FullName }
@@ -190,7 +191,7 @@ function Copy-Juegos([string] $carpeta) {
             if ($habia) { $tenia = Get-Puntos $hacia $z.Value }
             if ($mejor -and $mas -gt $tenia) {
                 New-Item -ItemType Directory -Force -Path $destino | Out-Null
-                if ($habia) { Write-Host ((T '  {0}: cambio {1}.zip por uno mas completo o el de MAME' '  {0}: a more complete {1}.zip takes the place of the one there') -f $j.juego, $z.Name) }
+                if ($habia) { Write-Host ('  {0}: cambio {1}.zip por uno mas completo o el de MAME' -f $j.juego, $z.Name) }
                 Copy-Item -LiteralPath $mejor -Destination $hacia -Force
                 $vistos.Remove($hacia)
                 $tenia = $mas
@@ -209,29 +210,29 @@ function Copy-Juegos([string] $carpeta) {
                 New-Item -ItemType Directory -Force -Path $destino | Out-Null
                 Copy-Item -LiteralPath $mejor -Destination $hacia -Force
                 $vistos.Remove($hacia)
-                Write-Host ((T '  {0}: esta dentro de {1}.zip' '  {0}: it is inside {1}.zip') -f $j.juego, $padre)
+                Write-Host ('  {0}: esta dentro de {1}.zip' -f $j.juego, $padre)
                 $c = Get-Completo $destino $j
             }
         }
         if ($c.tiene) { $puestos++ } else { $sin += ('{0} ({1}.zip)' -f $j.juego, @(@(@($j.zips.PSObject.Properties)[0].Name) + @($j.padre | Where-Object { $_ }))[-1]) }
         if ($c.tiene -and $c.parte -lt 1) { $medias += ('{0} ({1} de {2})' -f $j.juego, $c.tiene, $c.total) }
     }
-    Write-Host ((T '{0} de {1} juegos en la tarjeta.' '{0} of {1} games on the card.') -f $puestos, @($lista).Count)
-    if ($sin.Count) { Write-Host ((T 'Faltan: ' 'Missing: ') + ($sin -join ', ')) }
-    if ($medias.Count) { Write-Host ((T 'Con alguna ROM sin encontrar: ' 'With some ROM not found: ') + ($medias -join ', ')) }
+    Write-Host ('{0} de {1} juegos en la tarjeta.' -f $puestos, @($lista).Count)
+    if ($sin.Count) { Write-Host ('Faltan: ' + ($sin -join ', ')) }
+    if ($medias.Count) { Write-Host ('Con alguna ROM sin encontrar: ' + ($medias -join ', ')) }
 }
 . (Join-Path $PSScriptRoot 'ordenadores.ps1')
 . (Join-Path $PSScriptRoot 'laserdisc.ps1')
 if ($Mame) {
-    foreach ($c in ($Mame -split ';')) { if (Test-Path -LiteralPath $c) { Copy-Ordenadores $c ; Copy-Juegos $c ; if ($Discos) { Convert-Discos $c $true } } else { Write-Host (T "No existe $c" "There is no $c") } }
+    foreach ($c in ($Mame -split ';')) { if (Test-Path -LiteralPath $c) { Copy-Ordenadores $c ; Copy-Juegos $c ; if ($Discos) { Convert-Discos $c $true } } else { Write-Host "No existe $c" } }
 } elseif (-not $SoloMenu) {
     Write-Host ''
-    Write-Host (T 'Arrastra aqui una carpeta donde tengas tus zip de MAME y pulsa Enter.' 'Drag a folder with your own MAME zips here and press Enter.')
-    Write-Host (T 'Puedes dar varias, una detras de otra. Tus carpetas no se tocan.' 'You can give several, one after another. Your folders are not changed.')
+    Write-Host 'Arrastra aqui una carpeta donde tengas zip de MAME, o la de BOBwin, y pulsa Enter.'
+    Write-Host 'Puedes dar varias, una detras de otra (por ejemplo BOBwin y despues X:\MAME\ROMS).'
     while ($true) {
-        $c = (Read-Host (T 'Carpeta (Enter solo = acabar)' 'Folder (only Enter = finish)')).Trim().Trim('"')
+        $c = (Read-Host 'Carpeta (Enter solo = seguir)').Trim().Trim('"')
         if (-not $c) { break }
-        if (Test-Path -LiteralPath $c) { Copy-Ordenadores $c ; Copy-Juegos $c ; Convert-Discos $c $false } else { Write-Host (T "No existe $c" "There is no $c") }
+        if (Test-Path -LiteralPath $c) { Copy-Ordenadores $c ; Copy-Juegos $c ; Convert-Discos $c $false } else { Write-Host "No existe $c" }
     }
 }
 if (-not $SoloMenu -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'updateAll.ps1'))) {

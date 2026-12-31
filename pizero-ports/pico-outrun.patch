@@ -1,16 +1,16 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index f893ad8..b7ff7e9 100644
+index 1be16d8..737b25e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -155,6 +155,7 @@ set(OUTRUN_PORT_SRC
+@@ -154,6 +154,7 @@ set(OUTRUN_PORT_SRC
  
  add_executable(${projectname}
      main.cpp
 +    launch.cpp
      splash.cpp
-     ${OUTRUN_PORT_SRC}
-     ${OUTRUN_ENGINE_SRC}
-@@ -325,8 +326,17 @@ endif()
+     splash_gfx.cpp
+     pico_shared/arcade_ui.cpp
+@@ -326,8 +327,17 @@ endif()
  #
  # Leaving it unset costs 4 KB of .bss (the driver's private core1 stack) and
  # puts distance between the two stacks. Core0 gets the whole SCRATCH_Y bank.
@@ -290,7 +290,7 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index aeb562e..04914da 100644
+index 2810caa..86a2d83 100644
 --- a/main.cpp
 +++ b/main.cpp
 @@ -28,6 +28,7 @@
@@ -301,7 +301,7 @@ index aeb562e..04914da 100644
  // pico-bootLoader attract mode may start this application when its set is on the card,
  // on a board with PSRAM (bootloader builds only, see pico_shared/attract.h).
  FRENS_ATTRACT_DIRS_PSRAM("/roms/ORUN");
-@@ -55,7 +56,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/ORUN");
+@@ -56,7 +57,15 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/ORUN");
  // and render headroom has to come out of the core clock. These are the pairings
  // pico_shared/FlashParams.cpp knows about.
  // ---------------------------------------------------------------------------
@@ -318,7 +318,7 @@ index aeb562e..04914da 100644
  #define OUTRUN_CLOCKFREQ_KHZ 324000
  #define OUTRUN_MAX_CLOCKFREQ_KHZ 324000
  #define OUTRUN_VOLTAGE VREG_VOLTAGE_1_30
-@@ -672,6 +681,7 @@ static void processPerFrame(void)
+@@ -686,6 +695,7 @@ static void processPerFrame(void)
  
  int main()
  {
@@ -326,7 +326,7 @@ index aeb562e..04914da 100644
      // Must be first: sets vreg, sys clock, the HSTX clock and stdio.
      vreg_voltage voltage = OUTRUN_VOLTAGE;
      Frens::setOverclockLimits(OUTRUN_MIN_CLOCKFREQ_KHZ, OUTRUN_MAX_CLOCKFREQ_KHZ,
-@@ -733,6 +743,7 @@ int main()
+@@ -747,6 +757,7 @@ int main()
          f_mkdir("/roms/arcade"); // FR_EXIST on later boots, which is fine
          f_mkdir(ROMDIR);         // made too, so the user sees where the romset goes
          FrensSettings::loadsettings();
@@ -335,7 +335,7 @@ index aeb562e..04914da 100644
      /* No filebrowser in this port. All arcade games share /settings_ARC.dat
       * and with it currentDir; keep it at /roms/arcade, which every arcade game
 diff --git a/port/audio.cpp b/port/audio.cpp
-index 6deec68..465db38 100644
+index b9491ea..85920c1 100644
 --- a/port/audio.cpp
 +++ b/port/audio.cpp
 @@ -28,6 +28,15 @@
@@ -360,9 +360,9 @@ index 6deec68..465db38 100644
  
 +#if OUTRUN_CORE1_AUDIO // HSTX, or PicoDVI encoding from an IRQ
  static volatile bool core1_audio_enabled;
- static uint32_t core1_last_frame;
- 
-@@ -141,6 +151,7 @@ void outrun_audio_start_core1(void)
+ static volatile bool core1_audio_paused; // outrun_audio_pause()
+ static volatile bool core1_audio_busy;   // core1 is in core1_audio_task()
+@@ -168,6 +178,7 @@ void outrun_audio_start_core1(void)
       * core1's supervisor loop. No pico_shared change is needed. */
      video_output_set_background_task(core1_audio_task);
  }

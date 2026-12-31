@@ -1,1 +1,0 @@
-cd "$(dirname "$0")"; ./hb.sh dataeast mame/games_dataeast.cpp mame/actfancr.cpp mame/dec0.cpp mame/cninja.cpp mame/supbtime.cpp mame/funkyjet.cpp mame/decbac06.cpp mame/decmxc06.cpp mame/dec0_v.cpp mame/dec0_m.cpp mame/cninja_v.cpp mame/deco104.cpp mame/deco146.cpp mame/deco16ic.cpp mame/decocrpt.cpp mame/deco_irq.cpp mame/decospr.cpp mame/supbtime_v.cpp 2>&1 | cut -c1-230

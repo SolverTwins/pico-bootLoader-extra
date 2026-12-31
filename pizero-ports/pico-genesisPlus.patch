@@ -1,8 +1,8 @@
 diff --git a/main.cpp b/main.cpp
-index bc8f40c..f53ee25 100644
+index cde69be..f19fb54 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -137,8 +137,24 @@ static uint16_t wiipad_raw_cached = 0;
+@@ -136,8 +136,24 @@ static uint16_t wiipad_raw_cached = 0;
   * higher core clocks because we lack a suitable integer divisor chain for the pixel clock.
   * See: https://github.com/Wren6991/PicoDVI/issues/56
   */

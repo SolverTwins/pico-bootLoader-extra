@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a240baa..4e0f4a3 100644
+index 3fd568f..85e9f67 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -28,6 +28,12 @@ if(NOT USE_HSTX)
@@ -30,9 +30,9 @@ index a240baa..4e0f4a3 100644
      main.cpp
 +    launch.cpp
      splash.cpp
+     splash_gfx.cpp
      ${CPS_CORE_SRC}
-     ${CPS_M68K_SRC}
-@@ -286,8 +293,13 @@ target_compile_definitions(${projectname} PRIVATE
+@@ -289,8 +296,13 @@ target_compile_definitions(${projectname} PRIVATE
  # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
  # core1's stack is not placed directly below core0's, and core0 gets the whole
  # SCRATCH_Y bank.
@@ -308,10 +308,10 @@ index 0000000..b68cb04
 +bool finderActive();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
-index 8476c7e..005f0b1 100644
+index fc43a46..5311eaf 100644
 --- a/main.cpp
 +++ b/main.cpp
-@@ -42,6 +42,12 @@
+@@ -43,6 +43,12 @@
  #include "tusb.h"
  
  #include "FrensHelpers.h"
@@ -324,7 +324,7 @@ index 8476c7e..005f0b1 100644
  // pico-bootLoader attract mode may start this application (bootloader builds only, see
  // pico_shared/attract.h); not on a board without PSRAM, where the loader also leaves it out of
  // its menu.
-@@ -63,15 +69,23 @@
+@@ -65,15 +71,23 @@
  #include "cps1.h"
  #include "cps_input.h"
  
@@ -349,7 +349,7 @@ index 8476c7e..005f0b1 100644
  
  // Must be a power of two (util::RingBuffer asserts it). It holds the audio
  // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
-@@ -1363,6 +1377,7 @@ static void startSet(int set)
+@@ -1343,6 +1357,7 @@ static bool fromSplash = false; // the splash screen is still shown
  
  static void enterChooser()
  {
@@ -357,7 +357,7 @@ index 8476c7e..005f0b1 100644
      running = -1;
      menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
      int sel = readLastSet();
-@@ -1380,6 +1395,14 @@ static void enterChooser()
+@@ -1363,6 +1378,14 @@ static void enterChooser()
  // failure.
  static void enterSets()
  {
@@ -372,7 +372,7 @@ index 8476c7e..005f0b1 100644
      if (navailable == 0)
      {
          state = State::NoSets;
-@@ -2219,6 +2242,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
+@@ -2202,6 +2225,15 @@ static void __noinline __not_in_flash_func(presentFrame)()
                  for (int i = 0; i < n; i++)
                      memcpy(fbLine(y + i), bandBuf + i * CPS_W, CPS_W * sizeof(uint16_t));
  #else
@@ -388,7 +388,7 @@ index 8476c7e..005f0b1 100644
                  cps_render_rows(fbLine(y), CPS_W, y, y + n);
  #endif
              }
-@@ -2636,6 +2668,9 @@ static void processPerFrame()
+@@ -2619,6 +2651,9 @@ static void processPerFrame()
  
      nespad_read_start();
      Frens::blinkLed((displayFrameCounter() >> 5) & 1);
@@ -398,16 +398,16 @@ index 8476c7e..005f0b1 100644
      nespad_read_finish();
  
      tuh_task();
-@@ -2666,7 +2701,7 @@ static void processPerFrame()
+@@ -2651,7 +2686,7 @@ static void processPerFrame()
          waitSound(); // core1 idle: Reset Game resets the sound board from here
          audioPending = false;
-         g_settings_visibility =
--            (state == State::Game && navailable > 1) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
-+            (state == State::Game && (navailable > 1 || finderActive())) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
-         setCanvas(CANVAS_MENU); // the menu draws on the 320x240 canvas
+         g_settings_visibility = state != State::Game ? visibilityList
+-                                : navailable > 1     ? visibilityQuit
++                                : navailable > 1 || finderActive() ? visibilityQuit
+                                                      : visibilityOnly;
+         menuCanvas(); // the menu draws on the 320x240 canvas
          int rval = showSettingsMenu(true);
- 
-@@ -2699,7 +2734,7 @@ static void processPerFrame()
+@@ -2685,7 +2720,7 @@ static void processPerFrame()
                  testRequested = false;
                  testHold = 60; // a second: the game opens its test menu
              }
@@ -416,7 +416,7 @@ index 8476c7e..005f0b1 100644
                  enterChooser();
              else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
              {
-@@ -2858,8 +2893,12 @@ int main()
+@@ -2847,8 +2882,12 @@ int main()
      // No ROM is ever selected through the browser; the sets are read below.
      char dummyRom[FF_MAX_LFN];
      dummyRom[0] = 0;
@@ -429,15 +429,17 @@ index 8476c7e..005f0b1 100644
  
      if (sdOk)
      {
-@@ -2904,6 +2943,8 @@ int main()
-     probeSets();
+@@ -2892,7 +2931,9 @@ int main()
+     sortCarousel();
      // started again after copying a set's data into flash: that set at once
      const int restartSet = takeRestartStart();
+-    if (restartSet < 0)
 +    if (restartSet >= 0)
 +        finderGame(); // it came from the finder, perhaps
++    else
+         fromSplash = ArcadeUi::splash();
+     probeSets();
      if (restartSet >= 0 && available[restartSet] >= 0)
-         startSet(restartSet);
-     else
 diff --git a/picodvi_shim.h b/picodvi_shim.h
 new file mode 100644
 index 0000000..b94d826

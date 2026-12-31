@@ -1,4 +1,4 @@
-# Amstrad CPC, MSX, Atari 2600, 5200 y 7800, Vectrex e Intellivision: copia tus juegos,
+# Amstrad CPC, MSX, Atari 2600, 5200 y 7800, Vectrex, Intellivision y Neo Geo Pocket: copia tus juegos,
 # las ROM de las maquinas y las caratulas desde BOBwin (roms\amstradcpc, roms\msx2,
 # roms\vectrex..., bios) y MAME (cpc464.zip, fmpac.zip, vectrex.zip, intv.zip...).
 # No descarga nada y no toca tus carpetas. Lo llama extra.ps1.
@@ -51,7 +51,7 @@ function Get-Llano([string] $t) { # la letra del menu solo tiene ASCII
 function Save-Ficha([string] $tipo, [byte[]] $datos, $juego, [string] $carpeta) {
     if (-not $juego) { return $false }
     $crc = [HcCrc]::Of($datos)
-    $corto = @{ A2600 = 'A26' ; A5200 = 'A52' ; A7800 = 'A78' } # como las llama su programa
+    $corto = @{ A2600 = 'A26' ; A5200 = 'A52' ; A7800 = 'A78'; VECTREX = 'VEC' } # como las llama su programa
     $meta = Join-Path (Join-Path $raiz 'Metadata') $(if ($corto.ContainsKey($tipo)) { $corto[$tipo] } else { $tipo })
     $d = Join-Path (Join-Path $meta 'descr') $crc.Substring(0, 1)
     $f = Join-Path $d ($crc + '.txt')
@@ -182,7 +182,8 @@ function Copy-Ordenadores([string] $carpeta) {
     }
     foreach ($s in @(@('CPC', 'amstradcpc', @('.dsk', '.sna')), @('MSX', 'msx2', @('.rom', '.mx1', '.mx2', '.dsk')),
                      @('A2600', 'atari2600', @('.a26', '.bin')), @('A5200', 'atari5200', @('.a52', '.bin', '.car')), @('A7800', 'atari7800', @('.a78')),
-                     @('VECTREX', 'vectrex', @('.vec', '.bin', '.gam')), @('INTV', 'intellivision', @('.int', '.bin', '.rom', '.itv')))) {
+                     @('VECTREX', 'vectrex', @('.vec', '.bin', '.gam')), @('INTV', 'intellivision', @('.int', '.bin', '.rom', '.itv')),
+                     @('NGP', 'ngpc', @('.ngp', '.ngc')), @('NGP', 'ngp', @('.ngp', '.ngc')))) {
         foreach ($p in @((Join-Path (Join-Path $carpeta 'roms') $s[1]), (Join-Path $carpeta $s[1]))) {
             if (Test-Path -LiteralPath $p) { Copy-Sistema $s[0] $p $s[2] ; break }
         }
