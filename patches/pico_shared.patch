@@ -1793,7 +1793,7 @@ index c0ac451..1e18c07 100644
      ((frens_pixel_t)((((r) >> 3) << 10) | (((g) >> 3) << 5) | ((b) >> 3)))
  #define FRENS_FROM_RGB555(x) ((frens_pixel_t)(x))
 diff --git a/menu.cpp b/menu.cpp
-index 191924d..5051d82 100644
+index 191924d..d1a3ac4 100644
 --- a/menu.cpp
 +++ b/menu.cpp
 @@ -10,6 +10,10 @@
@@ -1816,16 +1816,21 @@ index 191924d..5051d82 100644
  #define CC(x) (((x >> 1) & 15) | (((x >> 6) & 15) << 4) | (((x >> 11) & 15) << 8))
  const __UINT16_TYPE__ NesMenuPalette[64] = {
      CC(0x39ce), CC(0x1071), CC(0x0015), CC(0x2013), CC(0x440e), CC(0x5402), CC(0x5000), CC(0x3c20),
-@@ -365,6 +369,8 @@ static bool isArtWorkEnabled()
+@@ -365,6 +369,13 @@ static bool isArtWorkEnabled()
       case FrensSettings::emulators::SNES:
          snprintf(PATH, sizeof(PATH), "/Metadata/%s/Images/160/0/00FAD8FD.444", emulator);
          break;
 +    case FrensSettings::emulators::CPC:
 +    case FrensSettings::emulators::MSX:
++    case FrensSettings::emulators::A26:
++    case FrensSettings::emulators::A52:
++    case FrensSettings::emulators::A78:
++    case FrensSettings::emulators::VECTREX:
++    case FrensSettings::emulators::INTV:
      case FrensSettings::emulators::TI99:
          // The other emulators probe for one known title's artwork file. There is no
          // published TI-99/4A metadata pack to pick a CRC from yet, so probe the image
-@@ -927,9 +933,14 @@ inline void showhdmilabel()
+@@ -927,9 +938,14 @@ inline void showhdmilabel()
      {
          putText(SCREEN_COLS - 5, 0, "HDMI", fgcolor, bgcolor);
      }
@@ -1840,7 +1845,7 @@ index 191924d..5051d82 100644
  }
  
  char *menutitle = nullptr;
-@@ -4193,6 +4204,9 @@ bool menuCassettePrompt(int wantRecord)
+@@ -4193,6 +4209,9 @@ bool menuCassettePrompt(int wantRecord)
  
  int showSettingsMenu(bool calledFromGame)
  {
@@ -1850,7 +1855,7 @@ index 191924d..5051d82 100644
      bool settingsChanged = false;
      int rval = 0;
      int margintop = 0;
-@@ -4366,8 +4380,12 @@ int showSettingsMenu(bool calledFromGame)
+@@ -4366,8 +4385,12 @@ int showSettingsMenu(bool calledFromGame)
          const bool lcdHidden = (i == MOPT_SCREENMODE && !Frens::lcdViewsOffered()) || i == MOPT_SCANLINES ||
                                 i == MOPT_SCANLINE_TYPE || i == MOPT_DISPLAY_MODE || i == MOPT_EXTERNAL_AUDIO ||
                                 i == MOPT_MENU_OVERSCAN;
@@ -1863,7 +1868,7 @@ index 191924d..5051d82 100644
  #endif
          if (i == MOPT_TEAR_FREE) continue;      // LCD only, listed under Screen Mode above
          if (i == MOPT_SPRITE_LIMIT) continue;  // already handled above
-@@ -6637,6 +6655,9 @@ static __attribute__((noinline)) void attractStartRandomRom(char *errorMessage,
+@@ -6637,6 +6660,9 @@ static __attribute__((noinline)) void attractStartRandomRom(char *errorMessage,
  
  void menu(const char *title, char *errorMessage, bool isFatal, bool showSplash, const char *allowedExtensions, char *rompath)
  {
@@ -1898,10 +1903,10 @@ index a5ae0a6..695f014 100644
    nespad_states[1] = (uint8_t)nespad_states_ext[1];
  #if NESPAD_SNES_MOUSE
 diff --git a/settings.cpp b/settings.cpp
-index b970ff0..de5823e 100644
+index b970ff0..2db49ac 100644
 --- a/settings.cpp
 +++ b/settings.cpp
-@@ -3,12 +3,16 @@
+@@ -3,12 +3,22 @@
  #include <string.h>
  #include <strings.h> // for strcasecmp
  #include "vumeter.h"
@@ -1915,11 +1920,23 @@ index b970ff0..de5823e 100644
      #define SETTINGSFILE "/settings_%s.dat" // File to store settings
      // At most 5 characters: the type string is also kept in char emu[6] (recentgames.h).
 -    static const char *emulatorstrings[11] = { "NES", "SMS", "GB", "MD", "MUL", "PCE", "O2E", "SNES", "TI99", "ARC", "C64" };
-+    static const char *emulatorstrings[13] = { "NES", "SMS", "GB", "MD", "MUL", "PCE", "O2E", "SNES", "TI99", "ARC", "C64", "CPC", "MSX" };
++    static const char *emulatorstrings[18] = { "NES", "SMS", "GB", "MD", "MUL", "PCE", "O2E", "SNES", "TI99", "ARC", "C64", "CPC", "MSX", "A26", "A52", "A78", "VECTREX", "INTV" };
++    // The folder of the games, where it is not called as the settings file
++    static const char *romFolder(int emu)
++    {
++        static const char *const atari[3] = { "A2600", "A5200", "A7800" };
++        return emu >= (int)A26 && emu <= (int)A78 ? atari[emu - (int)A26] : emulatorstrings[emu];
++    }
      static char settingsFileName[21] = {};
      static emulators emulatorTypeForSettings = emulators::MULTI;
      char *getSettingsFileName()
-@@ -242,8 +246,48 @@ namespace FrensSettings
+@@ -237,13 +247,53 @@ namespace FrensSettings
+         }
+         else
+         {
+-            snprintf(settings.currentDir, sizeof(settings.currentDir), "/roms/%s", emulatorstrings[static_cast<int>(emulatorType)]);
++            snprintf(settings.currentDir, sizeof(settings.currentDir), "/roms/%s", romFolder(static_cast<int>(emulatorType)));
+         }
          applyDisplayConstraints(settings);
      }
  
@@ -1968,7 +1985,7 @@ index b970ff0..de5823e 100644
          // Save settings to file
          // FIL is ~600 bytes - allocate on heap to avoid stack overflow
          FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
-@@ -383,6 +427,9 @@ namespace FrensSettings
+@@ -383,6 +433,9 @@ namespace FrensSettings
          {
              settings.volumeLevel = FRENS_VOLUME_DEFAULT;
          }
@@ -1978,18 +1995,32 @@ index b970ff0..de5823e 100644
          applyDisplayConstraints(settings);
          printsettings();
      }
+@@ -401,7 +454,7 @@ namespace FrensSettings
+         }
+         else
+         {
+-            snprintf(buf, size, "/roms/%s", emulatorstrings[static_cast<int>(emulatorType)]);
++            snprintf(buf, size, "/roms/%s", romFolder(static_cast<int>(emulatorType)));
+         }
+     }
+ #endif
 diff --git a/settings.h b/settings.h
-index 2413116..68fc946 100644
+index 2413116..4297fda 100644
 --- a/settings.h
 +++ b/settings.h
-@@ -102,7 +102,9 @@ namespace FrensSettings
+@@ -102,7 +102,14 @@ namespace FrensSettings
          SNES = 7,
          TI99 = 8,
          ARCADE = 9, // every arcade game (OutRun, Phoenix, Moon Cresta, Galagino, ...): one settings file, /settings_ARC.dat
 -        C64 = 10    // Commodore 64 (and C128): pico-c64
 +        C64 = 10,   // Commodore 64 (and C128): pico-c64
 +        CPC = 11,   // Amstrad CPC: pico-CPC
-+        MSX = 12    // MSX, MSX2: pico-MSX
++        MSX = 12,   // MSX, MSX2: pico-MSX
++        A26 = 13,   // Atari 2600: pico-Atari2600
++        A52 = 14,   // Atari 5200: pico-Atari5200
++        A78 = 15,   // Atari 7800: pico-Atari7800
++        VECTREX = 16, // GCE Vectrex: pico-Vectrex
++        INTV = 17     // Mattel Intellivision: pico-Intellivision
      } emulators;
      static emulators emulatorType = NES;
      void initSettings(emulators emu) ;

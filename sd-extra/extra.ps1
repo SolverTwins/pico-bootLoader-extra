@@ -52,7 +52,9 @@ $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoUPL;upl;UPL (10) - Ninja-Kid II, Atomic Robo-Kid, ...'
 $consola = 'picoAtari2600;atari2600;Atari 2600',
            'picoAtari5200;atari5200;Atari 5200',
-           'picoAtari7800;atari7800;Atari 7800'
+           'picoAtari7800;atari7800;Atari 7800',
+           'picoVectrex;vectrex;Vectrex',
+           'picoIntellivision;intv;Intellivision'
 $ordenador = 'picoZXSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
              'picoZXSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
              'picoCPC;cpc;Amstrad CPC 6128',

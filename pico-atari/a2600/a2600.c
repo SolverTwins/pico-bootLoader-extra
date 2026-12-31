@@ -7,7 +7,7 @@
 #include "../core/machine.h"
 #include "../core/gr_port.h"
 #include "../core/tiasnd.h"
-const char hc_name[] = "pico-Atari2600"; const char hc_extensions[] = ".a26 .bin";
+const char hc_name[] = "pico-Atari2600"; const char hc_extensions[] = ".a26 .bin .zip";
 extern const unsigned char atari_ntsc[768];
 static const hc_host_t *H; static uint8_t *rom; static uint32_t romsize; static uint16_t pal[128];
 

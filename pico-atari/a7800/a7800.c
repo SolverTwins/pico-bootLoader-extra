@@ -9,7 +9,7 @@
 #include "../core/gr_port.h"
 #include "../core/tiasnd.h"
 #include "../core/pokey.h"
-const char hc_name[] = "pico-Atari7800"; const char hc_extensions[] = ".a78";
+const char hc_name[] = "pico-Atari7800"; const char hc_extensions[] = ".a78 .zip";
 extern const unsigned char atari_ntsc[768];
 static const hc_host_t *H; static uint8_t *rom; static uint32_t romsize; static uint16_t pal[256];
 static struct

@@ -1,10 +1,10 @@
-# Atari consoles for RP2350 boards with PSRAM. MACHINE chooses the program:
+# Consoles for RP2350 boards with PSRAM. MACHINE chooses the program:
 # EXTRA_CMAKE_ARGS=-DMACHINE=a7800 ./bld.sh ...
 
 cmake_minimum_required(VERSION 3.13)
 
 if(NOT MACHINE)
-    set(MACHINE a2600 CACHE STRING "a2600, a5200 or a7800")
+    set(MACHINE a2600 CACHE STRING "a2600, a5200, a7800, vectrex or intv")
 endif()
 set(HC_I2S_RING 2048)
 if(MACHINE STREQUAL "a2600")
@@ -15,6 +15,16 @@ elseif(MACHINE STREQUAL "a5200")
     set(projectname picoAtari5200)
     set(HC_DEFS HC_FOLDER="A5200" HC_SETTINGS=A52 HC_WHAT="Atari 5200 emulator" HC_AUDIO_BUFFER=2048
         "HC_PADKEYS={\"Start\",\"Star\",\"Hash\",\"Pause\",\"Reset\"}")
+elseif(MACHINE STREQUAL "vectrex")
+    set(projectname picoVectrex)
+    set(HC_DEFS HC_FOLDER="VECTREX" HC_SETTINGS=VECTREX HC_WHAT="GCE Vectrex emulator" HC_AUDIO_BUFFER=2048 CT_M6809_IN_SRAM=1
+        HC_CREDIT1="The beam, after vecx_" HC_CREDIT2="Valavan Manohararajah" HC_CREDIT3="6809: Nathan Woods, MAME"
+        "HC_PADKEYS={\"Button 4\",\"None\",\"None\",\"None\",\"None\"}")
+elseif(MACHINE STREQUAL "intv")
+    set(projectname picoIntellivision)
+    set(HC_DEFS HC_FOLDER="INTV" HC_SETTINGS=INTV HC_WHAT="Mattel Intellivision emulator" HC_AUDIO_BUFFER=2048
+        HC_CREDIT1="After MAME: Frank Palazzolo," HC_CREDIT2="Joe Zbiciak, Kyle Davis," HC_CREDIT3="Tim Lindner and others"
+        "HC_PADKEYS={\"Enter\",\"None\",\"None\",\"1\",\"Clear\"}")
 else()
     set(projectname picoAtari7800)
     set(HC_DEFS HC_FOLDER="A7800" HC_SETTINGS=A78 HC_WHAT="Atari 7800 emulator" HC_AUDIO_BUFFER=2048
@@ -102,7 +112,7 @@ message("PIO USB support: ${ENABLE_PIO_USB}, using PIO: ${PIO_USB_USE_PIO}")
 # ---------------------------------------------------------------------------
 # Executable
 # ---------------------------------------------------------------------------
-file(GLOB HC_SRC CONFIGURE_DEPENDS core/*.c ${MACHINE}/*.c)
+file(GLOB HC_SRC CONFIGURE_DEPENDS core/*.c ${MACHINE}/*.c ${MACHINE}/*.cpp)
 add_executable(${projectname}
     main.cpp
     splash.cpp

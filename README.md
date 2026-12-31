@@ -24,7 +24,7 @@ More arcade games, laserdisc games, the Amstrad CPC, MSX and the ZX Spectrum for
 - **Frank's arcade programs do the same**, with a small patch for each: see [pizero-ports](pizero-ports). Started from the menu they work as always. The code is `pico-arcade/launch.cpp`, two hundred lines that any program can take.
 - **529 arcade and laserdisc games** in our programs, from 298. New: Gauntlet, Paperboy, 720, Marble Madness, Punch-Out!!, Mario Bros., Rampage, Centipede, Q*bert, Raiden, DJ Boy, P.O.W., Rambo III, Superman, Liquid Kids, Rod Land and many more.
 - **The programs are sorted by maker**, and the menu says how many games each has. The folders of the games do not change.
-- **Atari 2600, 5200 and 7800** ([pico-atari](pico-atari)).
+- **Atari 2600, 5200 and 7800, Vectrex and Intellivision** ([pico-atari](pico-atari)).
 
 ## New in v0.9: HDMI or a small screen
 
@@ -187,7 +187,7 @@ All the sources are in this repository, one folder for each program. The *Source
 | Folder | What it is |
 |---|---|
 | [`pico-arcade`](pico-arcade) | 36 programs, 500 arcade games, and the finder, from MAME's drivers |
-| [`pico-atari`](pico-atari) | Atari 2600, 5200 and 7800 |
+| [`pico-atari`](pico-atari) | Atari 2600, 5200 and 7800, Vectrex, Intellivision |
 | [`pico-laserdisc`](pico-laserdisc) | Eight laserdisc games on pico-dragonslair's player, and the PC converter |
 | [`pico-computers`](pico-computers) | Amstrad CPC and MSX/MSX2 |
 | [`pico-gradius2`](pico-gradius2) | Gradius II, Vulcan Venture, Devil World, Gradius III |

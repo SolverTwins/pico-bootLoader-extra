@@ -22,7 +22,7 @@ typedef struct
 
 enum /* pads */
 {
-    HC_UP = 1, HC_DOWN = 2, HC_LEFT = 4, HC_RIGHT = 8, HC_A = 16, HC_B = 32
+    HC_UP = 1, HC_DOWN = 2, HC_LEFT = 4, HC_RIGHT = 8, HC_A = 16, HC_B = 32, HC_X = 64, HC_Y = 128
 };
 
 enum { HC_SAMPLERATE = 44100, HC_MAX_SAMPLES = 1024 };

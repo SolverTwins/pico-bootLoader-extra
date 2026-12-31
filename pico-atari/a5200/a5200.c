@@ -9,7 +9,7 @@
 #include "../core/machine.h"
 #include "../core/gr_port.h"
 #include "../core/pokey.h"
-const char hc_name[] = "pico-Atari5200"; const char hc_extensions[] = ".a52 .bin .car";
+const char hc_name[] = "pico-Atari5200"; const char hc_extensions[] = ".a52 .bin .car .zip";
 extern const unsigned char a52_colors[768]; void a52_bios(uint8_t *b);
 static const hc_host_t *H; static uint8_t *rom, *cart, bios[2048]; static uint32_t romsize; static uint16_t pal[256]; static uint8_t *ram;
 static struct

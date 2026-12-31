@@ -3,6 +3,12 @@
 #include "machine.h"
 #include <cstring>
 
+#ifndef HC_CREDIT1
+#define HC_CREDIT1 "The tables of colours"
+#define HC_CREDIT2 "From MAME"
+#define HC_CREDIT3 "www.mamedev.org"
+#endif
+
 // Note: putText collapses runs of whitespace into one cell, and renders '_' as
 // a literal space - hence the underscores in the credit lines.
 static int fgcolorSplash = DEFAULT_FGCOLOR;
@@ -22,11 +28,11 @@ void splash()
     strcpy(s, "for RP2350 with PSRAM");
     putText(SCREEN_COLS / 2 - strlen(s) / 2, 5, s, fgcolorSplash, bgcolorSplash);
 
-    strcpy(s, "The tables of colours");
+    strcpy(s, HC_CREDIT1);
     putText(SCREEN_COLS / 2 - strlen(s) / 2, 7, s, fgcolorSplash, bgcolorSplash);
-    strcpy(s, "From MAME");
+    strcpy(s, HC_CREDIT2);
     putText(SCREEN_COLS / 2 - strlen(s) / 2, 8, s, CBLUE, bgcolorSplash);
-    strcpy(s, "www.mamedev.org");
+    strcpy(s, HC_CREDIT3);
     putText(SCREEN_COLS / 2 - strlen(s) / 2, 9, s, CBLUE, bgcolorSplash);
 
     strcpy(s, "Pico framework");

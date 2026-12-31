@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v0.9.5 (31 December 2026), not tried on a real board
+
+- Vectrex and Intellivision (with Intellivoice, and the ECS for the cartridges that need it): two more programs of [pico-atari](pico-atari).
+- The consoles take zipped cartridges, and open their own folder of games.
+- The scripts for the card copy the cartridges of the consoles.
+- `patches/pico_shared.patch` lacked the settings types of the Atari consoles: pico-atari of the branch v0.9.4 did not build.
+
+## v0.9.5 (31 de diciembre de 2026), sin probar en una placa real
+
+- Vectrex e Intellivision (con Intellivoice, y el ECS para los cartuchos que lo necesitan): dos programas más de [pico-atari](pico-atari).
+- Las consolas aceptan cartuchos en zip y abren su propia carpeta de juegos.
+- Los scripts de la tarjeta copian los cartuchos de las consolas.
+- A `patches/pico_shared.patch` le faltaban los tipos de ajustes de las Atari: el pico-atari de la rama v0.9.4 no compilaba.
+
 ## v0.9.4 (31 December 2026), not tried on a real board
 
 - Arcade finder: 788 games in one list, with pictures. It starts each program with the game chosen, and that comes back to it.

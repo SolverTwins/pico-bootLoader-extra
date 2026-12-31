@@ -6,6 +6,7 @@
 #include <strings.h>
 #include <time.h>
 #include "../core/machine.h"
+#include "../core/unzip.h"
 static uint16_t fb[320*240]; static int W=320,H=240;
 static uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) { return r >> 3 << 10 | g >> 3 << 5 | b >> 3; }
 static uint16_t *line(int y) { return fb+y*W; }
@@ -34,6 +35,7 @@ int main(int argc, char **argv)
     if (getenv("OPT")) for (char *s = strtok(strdup(getenv("OPT")), ","); s; s = strtok(0, ",")) hc_optval[atoi(s)] = atoi(strchr(s, '=') + 1);
     uint8_t *d = load(argv[1], &n);
     if (!d) return printf("no file\n"), 1;
+    { uint32_t m; uint8_t *z = hc_unzip(al, free, d, n, &m); if (z) d = z, n = m; }
     const char *e = hc_start(argv[1], d, n);
     if (e) return printf("%s: %s\n", argv[1], e), 1;
     const int frames = atoi(argv[2]), every = argc > 4 ? atoi(argv[4]) : 0;
@@ -47,7 +49,7 @@ int main(int argc, char **argv)
         {
             const int at = atoi(s); const char *k = strchr(s, ':') + 1; int l = strcspn(k, ","); int hold = 6; const char *st = memchr(k, '*', l); if (st) { hold = atoi(st + 1); l = st - k; }
             if (i < at || i >= at + hold) continue;
-            if (k[0] == '+') { static const char m[] = "udlrab"; for (int q = 1; q < l; q++) pad |= 1 << (strchr(m, k[q]) - m); continue; }
+            if (k[0] == '+') { static const char m[] = "udlrabxy"; for (int q = 1; q < l; q++) pad |= 1 << (strchr(m, k[q]) - m); continue; }
             for (int q = 0; q < hc_nkeys; q++) if ((int)strlen(hc_keylist[q].name) == l && !strncasecmp(hc_keylist[q].name, k, l)) rows[hc_keylist[q].row] |= 1 << hc_keylist[q].bit;
         }
         hc_keys(rows); hc_pads(pad, 0);

@@ -40,6 +40,7 @@ FRENS_ATTRACT_DIRS("/roms/" HC_FOLDER);
 #include "wiipad.h"
 
 #include "machine.h"
+#include "unzip.h"
 
 #if !HSTX && !(HW_CONFIG == 7)
 #error "This program needs a board with HSTX video output"
@@ -1094,7 +1095,7 @@ static bool play()
                         press(padKey[i] - 1);
             }
             static const struct { int b, h; } t[] = {{Btn::UP, HC_UP}, {Btn::DOWN, HC_DOWN}, {Btn::LEFT, HC_LEFT},
-                                                          {Btn::RIGHT, HC_RIGHT}, {Btn::A, HC_A}, {Btn::B, HC_B}};
+                                                          {Btn::RIGHT, HC_RIGHT}, {Btn::A, HC_A}, {Btn::B, HC_B}, {Btn::X, HC_X}, {Btn::Y, HC_Y}};
             rapid++;
             for (int i = osk ? 1 : 0; i < 2; i++)
                 for (auto &x : t)
@@ -1233,10 +1234,16 @@ int main()
         menuSetEmulatorOptions(menuOptions, nMenuOptions);
         findDiscs();
         discChanges(selectedRom, data, size);
+        uint32_t bytes = size; // a zipped cartridge is taken out of its zip
+        uint8_t *unzipped = hc_unzip(hcHost.alloc, hcHost.free, data, size, &bytes);
+        if (unzipped)
+            data = unzipped;
+        else
+            bytes = size;
         const char *why;
         do
         {
-            why = hc_start(selectedRom, data, size);
+            why = hc_start(selectedRom, data, bytes);
             if (why)
                 break;
             loadBattery();
@@ -1246,6 +1253,8 @@ int main()
         else
             keepDisc();
         hc_stop();
+        if (unzipped)
+            hcHost.free(unzipped);
         Frens::f_free(swapped);
         swapped = nullptr;
         selectedRom[0] = 0;
