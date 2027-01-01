@@ -78,10 +78,10 @@ index 6df9eec..cabad9e 100644
          const view_t s = {strip + (v->base - (fb + r0 * stride)), v->xs, v->ys};
 diff --git a/launch.cpp b/launch.cpp
 new file mode 100644
-index 0000000..fc6abb0
+index 0000000..54d1bb1
 --- /dev/null
 +++ b/launch.cpp
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,237 @@
 +/*
 + * Starting another program of the card without going through the loader's menu.
 + *
@@ -127,7 +127,7 @@ index 0000000..fc6abb0
 +    uint32_t end;
 +};
 +static uint32_t *sector; // in the SRAM
-+static bool marked = false, looked = false, active = false;
++static bool marked = false, looked = false, active = false, debug = false;
 +
 +void launchReadMark()
 +{
@@ -156,6 +156,7 @@ index 0000000..fc6abb0
 +    }
 +    Frens::f_free(fil);
 +    rom[br] = 0;
++    debug = strstr(rom, "\ndebug") != nullptr;
 +    for (char *p = rom; *p; p++)
 +        if (*p == '\r' || *p == '\n')
 +            *p = 0;
@@ -167,6 +168,12 @@ index 0000000..fc6abb0
 +}
 +
 +bool finderActive() { return active; }
++bool finderDebug()
++{
++    const bool d = debug; // once
++    debug = false;
++    return d;
++}
 +
 +void finderBack()
 +{
@@ -232,10 +239,12 @@ index 0000000..fc6abb0
 +        return "The program is not on the card.";
 +    }
 +    const uint32_t blocks = (uint32_t)(f_size(fil) / 512), most = blocks * 256 + FLASH_SECTOR_SIZE;
-+    image = (uint8_t *)lwmem_malloc(most + 4); // Frens::f_malloc() would panic without room
++    // the file is read after it: the sector in the SRAM may be part of the picture, which is still seen
++    const uint32_t room = most + 4 + FLASH_SECTOR_SIZE;
++    image = (uint8_t *)lwmem_malloc(room); // Frens::f_malloc() would panic without room
 +    if (!image && !rom) // on the way back to the finder nothing of a game matters any more
 +    {
-+        image = (uint8_t *)(0x11000000u + 8 * 1024 * 1024 - most - 4);
++        image = (uint8_t *)(0x11000000u + 8 * 1024 * 1024 - room);
 +        image = (uint8_t *)((uintptr_t)image & ~(uintptr_t)255);
 +        spoilt = true;
 +    }
@@ -243,11 +252,11 @@ index 0000000..fc6abb0
 +        why = "Not enough memory.";
 +    else
 +        memset(image, 0xff, most);
-+    uf2_block_t *b = (uf2_block_t *)sector; // eight blocks at a time
++    uf2_block_t *b = (uf2_block_t *)(image + (most + 3 & ~3u)); // eight blocks at a time
 +    for (uint32_t n = 0; n < blocks && !why; n += 8)
 +    {
 +        UINT br = 0;
-+        if (f_read(fil, sector, FLASH_SECTOR_SIZE, &br) != FR_OK || !br)
++        if (f_read(fil, b, FLASH_SECTOR_SIZE, &br) != FR_OK || !br)
 +        {
 +            why = "The card cannot be read.";
 +            break;
@@ -312,10 +321,10 @@ index 0000000..fc6abb0
 +}
 diff --git a/launch.h b/launch.h
 new file mode 100644
-index 0000000..b68cb04
+index 0000000..43124c7
 --- /dev/null
 +++ b/launch.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,22 @@
 +// Starts another program of the card: launch.cpp
 +#pragma once
 +#include <stdint.h>
@@ -335,6 +344,8 @@ index 0000000..b68cb04
 +const char *finderGame();
 +// Whether the finder started this, and then: back to it. It returns if there is nothing to go back to.
 +bool finderActive();
++// Whether it is to be looked into (R in the finder): see pico-arcade/debug.inc
++bool finderDebug();
 +void finderBack();
 diff --git a/main.cpp b/main.cpp
 index c4b2563..373bf66 100644

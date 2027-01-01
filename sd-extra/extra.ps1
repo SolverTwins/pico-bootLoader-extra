@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $emu 'arcade.txt'))) {
     Write-Host 'No encuentro /emu/arcade.txt. Ejecuta esto desde la carpeta extra de la microSD.' ; exit 1
 }
 # El Buscador va el primero del menu Arcade; los demas, por marcas, con los juegos que trae cada uno
-$buscador = 'picoBuscador;buscador;Arcade finder (788 games)'
+$buscador = 'picoBuscador;buscador;Arcade finder (798 games)'
 $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoAtari16;atari16;Atari 2 (11) - Gauntlet, Paperboy, ...',
           'picoCapcom;capcom8;Capcom 1 (13) - Ghosts''n Goblins, Commando, ...',
@@ -34,6 +34,7 @@ $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoNintendo;nintendo;Nintendo (6) - Punch-Out!!, Mario Bros., Popeye, ...',
           'picoSegaSys1;segasys1;Sega 1 (18) - Wonder Boy, Flicky, ...',
           'picoSega16;sega16;Sega 2 (25) - Shinobi, Fantasy Zone, ...',
+          'picoSystem18;system18;System 18 (10) - Moonwalker, Shadow Dancer, ...',
           'picoSeibu;seibu;Seibu + TAD (13) - Raiden, Toki, Cabal, ...',
           'picoSeta;seta;Seta (10) - Twin Eagle, Meta Fox, ...',
           'picoSNK;snk;SNK 1 (12) - Ikari Warriors, Psycho Soldier, ...',
@@ -53,8 +54,8 @@ $consola = 'picoAtari2600;atari2600;Atari 2600',
            'picoVectrex;vectrex;Vectrex',
            'picoIntellivision;intv;Intellivision'
 $portatil = @('picoNGPPlus;ngp;Neo Geo Pocket/Color')
-$ordenador = 'picoZXSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
-             'picoZXSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
+$ordenador = 'picoSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
+             'picoSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
              'picoCPC;cpc;Amstrad CPC 6128',
              'picoMSX;msx;MSX y MSX2'
 # Los de Frank que traen varios juegos: el numero, y Galagino con el mismo dibujo que los demas
@@ -65,7 +66,7 @@ $frank = @{ 'picoGalagino' = 'picoGalagino;galagin2;Galagino (59) - Pac-Man, Gal
             'picoNamcoS1' = 'picoNamcoS1;namcos1;Namco System 1 (6) - Pac-Mania, Splatterhouse, ...'
             'picoNeoGeo' = 'picoNeoGeo;neogeo;Neo Geo (148) - Metal Slug, KOF, ...' }
 # Programas nuestros de versiones anteriores que ya no estan: sus juegos estan en los de ahora
-$viejos = 'picoSpaceAce', 'picoDragonsLairHQ', 'picoZXSpectrum60', 'picoIremM62', 'picoDataEast', 'picoDataEast2', 'picoToki', 'picoSeibu89', 'picoTaitoL',
+$viejos = 'picoSpaceAce', 'picoDragonsLairHQ', 'picoZXSpectrum60', 'picoZXSpectrum', 'picoZXSpectrum50', 'picoIremM62', 'picoDataEast', 'picoDataEast2', 'picoToki', 'picoSeibu89', 'picoTaitoL',
           'picoTaitoAsuka', 'picoArcade83', 'picoArcade84', 'picoClassic82', 'picoAlpha68', 'picoKonamiExtra', 'picoKonami', 'picoGradius', 'picoToaplan2', 'picoKaneko16'
 if ($Idioma -ne 'es') { # los nombres del menu en ingles
     $arcade = @($arcade | ForEach-Object { $_.Replace('Clasicos', 'Classics').Replace('Los Simpson', 'The Simpsons').Replace('Tortugas Ninja', 'Ninja Turtles') })
@@ -105,9 +106,11 @@ foreach ($f in @(@('arcade.txt', @($buscador), $arcade), @('console.txt', @(), $
 # pics.bin eran las fotos de la 9.5; las de ahora estan en art.bin
 foreach ($n in 'have.txt', 'pics.bin') { $v = Join-Path (Join-Path $raiz 'BUSCADOR') $n ; if (Test-Path -LiteralPath $v) { Remove-Item -LiteralPath $v -Force } }
 # Los programas de versiones anteriores que siguen en la tarjeta: con ellos los juegos saldrian dos veces
-$antiguos = @('extra_Konami1_GreenBeret.uf2', 'extra_Konami6_Nemesis.uf2', 'extra_Konami2_Jackal_PSRAM.uf2', 'extra_Konami3_CombatSchool_PSRAM.uf2', 'extra_Konami4_Simpsons_PSRAM.uf2', 'extra_Konami5_Tortugas_PSRAM.uf2', 'extra_Konami7_GradiusII-III_PSRAM.uf2', 'extra_Capcom84-87_PSRAM.uf2', 'extra_CapcomPang_PSRAM.uf2', 'extra_DataEast84-88_PSRAM.uf2', 'extra_DataEast_PSRAM.uf2', 'extra_Gradius.uf2', 'extra_GradiusII-III_PSRAM.uf2', 'extra_IremM62_PSRAM.uf2', 'extra_IremM72_PSRAM.uf2', 'extra_JalecoUPL_PSRAM.uf2', 'extra_Konami2_PSRAM.uf2', 'extra_Konami86-88_PSRAM.uf2', 'extra_Konami87-91_PSRAM.uf2', 'extra_Konami89-92_PSRAM.uf2', 'extra_KonamiClasicos.uf2', 'extra_Namco84-87_PSRAM.uf2', 'extra_SNK_PSRAM.uf2', 'extra_SegaSystem1-2_PSRAM.uf2', 'extra_SegaSystem16_PSRAM.uf2', 'extra_Taito82-86_PSRAM.uf2', 'extra_Taito_PSRAM.uf2', 'extra_TecmoTechnos_PSRAM.uf2', 'extra_Toaplan85-91_PSRAM.uf2', 'extra_TokiSnowBros_PSRAM.uf2', 'extra_WilliamsMidway_PSRAM.uf2', 'extra_SpaceAce.uf2', 'extra_DragonsLairHQ.uf2')
+$antiguos = @('extra_Konami1_GreenBeret.uf2', 'extra_Konami6_Nemesis.uf2', 'extra_Konami2_Jackal_PSRAM.uf2', 'extra_Konami3_CombatSchool_PSRAM.uf2', 'extra_Konami4_Simpsons_PSRAM.uf2', 'extra_Konami5_Tortugas_PSRAM.uf2', 'extra_Konami7_GradiusII-III_PSRAM.uf2', 'extra_Capcom84-87_PSRAM.uf2', 'extra_CapcomPang_PSRAM.uf2', 'extra_DataEast84-88_PSRAM.uf2', 'extra_DataEast_PSRAM.uf2', 'extra_Gradius.uf2', 'extra_GradiusII-III_PSRAM.uf2', 'extra_IremM62_PSRAM.uf2', 'extra_IremM72_PSRAM.uf2', 'extra_JalecoUPL_PSRAM.uf2', 'extra_Konami2_PSRAM.uf2', 'extra_Konami86-88_PSRAM.uf2', 'extra_Konami87-91_PSRAM.uf2', 'extra_Konami89-92_PSRAM.uf2', 'extra_KonamiClasicos.uf2', 'extra_Namco84-87_PSRAM.uf2', 'extra_SNK_PSRAM.uf2', 'extra_SegaSystem1-2_PSRAM.uf2', 'extra_SegaSystem16_PSRAM.uf2', 'extra_Taito82-86_PSRAM.uf2', 'extra_Taito_PSRAM.uf2', 'extra_TecmoTechnos_PSRAM.uf2', 'extra_Toaplan85-91_PSRAM.uf2', 'extra_TokiSnowBros_PSRAM.uf2', 'extra_WilliamsMidway_PSRAM.uf2', 'extra_SpaceAce.uf2', 'extra_DragonsLairHQ.uf2', 'extra_ZXSpectrum_50Hz.uf2', 'extra_ZXSpectrum_60Hz.uf2')
 $sobran = @(foreach ($d in @(Get-ChildItem -LiteralPath $emu -Directory | Where-Object { $_.Name -match '^\d+$' })) {
-        foreach ($n in $antiguos) { $r = Join-Path $d.FullName $n ; if (Test-Path -LiteralPath $r) { Get-Item -LiteralPath $r } } })
+        foreach ($n in $antiguos) { $r = Join-Path $d.FullName $n ; if (Test-Path -LiteralPath $r) { Get-Item -LiteralPath $r } }
+        # CPS1_PSRAM-obligatoria.uf2, Genesis_504MHz_PSRAM-opcional.uf2, ...: los de las primeras versiones. Salen antes que los nuevos
+        Get-ChildItem -LiteralPath $d.FullName -Filter '*_PSRAM-*.uf2' | Where-Object { $_.Name -match '_PSRAM-(obligatoria|opcional)\.uf2$' } })
 if ($sobran.Count) {
     Write-Host ''
     Write-Host ($(if ($es) { 'Programas de versiones anteriores, que ya no hacen falta (sus juegos estan en los nuevos):' } else { 'Programs of earlier versions, no longer needed (their games are in the new ones):' }))
@@ -116,6 +119,11 @@ if ($sobran.Count) {
         foreach ($x in $sobran) { Remove-Item -LiteralPath $x.FullName -Force }
         Write-Host ($(if ($es) { '  {0} borrados' } else { '  {0} deleted' }) -f $sobran.Count)
     } else { Write-Host ($(if ($es) { '  se quedan' } else { '  kept' })) }
+}
+$son = @(Get-ChildItem -LiteralPath $emu -Directory | Where-Object { $_.Name -match '^\d+$' } | ForEach-Object { @(Get-ChildItem -LiteralPath $_.FullName -Filter '*.uf2').Count } | Sort-Object -Descending)[0]
+if ($son -gt 64) {
+    Write-Host ''
+    Write-Host ($(if ($es) { 'Hay {0} programas. El pico-bootLoader normal solo mira los 64 primeros: faltarian la NES, la Super Nintendo y otros. Graba el de la carpeta BOOTLOADER, que mira 100.' } else { 'There are {0} programs. The stock pico-bootLoader only looks at the first 64: NES, Super Nintendo and others would be missing. Flash the one in the BOOTLOADER folder, which looks at 100.' }) -f $son)
 }
 # Los juegos de los programas de arcade: se copian de tus carpetas de MAME, no se descargan
 $lista = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'arcades.json') -Raw -Encoding UTF8 | ConvertFrom-Json

@@ -1,0 +1,552 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a72b1ad..3fe9d4e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -28,6 +28,12 @@ if(NOT USE_HSTX)
+ endif()
+ 
+ include("pico_shared/BoardConfigs.cmake")
++# Waveshare RP2350-PiZero (PicoDVI): the framebuffer stays RGB555 as on HSTX,
++# pico_shared draws in RGB555 too, and core1 converts rows to RGB444.
++if(HW_CONFIG EQUAL 7)
++    add_definitions(-DFRENS_FB_RGB555=1)
++    add_definitions(-DFRENS_PICODVI_CORE1_TASK=1)
++endif()
+ 
+ if(NOT PICO_BOARD)
+     set(PICO_BOARD pico2 CACHE STRING "Board type")
+@@ -41,7 +47,7 @@ if(PICO_PLATFORM STREQUAL "rp2040")
+         "picoSystem18 is RP2350-only - build with './bld.sh -2 -c <HW_CONFIG>'.")
+ endif()
+ # The LCD of HW_CONFIG 19 (FRENS_LCD) has the same framebuffer and clock.
+-if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD)
++if(GPIOHSTXD0 EQUAL 0 AND NOT FRENS_LCD AND NOT HW_CONFIG EQUAL 7)
+     message(FATAL_ERROR
+         "picoSystem18 needs a board with HSTX video output or the Fruit Jam Touch Deck (HW_CONFIG 2, 5, 8, 13, 14, 15, 17, 18 or 19).")
+ endif()
+@@ -115,6 +121,7 @@ set(S18_M68K_SRC
+ 
+ add_executable(${projectname}
+     main.cpp
++    launch.cpp
+     splash.cpp
+     splash_gfx.cpp
+     ${S18_CORE_SRC}
+@@ -297,8 +304,13 @@ target_compile_definitions(${projectname} PRIVATE
+ # As in pico-outrun: HSTX_CORE1_STACK_IN_SCRATCH_X is deliberately not set, so
+ # core1's stack is not placed directly below core0's, and core0 gets the whole
+ # SCRATCH_Y bank.
++if(HW_CONFIG EQUAL 7)
++    set(C7_CORE1_STACK 3584) # PicoDVI's TMDS table is in SCRATCH_X too
++else()
++    set(C7_CORE1_STACK 4096)
++endif()
+ target_compile_definitions(${projectname} PUBLIC
+-    PICO_CORE1_STACK_SIZE=4096
++    PICO_CORE1_STACK_SIZE=${C7_CORE1_STACK}
+ )
+ target_compile_definitions(${projectname} PRIVATE
+     PICO_STACK_SIZE=4096
+diff --git a/launch.cpp b/launch.cpp
+new file mode 100644
+index 0000000..54d1bb1
+--- /dev/null
++++ b/launch.cpp
+@@ -0,0 +1,237 @@
++/*
++ * Starting another program of the card without going through the loader's menu.
++ *
++ * pico-bootLoader runs the program that is in the application partition. When
++ * the board restarts by watchdog_enable() it goes straight back into it (that is
++ * how pico_shared's programs restart to copy a ROM into the flash). So the .uf2
++ * is read into the PSRAM, a routine in the SRAM writes it over this program, and
++ * the watchdog does the rest. The first sector goes last: if the power fails on
++ * the way there is no program there, and the loader shows its menu.
++ */
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <malloc.h>
++#include "pico/stdlib.h"
++#include "pico/multicore.h"
++#include "hardware/dma.h"
++#include "hardware/flash.h"
++#include "hardware/structs/psm.h"
++#include "hardware/structs/qmi.h"
++#include "hardware/sync.h"
++#include "hardware/watchdog.h"
++#include "hardware/xip_cache.h"
++#include "ff.h"
++#include "lwmem/lwmem.h"
++#include "FrensHelpers.h"
++#include "launch.h"
++
++#define APP_OFFSET 0x80000u // 0x10080000, as in the .uf2 files
++#define UF2_FAMILY 0xe48bff59u
++
++#if HSTX
++extern "C" uint16_t *hstx_getlineFromFramebuffer(int scanline);
++static uint32_t *pictureMemory() { return (uint32_t *)hstx_getlineFromFramebuffer(0); }
++#else
++static uint32_t *pictureMemory() { return (uint32_t *)Frens::framebuffer; }
++#endif
++
++struct uf2_block_t
++{
++    uint32_t magic0, magic1, flags, addr, size, no, blocks, family;
++    uint8_t data[476];
++    uint32_t end;
++};
++static uint32_t *sector; // in the SRAM
++static bool marked = false, looked = false, active = false, debug = false;
++
++void launchReadMark()
++{
++    marked = watchdog_enable_caused_reboot();
++    watchdog_hw->scratch[4] = 0; // initAll() would take it for a ROM picked in pico_shared's browser
++}
++
++const char *finderGame()
++{
++    static char rom[80];
++    if (looked)
++        return nullptr;
++    looked = true;
++    if (!marked)
++    {
++        f_unlink(ROMINFOFILE); // of another day
++        return nullptr;
++    }
++    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
++    UINT br = 0;
++    if (fil && f_open(fil, ROMINFOFILE, FA_READ) == FR_OK)
++    {
++        if (f_read(fil, rom, sizeof(rom) - 1, &br) != FR_OK)
++            br = 0;
++        f_close(fil);
++    }
++    Frens::f_free(fil);
++    rom[br] = 0;
++    debug = strstr(rom, "\ndebug") != nullptr;
++    for (char *p = rom; *p; p++)
++        if (*p == '\r' || *p == '\n')
++            *p = 0;
++    const char *name = strrchr(rom, '/');
++    if (strncmp(rom, "/roms/", 6) || !name || !name[1])
++        return nullptr;
++    active = true;
++    return name + 1;
++}
++
++bool finderActive() { return active; }
++bool finderDebug()
++{
++    const bool d = debug; // once
++    debug = false;
++    return d;
++}
++
++void finderBack()
++{
++    if (!active)
++        return;
++    active = false;
++    char path[64];
++    snprintf(path, sizeof(path), "%s/%s", EMU_DIR, FINDER_NAME);
++    const char *why = launchProgram(path, nullptr, nullptr);
++    printf("No way back to the finder: %s\n", why);
++}
++
++// pico_shared: the way out to the loader's menu leads here first
++extern "C" void frensLeaving() { finderBack(); }
++
++// Nothing of the flash can be used from here on: neither code nor constants.
++static void __noinline __not_in_flash_func(burn)(const volatile uint32_t *image, uint32_t sectors, uint32_t *sector)
++{
++    flash_range_erase(APP_OFFSET, sectors * FLASH_SECTOR_SIZE);
++    for (uint32_t k = 1; k <= sectors; k++)
++    {
++        const uint32_t s = k == sectors ? 0 : k; // 1, 2 ... and 0
++        const volatile uint32_t *p = image + s * (FLASH_SECTOR_SIZE / 4);
++        volatile uint32_t *q = sector;
++        for (uint32_t i = 0; i < FLASH_SECTOR_SIZE / 4; i++)
++            q[i] = p[i];
++        flash_range_program(APP_OFFSET + s * FLASH_SECTOR_SIZE, (const uint8_t *)sector, FLASH_SECTOR_SIZE);
++    }
++    // watchdog_enable(), which is in the flash
++    watchdog_hw->scratch[4] = 0x6ab73121; // WATCHDOG_NON_REBOOT_MAGIC
++    hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);
++    hw_set_bits(&psm_hw->wdsel, PSM_WDSEL_BITS & ~(PSM_WDSEL_ROSC_BITS | PSM_WDSEL_XOSC_BITS));
++    hw_clear_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_PAUSE_DBG0_BITS | WATCHDOG_CTRL_PAUSE_DBG1_BITS | WATCHDOG_CTRL_PAUSE_JTAG_BITS);
++    watchdog_hw->load = 1000;
++    hw_set_bits(&watchdog_hw->ctrl, WATCHDOG_CTRL_ENABLE_BITS);
++    while (true)
++        ;
++}
++
++const char *launchProgram(const char *path, const char *rom, void (*progress)(int percent))
++{
++    if (!Frens::isPsramEnabled()) // the .uf2 is read into it
++        return "It needs 8 MB of PSRAM.";
++    if (!sector) // not Frens::f_malloc(): that is the PSRAM
++    {
++        // malloc() panics when there is no room. Then the picture's memory does: it is on its way out
++        extern char end, __StackLimit;
++        const struct mallinfo m = mallinfo();
++        sector = (uint32_t)(&__StackLimit - &end) - m.arena + m.fordblks > 2 * FLASH_SECTOR_SIZE
++                     ? (uint32_t *)malloc(FLASH_SECTOR_SIZE)
++                     : pictureMemory();
++    }
++    if (!sector || ((uintptr_t)sector >> 24) != 0x20)
++        return "Not enough memory.";
++    const char *why = nullptr;
++    FIL *fil = (FIL *)Frens::f_malloc(sizeof(FIL));
++    uint8_t *image = nullptr;
++    bool spoilt = false;
++    uint32_t top = 0;
++    if (!fil || f_open(fil, path, FA_READ) != FR_OK)
++    {
++        Frens::f_free(fil);
++        return "The program is not on the card.";
++    }
++    const uint32_t blocks = (uint32_t)(f_size(fil) / 512), most = blocks * 256 + FLASH_SECTOR_SIZE;
++    // the file is read after it: the sector in the SRAM may be part of the picture, which is still seen
++    const uint32_t room = most + 4 + FLASH_SECTOR_SIZE;
++    image = (uint8_t *)lwmem_malloc(room); // Frens::f_malloc() would panic without room
++    if (!image && !rom) // on the way back to the finder nothing of a game matters any more
++    {
++        image = (uint8_t *)(0x11000000u + 8 * 1024 * 1024 - room);
++        image = (uint8_t *)((uintptr_t)image & ~(uintptr_t)255);
++        spoilt = true;
++    }
++    if (!image)
++        why = "Not enough memory.";
++    else
++        memset(image, 0xff, most);
++    uf2_block_t *b = (uf2_block_t *)(image + (most + 3 & ~3u)); // eight blocks at a time
++    for (uint32_t n = 0; n < blocks && !why; n += 8)
++    {
++        UINT br = 0;
++        if (f_read(fil, b, FLASH_SECTOR_SIZE, &br) != FR_OK || !br)
++        {
++            why = "The card cannot be read.";
++            break;
++        }
++        for (UINT i = 0; i < br / 512; i++)
++        {
++            const uf2_block_t &u = b[i];
++            if (u.magic0 != 0x0a324655 || u.magic1 != 0x9e5d5157 || u.end != 0x0ab16f30)
++            {
++                why = "The program's file is damaged.";
++                break;
++            }
++            if (((u.flags & 0x2000) && u.family != UF2_FAMILY) || (u.flags & 1))
++                continue;
++            const uint32_t o = u.addr - (XIP_BASE + APP_OFFSET);
++            if (u.addr < XIP_BASE + APP_OFFSET || u.size > 256 || o + u.size > most)
++            {
++                why = "It is not a program for the loader.";
++                break;
++            }
++            memcpy(image + o, u.data, u.size);
++            if (o + u.size > top)
++                top = o + u.size;
++        }
++        if (progress && !(n & 0xff))
++            progress((int)(n * 100 / blocks));
++    }
++    f_close(fil);
++    const uint32_t *vt = (const uint32_t *)image;
++    if (!why && (top < 1024 || (vt[0] >> 20) != 0x200 || vt[1] < XIP_BASE + APP_OFFSET || vt[1] >= XIP_BASE + APP_OFFSET + top))
++        why = "It is not a program for the loader.";
++    if (!why)
++    {
++        f_unlink(ROMINFOFILE);
++        if (f_open(fil, ROMINFOFILE, FA_WRITE | FA_CREATE_ALWAYS) == FR_OK)
++        {
++            UINT bw;
++            if (rom)
++                f_write(fil, rom, (UINT)strlen(rom), &bw);
++            f_close(fil);
++        }
++        if (progress)
++            progress(100);
++    }
++    Frens::f_free(fil);
++    if (why && spoilt)
++        Frens::rebootToBootloader();
++    if (why)
++    {
++        Frens::f_free(image);
++        return why;
++    }
++    printf("Starting %s (%lu KB) with %s\n", path, (unsigned long)(top / 1024), rom ? rom : "nothing");
++    stdio_flush();
++    sleep_ms(60); // the last picture reaches the display
++    multicore_reset_core1();
++    save_and_disable_interrupts();
++    dma_hw->abort = (1u << NUM_DMA_CHANNELS) - 1;
++    xip_cache_clean_all(); // the image, from the cache to the PSRAM
++    burn((const uint32_t *)image, (top + FLASH_SECTOR_SIZE - 1) / FLASH_SECTOR_SIZE, sector);
++    return nullptr;
++}
+diff --git a/launch.h b/launch.h
+new file mode 100644
+index 0000000..43124c7
+--- /dev/null
++++ b/launch.h
+@@ -0,0 +1,22 @@
++// Starts another program of the card: launch.cpp
++#pragma once
++#include <stdint.h>
++// Where the finder (picoBuscador) is on the card, and where it keeps its things
++#define LAUNCH_STR_(x) #x
++#define LAUNCH_STR(x) LAUNCH_STR_(x)
++#define FINDER_NAME "extra_Buscador_PSRAM.uf2"
++#define FINDER_DIR "/BUSCADOR"
++#define EMU_DIR "/emu/" LAUNCH_STR(HW_CONFIG)
++// Writes the .uf2 at `path` over this program and starts it. rom, which may be null, is what
++// it is to start at once: it goes to /currentloadedrom.txt, as pico_shared's own programs do.
++// Returns only when it cannot: the reason.
++const char *launchProgram(const char *path, const char *rom, void (*progress)(int percent));
++// In the programs that the finder starts. First of all in main():
++void launchReadMark();
++// With the card mounted: the game to start at once, the last part of its path ("PUNCHOUT"), or null
++const char *finderGame();
++// Whether the finder started this, and then: back to it. It returns if there is nothing to go back to.
++bool finderActive();
++// Whether it is to be looked into (R in the finder): see pico-arcade/debug.inc
++bool finderDebug();
++void finderBack();
+diff --git a/main.cpp b/main.cpp
+index 1c78667..b959576 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -48,6 +48,15 @@
+ #include "tusb.h"
+ 
+ #include "FrensHelpers.h"
++#include "launch.h" // started by the finder (picoBuscador) with a game, and back to it
++#if FRENS_LCD_AUTO
++#include "drivers/lcd_auto/lcd_auto.h"
++#include "drivers/lcd_auto/lcd_touch.h"
++#define LCD_ON (lcd_auto_band() != nullptr) // the LCD shows the picture, and not HDMI
++#else
++#define LCD_ON (FRENS_LCD)
++#endif
++#include "picodvi_shim.h"
+ // pico-bootLoader attract mode may start this application (bootloader builds only, see
+ // pico_shared/attract.h); not on a board without PSRAM, where the loader also leaves it out of
+ // attract mode.
+@@ -74,15 +83,20 @@ FRENS_ATTRACT_DIRS_PSRAM("/roms/arcade/MWALK|/roms/arcade/SHDANCER|/roms/arcade/
+ #include "s18.h"
+ #include "s18_input.h"
+ 
+-#if !HSTX
++#if !HSTX && !(HW_CONFIG == 7)
+ #error "picoSystem18 needs a board with HSTX video output"
+ #endif
+ 
+ // 384 MHz at 1.35 V on every board: 8 x 48 MHz, so USB runs from PLL_SYS and
+ // PLL_USB is the 126 MHz HSTX clock (pico_shared's setClocksAndStartStdio).
+ // Fixed: the Overclock entry of the settings menu is not offered.
++#if !HSTX && !FRENS_LCD // PicoDVI (HW_CONFIG 7): TMDS at clk_sys / 2
++#define S18_CLOCKFREQ_KHZ 504000
++#define S18_VOLTAGE VREG_VOLTAGE_1_70
++#else
+ #define S18_CLOCKFREQ_KHZ 384000
+ #define S18_VOLTAGE VREG_VOLTAGE_1_35
++#endif
+ 
+ // Must be a power of two (util::RingBuffer asserts it). It holds the audio
+ // cushion (see pushAudio()) plus a whole frame of 735 samples. The I2S ring of
+@@ -147,8 +161,12 @@ static uint16_t __attribute__((aligned(4))) bandBuf[S18_BAND * S18_W];
+ // (see s18_start). A fixed arena, so that its cost shows at link time, and the heap
+ // the drivers need is never taken.
+ #ifndef S18_ARENA_SIZE
++#if HW_CONFIG == 7 // PicoDVI and the LCD take their buffers from the heap
++#define S18_ARENA_SIZE (23 * 1024)
++#else
+ #define S18_ARENA_SIZE (31 * 1024)
+ #endif
++#endif
+ 
+ static int16_t audioBuf[2 * SAMPLES_PER_FRAME]; // stereo, interleaved
+ static bool audioPending = false;              // a frame's sound is made (or being made), not pushed yet
+@@ -1182,6 +1200,7 @@ static bool fromSplash = false; // the splash screen is still shown
+ 
+ static void enterChooser()
+ {
++    finderBack();
+     running = -1;
+     menuSetEmulatorOptions(nullptr, 0); // the DIP switches are those of a running set
+     int sel = readLastSet();
+@@ -1202,6 +1221,14 @@ static void enterChooser()
+ // failure.
+ static void enterSets()
+ {
++    if (const char *f = finderGame())
++        for (int s = 0; s < S18_SET_COUNT; s++)
++            if (available[s] >= 0 && !strcmp(f, s18_sets[s].folder))
++            {
++                startSet(s);
++                return;
++            }
++    finderBack();
+     if (navailable == 0)
+     {
+         state = State::NoSets;
+@@ -1929,9 +1956,9 @@ static void __noinline __not_in_flash_func(presentFrame)()
+         // are columns of it, which the display crosses: what moves can show
+         // a slanted edge there, a frame's movement wide.)
+         const bool guard = s18_guard_on();
+-        const bool aside = FRENS_LCD || view != S18_VIEW_RASTER || (guard && s18_guard_soft());
++        const bool aside = LCD_ON || view != S18_VIEW_RASTER || (guard && s18_guard_soft());
+         uint16_t *const pic = fbLine(picY) + picX;
+-        const bool raster = !FRENS_LCD && view == S18_VIEW_RASTER;
++        const bool raster = !LCD_ON && view == S18_VIEW_RASTER;
+         bool behind = raster && !staysAhead(sinceFrameStart());
+         const int pushAt = behind ? 0 : 2 * DRAW_BAND;
+         for (int y = 0; y < S18_H; y += DRAW_BAND)
+@@ -2188,7 +2215,7 @@ static void paceFrame(bool init)
+         skipDraw = !synced || late > DRAW_LATE_MAX_US;
+ #else
+         const bool raster = currentView() == S18_VIEW_RASTER;
+-        skipDraw = !synced || (!(raster && staysAhead(late)) &&
++        skipDraw = LCD_ON ? late > 12000u : !synced || (!(raster && staysAhead(late)) &&
+                                doneBehind(late, raster) + restUs > DISPLAY_FRAME_US + DRAW_LATE_MAX_US);
+ #endif
+ #if S18_FRAME_STATS
+@@ -2273,6 +2300,9 @@ static void processPerFrame()
+ 
+     nespad_read_start();
+     Frens::blinkLed((displayFrameCounter() >> 5) & 1);
++#if FRENS_LCD_AUTO
++    lcd_touch_mode(state == State::Game ? LCD_TOUCH_GAME : LCD_TOUCH_MENU);
++#endif
+     nespad_read_finish();
+ 
+     tuh_task();
+@@ -2299,7 +2329,7 @@ static void processPerFrame()
+         waitSound(); // core1 idle: Reset Game resets the sound board from here
+         audioPending = false;
+         g_settings_visibility = state != State::Game ? visibilityList
+-                                : navailable > 1     ? visibilityQuit
++                                : navailable > 1 || finderActive() ? visibilityQuit
+                                                      : visibilityOnly;
+         menuCanvas(); // the settings menu draws on the 320x240 canvas
+         int rval = showSettingsMenu(true);
+@@ -2325,7 +2355,7 @@ static void processPerFrame()
+             dipsChanged = dipsReset = false;
+             if (newDips)
+                 s18_set_dips(dipPorts);
+-            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
++            if (rval == 3 && (navailable > 1 || finderActive())) // Quit game: back to the set menu
+                 enterChooser();
+             else if (rval == 5 || resetDips) // Reset Game, or a DIP switch changed
+             {
+@@ -2515,8 +2545,12 @@ int main()
+     // No ROM is ever selected through the browser; the sets are read below.
+     char dummyRom[FF_MAX_LFN];
+     dummyRom[0] = 0;
++    launchReadMark();
+     clearRestartMark();
+     sdOk = Frens::initAll(dummyRom, S18_CLOCKFREQ_KHZ, 0, 0, AUDIOBUFFERSIZE, false, true);
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++    hstx_picodvi_init();
++#endif
+ 
+     if (sdOk)
+     {
+@@ -2573,6 +2607,8 @@ int main()
+     probeSets();
+     // started again after copying a set's data into flash: that set at once
+     const int restartSet = takeRestartStart();
++    if (restartSet >= 0)
++        finderGame(); // it came from the finder, perhaps
+     if (restartSet >= 0 && available[restartSet] >= 0)
+         startSet(restartSet);
+     else
+diff --git a/picodvi_shim.h b/picodvi_shim.h
+new file mode 100644
+index 0000000..b94d826
+--- /dev/null
++++ b/picodvi_shim.h
+@@ -0,0 +1,77 @@
++// picodvi_shim.h - HSTX video API on top of PicoDVI, for the Waveshare
++// RP2350-PiZero on its own (HW_CONFIG 7), whose mini HDMI is on GPIO 32-39
++// where the RP2350 has no HSTX.
++//
++// The arcade emulators of PicoPlus-devel were written for pico_shared's HSTX
++// driver. pico_shared already has a PicoDVI framebuffer with the same 320x240
++// layout, custom frame sizes (Frens::setFrameSize), a frame counter and HDMI
++// audio. This header maps the hstx_* calls the emulators make onto those, so
++// their main.cpp only needs to include it. Include it in main.cpp only, after
++// FrensHelpers.h.
++//
++//  - Pixels stay RGB555: core1 converts each row to the encoder's RGB444
++//    (Frens::setFramebufferRGB555, called from hstx_picodvi_init()).
++//  - On HSTX core1 is idle and the emulators run their sound chip there as a
++//    background task. With FRENS_PICODVI_CORE1_TASK, PicoDVI encodes from an
++//    interrupt and runs that task in core1's free time, as HSTX does. Without
++//    it the task is never called; the emulators then notice that core1 does
++//    not answer and move their sound to core0 (a 100 ms wait at the first
++//    frame), which the heaviest (OutRun, Namco System 1) cannot keep up with.
++#pragma once
++#if !HSTX && FRAMEBUFFERISPOSSIBLE
++
++#include "FrensHelpers.h"
++
++// HDMI audio queue limit in packets of 4 samples (HSTX: 200).
++#ifndef HSTX_AUDIO_DI_HIGH_WATERMARK
++#define HSTX_AUDIO_DI_HIGH_WATERMARK ((int)(dvi_->getAudioRingBuffer().getBufferSize() / 4) - 1)
++#endif
++#ifndef HSTX_FRAMEBUFFER_BYTES
++#define HSTX_FRAMEBUFFER_BYTES (SCREENWIDTH * SCREENHEIGHT * sizeof(uint16_t))
++#endif
++
++extern "C"
++{
++    inline uint16_t *__not_in_flash_func(hstx_getlineFromFramebuffer)(int row)
++    {
++#if HSTX_CUSTOM_FRAME_SIZE
++        return Frens::getFrameBufferLine(row);
++#else
++        return (uint16_t *)&Frens::framebuffer[row * SCREENWIDTH];
++#endif
++    }
++    inline void *hstx_getframebuffer() { return (void *)Frens::framebuffer; }
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSize(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSize(int w, int h) { return w == SCREENWIDTH && h == SCREENHEIGHT; }
++#endif
++    // HSTX stretches such a canvas (pico-cps1's upright 224x384) to fill the
++    // screen; pico_shared scales it to the 480 output lines and centres it.
++#if HSTX_CUSTOM_FRAME_SIZE
++    inline bool hstx_setFrameSizeStretched(int w, int h) { return Frens::setFrameSize(w, h); }
++#else
++    inline bool hstx_setFrameSizeStretched(int, int) { return false; }
++#endif
++    inline uint32_t hstx_getframecounter() { return Frens::Video::frameCount(); }
++    // Queue level in HDMI audio packets of 4 samples, as on HSTX.
++    inline uint32_t hstx_di_queue_get_level()
++    {
++        return dvi_->getAudioRingBuffer().getFullReadableSize() / 4;
++    }
++    inline uint32_t hstx_di_queue_get_underrun_count() { return 0; }
++    inline void __not_in_flash_func(hstx_push_audio_sample)(int l, int r) { Frens::Video::audioPush(l, r); }
++    inline int get_video_output_resync_count() { return 0; }
++#if FRENS_PICODVI_CORE1_TASK
++    // core1 shares its time between the encoder (from an interrupt) and this
++    // task, as on HSTX: the emulator's sound stays on core1.
++    inline void video_output_set_background_task(void (*task)(void)) { Frens::setCore1BackgroundTask(task); }
++#else
++    inline void video_output_set_background_task(void (*)(void)) {}
++#endif
++}
++
++// Call once after Frens::initAll().
++static inline void hstx_picodvi_init() { Frens::setFramebufferRGB555(true); }
++
++#endif

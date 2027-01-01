@@ -181,9 +181,10 @@ $mios = 'AmstradCPC_PSRAM', 'Vectrex_PSRAM', 'Intellivision_PSRAM', 'Atari1_Cent
         'Laserdisc', 'MSX_PSRAM', 'Midway_PSRAM', 'Namco1_SuperPacMan_PSRAM', 'Namco2_RollingThunder_PSRAM', 'Nichibutsu_PSRAM',
         'Nintendo_PSRAM', 'SNK1_Ikari_PSRAM', 'SNK2_POW_PSRAM', 'Sega1_WonderBoy_PSRAM', 'Sega2_Shinobi_PSRAM', 'Seibu_TAD_PSRAM',
         'Seta_PSRAM', 'Taito1_ElevatorAction_PSRAM', 'Taito2_Gladiator_PSRAM', 'Taito3_Arkanoid_PSRAM', 'Taito4_Rambo_PSRAM', 'Taito5_LiquidKids_PSRAM',
-        'Technos_PSRAM', 'Tecmo_PSRAM', 'Toaplan_PSRAM', 'UPL_PSRAM', 'ZXSpectrum_50Hz', 'ZXSpectrum_60Hz'
+        'Technos_PSRAM', 'Tecmo_PSRAM', 'Toaplan_PSRAM', 'UPL_PSRAM', 'Spectrum_50Hz_PSRAM', 'Spectrum_60Hz_PSRAM'
 $viejos = @()
-if ($mias -contains '7') { $viejos = @(Get-ChildItem -LiteralPath (Join-Sitio 'emu' '7') -File -Filter 'extra_*.uf2' | Where-Object { $mios -notcontains $_.BaseName.Substring(6) }) }
+if ($mias -contains '7') { $viejos = @(Get-ChildItem -LiteralPath (Join-Sitio 'emu' '7') -File -Filter 'extra_*.uf2' | Where-Object { $mios -notcontains $_.BaseName.Substring(6) }) 
+    $viejos += @(Get-ChildItem -LiteralPath (Join-Sitio 'emu' '7') -File -Filter '*.uf2' | Where-Object { $_.Name -match '_PSRAM-(obligatoria|opcional)\.uf2$' }) }
 Clear-Grupo (T 'Programas extra de versiones anteriores' 'Extra programs of earlier versions') (T 'Llevan el nombre que tenian antes. Los de ahora se quedan.' 'They have the names of before. The present ones stay.') $viejos
 
 # 3. images in the other boards' format. The .png only serves to make the other two, and

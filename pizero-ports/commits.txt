@@ -27,5 +27,6 @@ pico-pcePlus https://github.com/PicoPlus-devel/pico-pcePlus.git 2f36a5b5991e43c7
 pico-peanutGB https://github.com/PicoPlus-devel/pico-peanutGB.git 9d02881e636fa5525602b0674cac3be5ef509a39
 pico-phoenix https://github.com/PicoPlus-devel/pico-phoenix.git 40b3de440af807c45c64f8f8bad816e0253af267
 pico-smsplus https://github.com/PicoPlus-devel/pico-smsplus.git 9c96d7850a040b5775bc752b1335b327ff4cb83a
-pico-bootLoader https://github.com/PicoPlus-devel/pico-bootLoader.git 1853f988bb26b81e238559a11a2653ac201a46b2
+pico-bootLoader https://github.com/PicoPlus-devel/pico-bootLoader.git dc3507bae339ee3524041eabaa1247bebf7387bb
 pico-ngpPlus https://github.com/PicoPlus-devel/pico-ngpPlus.git 235c5a8d1b7fa392f4fb720fc2ff53201db1ac31
+pico-system18 https://github.com/PicoPlus-devel/pico-system18.git 854cf78482c222e6c35ab88bf72b09b20e7bfb56

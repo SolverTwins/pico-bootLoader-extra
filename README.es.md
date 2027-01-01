@@ -22,9 +22,9 @@ Más juegos de recreativa, de laserdisc, consolas y ordenadores para el [pico-bo
 | [pico-atari](https://github.com/SolverTwins/pico-atari) | Atari 2600, 5200 y 7800 | 504 MHz |
 | [pico-vectrex](https://github.com/SolverTwins/pico-vectrex) | Vectrex | 504 MHz |
 | [pico-intellivision](https://github.com/SolverTwins/pico-intellivision) | Intellivision, con Intellivoice y ECS | 504 MHz |
-| [pico-cpc](https://github.com/SolverTwins/pico-cpc) | Amstrad CPC 6128 | 504 MHz |
-| [pico-msx](https://github.com/SolverTwins/pico-msx) | MSX y MSX2 | 504 MHz |
-| [pico-zxspectrum](https://github.com/SolverTwins/pico-zxspectrum) | ZX Spectrum, de fruit-bat, adaptado a esta placa y al boot loader | 252 MHz |
+| [pico-cpc](https://github.com/SolverTwins/pico-cpc) | Amstrad CPC 6128, con juegos o solo | 504 MHz |
+| [pico-msx](https://github.com/SolverTwins/pico-msx) | MSX, MSX2 y MSX2+, con juegos o solos | 504 MHz |
+| [pico-zxspectrum](https://github.com/SolverTwins/pico-zxspectrum) | ZX Spectrum 48K, 128K, +2 y +3, a partir del de fruit-bat, con el menú de Frank | 252 MHz |
 
 En cada uno están sus juegos o cartuchos, los archivos que necesita, los mandos, lo que se sabe que falla y cómo se compila. **¿Un juego va mal?** Abre una incidencia en el repositorio de su programa, y así se puede seguir cada fallo.
 
@@ -42,31 +42,20 @@ Aquí:
 
 [GAMES.txt](GAMES.txt) tiene todos los juegos de recreativa, con su carpeta y sus sets de MAME.
 
-## Lo nuevo de la v0.9.6
+## Lo nuevo de la v0.10
 
-> **Todavía no se ha probado en una placa.** Los juegos se han comparado en el PC con la versión anterior, y algunos programas se han arrancado en un simulador de la placa. Si algo va mal, los fuentes de la v0.9.5 están en la rama `v0.9.5` de cada repositorio.
+> **Esta versión todavía no se ha probado en una placa.** Los juegos se han comparado en el PC con la versión anterior, y algunos programas se han arrancado en un simulador de la placa. Si algo va mal, los fuentes de la v0.9.6 están en la rama `v0.9.6` de cada repositorio.
 
-- **El menú gráfico nuevo de Frank**, de pico_shared v1.0, en todos los programas. Con su permiso.
-- **El Arcade finder es nuevo**, con el mismo aspecto: capturas, información de cada juego, favoritos, filtros y la A a la Z abajo.
+- **About**, en los ajustes de todos los programas: la máquina, con sus juegos moviéndose en la pantalla, y quién ha hecho cada parte. Los programas de Frank enseñan sus dibujos; los nuestros llevan otros nuevos con su estilo.
+- **Un ZX Spectrum nuevo**, con el menú de Frank, a 252 MHz. Sustituye al de antes.
+- **El ordenador solo:** ZX Spectrum, MSX y CPC arrancan sin juego, en su menú o en BASIC.
+- **System 18**, el emulador nuevo de Frank, y su boot loader v0.15, para esta placa. El boot loader mira 100 programas de la tarjeta y no 64.
+- **Drift Out** va más rápido: una imagen de la carrera tardaba unos 17 ms en el simulador y ahora tarda unos 14, de los 16,7 que hay.
+- **Modo debug:** un juego de pico-arcade abierto con R deja un informe en `/DEBUG` de la tarjeta, con la velocidad de cada segundo y los botones pulsados.
 
 ![El Arcade finder](docs/images/finder.png)
 
-- **Los programas de Frank en su v1.0**, entre ellos Neo Geo Pocket y Neo Geo Pocket Color, y los discos de Neo Geo CD en pico-neogeo.
-- **Muchos juegos son más rápidos.** Los más lentos que han salido en la placa (Final Blow, Mat Mania, Mania Challenge, The New Zealand Story) y otros que han aparecido al medirlos todos. Lo que tarda en dibujar una imagen, en el simulador:
-
-| Juego | v0.9.5 | v0.9.6 |
-|---|---|---|
-| Mania Challenge | 511 ms | 6 ms |
-| Football Champ | 77 ms | 22 ms |
-| Dead Connection | 42 ms | 8 ms |
-| Buggy Challenge | 37 ms | 11 ms |
-| Thunder & Lightning | 26 ms | 9 ms |
-| Twin Hawk | 21 ms | 8 ms |
-
-- **Sonido:** se guarda más por adelantado, contra los chasquidos que salían cuando una imagen tardaba demasiado.
-- **Imágenes anchas** (CPS1, R-Type, Side Arms...): las columnas que se perdían ahora se mezclan, y las letras salen enteras.
-
-Todos los cambios están en el [CHANGELOG](CHANGELOG.md).
+Todos los cambios, y los de la v0.9.6, están en el [CHANGELOG](CHANGELOG.md).
 
 ## Instalar
 
@@ -95,7 +84,7 @@ Más en [docs/SCREEN.es.md](docs/SCREEN.es.md). En [`cases`](cases) hay dos prot
 
 ## Qué está probado
 
-- **En la placa:** con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision, por Jose el 31 de diciembre de 2026; lo que salió está en las notas de cada repositorio. Con la v0.9.6, nada todavía.
+- **En la placa**, por Jose: con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision (31 de diciembre de 2026). Después, antes de la v0.10, fueron bien Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker y el ZX Spectrum nuevo; Drift Out seguía raro. Con la v0.10, nada todavía.
 - **En el PC:** los juegos de recreativa se compararon con MAME, imagen y sonido, cuando había ROM.
 - **En otras placas:** nada. El código conserva lo que necesitan las placas HSTX, pero no lo ha probado nadie.
 

@@ -12,6 +12,7 @@ These programs were written for boards with HSTX video, and have no official bui
 | `pico-namcos1` | Namco System 1 | needed |
 | `pico-outrun` | OutRun | needed |
 | `pico-system16` | Sega System 16 | optional |
+| `pico-system18` | Sega System 18 | needed |
 | `pico-toaplan` | Zero Wing, Hellfire, Out Zone, Truxton | optional |
 | `pico-salamander` | Salamander, Lifeforce | optional |
 | `pico-contra`, `pico-ddragon`, `pico-rastan`, `pico-robocop`, `pico-robocop2`, `pico-tmnt`, `pico-bublbobl` | the games of their names | optional |
@@ -21,7 +22,7 @@ These programs were written for boards with HSTX video, and have no official bui
 
 `apply.sh` clones the project at the commit in `commits.txt`, applies its patch, and those of `../patches` to its pico_shared and pico_lib. ColecoJam is built with its own `pizero-build-forbootloader.sh`.
 
-The patches are made on Frank's v1.0 of each program, with its new graphical menu. Three are still on the versions of December 2026, with `../patches/older`: ColecoJam, `pico-c64` and `pico-bootLoader`.
+The patches are made on Frank's v1.0 of each program, with its new graphical menu. `pico-bootLoader` is on his v0.15. Two are still on the versions of December 2026, with `../patches/older`: ColecoJam and `pico-c64`.
 
 Other programs have an official build for this board; what is here for them is the choice between HDMI and an ILI9341 ([docs/SCREEN.md](../docs/SCREEN.md)): `pico-infonesPlus`, `pico-smsplus`, `pico-peanutGB`, `pico-pcePlus`, `pico-pacPlus`, `pico-c64`, `pico-994A`, `pico-ngpPlus`, `pico-1943`, `pico-galagino`, `pico-phoenix`, `pico-mooncresta`, `pico-dragonslair`, and `pico-bootLoader` itself (`./bld.sh -2 -c 7`, without `-b`). Most of their patch files are empty: the change is all in pico_shared and pico_lib.
 

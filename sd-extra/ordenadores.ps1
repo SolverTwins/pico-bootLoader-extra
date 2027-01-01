@@ -23,7 +23,7 @@ using System.Drawing; using System.Drawing.Drawing2D; using System.IO;
 public static class HcImg {
     public static byte[] To444(string f) {
         using (Image i = Image.FromFile(f)) {
-            double k = System.Math.Min(160.0 / i.Width, 144.0 / i.Height);
+            double k = System.Math.Min(120.0 / i.Width, 160.0 / i.Height);
             int w = System.Math.Max(8, (int)(i.Width * k) & ~7), h = System.Math.Max(8, (int)(i.Height * k) & ~1);
             using (Bitmap b = new Bitmap(w, h)) {
                 using (Graphics g = Graphics.FromImage(b)) {

@@ -1,4 +1,4 @@
-LOS 788 JUEGOS DE ARCADE DE LA TARJETA
+LOS 798 JUEGOS DE ARCADE DE LA TARJETA
 
 PRIMERO POR PROGRAMA, COMO EN EL MENU. DESPUES, DE LA A A LA Z.
 
@@ -246,6 +246,10 @@ SNK 2 (14)
 SYSTEM 16 (6)
   Golden Axe, Aurail, Altered Beast, Wonder Boy III, Dynamite Dux, SDI
 
+SYSTEM 18 (10)
+  Michael Jackson's Moonwalker, Shadow Dancer, Alien Storm, Bloxeed, Clutch Hitter, D. D.
+  Crew, Desert Breaker, Hammer Away, Laser Ghost, Wally wo Sagase!
+
 TAITO 1 (12)
   Alpine Ski, Chack'n Pop, Elevator Action, The FairyLand Story, Front Line, Jungle King /
   Jungle Hunt, The Legend of Kage, Onna Sanshirou, Qix, Return of the Invaders, Wild
@@ -317,6 +321,7 @@ Airwolf                                        Clasicos         /roms/arcade/AIR
 Ajax                                           Konami 3         /roms/arcade/AJAX
 Alex Kidd: The Lost Stars                      Sega 2           /roms/arcade/ALEXKIDD
 Ali Baba                                       Galagino         /roms/arcade/ALIBABA
+Alien Storm                                    System 18        /roms/arcade/ASTORM
 Alien Syndrome                                 Sega 2           /roms/arcade/ALIENSYN
 Aliens                                         Konami 3         /roms/arcade/ALIENS
 Alpha Mission II / ASO II - Last Guardian      Neo Geo          /roms/neogeo/alpham2
@@ -371,6 +376,7 @@ Block Block                                    Capcom 2         /roms/arcade/BLO
 Block Hole                                     Konami 3         /roms/arcade/BLOCKHL
 Block Out                                      Technos          /roms/arcade/BLOCKOUT
 Blood Bros.                                    Seibu + TAD      /roms/arcade/BLOODBRO
+Bloxeed                                        System 18        /roms/arcade/BLOXEED
 Blue's Journey / Raguy (ALM-001 ~ ALH-001)     Neo Geo          /roms/neogeo/bjourney
 Body Slam                                      Sega 2           /roms/arcade/BODYSLAM
 Bomb Jack                                      Galagino         /roms/arcade/BOMBJACK
@@ -417,6 +423,7 @@ Choutetsu Brikin'ger / Iron Clad (prototype)   Neo Geo          /roms/neogeo/iro
 Circus Charlie                                 Galagino         /roms/arcade/CIRCUSCHARLIE
 City Connection                                Jaleco 1         /roms/arcade/CITYCON
 Cliff Hanger                                   Laserdisc        /roms/arcade/CLIFFHGR
+Clutch Hitter                                  System 18        /roms/arcade/CLTCHITR
 Cobra Command                                  Laserdisc        /roms/arcade/COBRAM3
 Cobra-Command                                  Data East 1      /roms/arcade/COBRACOM
 Combat School                                  Konami 2         /roms/arcade/COMBATSC
@@ -436,11 +443,13 @@ Cue Brick                                      Konami 4         /roms/arcade/CUE
 Cybattler                                      Jaleco 2         /roms/arcade/CYBATTLR
 Cyber-Lip                                      Neo Geo          /roms/neogeo/cyberlip
 Cycle Shooting                                 Taito 2          /roms/arcade/CYCLSHTG
+D. D. Crew                                     System 18        /roms/arcade/DDCREW
 Dangerous Seed                                 Namco System 1   /roms/arcade/DANGSEED
 Darwin 4078                                    Data East 1      /roms/arcade/DARWIN
 Dead Angle                                     Seibu + TAD      /roms/arcade/DEADANG
 Dead Connection                                Taito 5          /roms/arcade/DEADCONX
 Defender                                       Midway           /roms/arcade/DEFENDER
+Desert Breaker                                 System 18        /roms/arcade/DESERTBR
 Devastators                                    Konami 2         /roms/arcade/DEVSTORS
 Devil World                                    Konami 5         /roms/arcade/DEVILW
 Dig Dug                                        Galagino         /roms/arcade/DIGDUG
@@ -569,6 +578,7 @@ Gururin                                        Neo Geo          /roms/neogeo/gur
 Gyrodine                                       Clasicos         /roms/arcade/GYRODINE
 Gyruss                                         Galagino         /roms/arcade/GYRUSS
 Hachoo!                                        Jaleco 2         /roms/arcade/HACHOO
+Hammer Away                                    System 18        /roms/arcade/HAMAWAY
 Hammerin' Harry                                Irem 2           /roms/arcade/HHARRY
 Haunted Castle                                 Konami 2         /roms/arcade/HCASTLE
 Heavy Barrel                                   Data East 2      /roms/arcade/HBARREL
@@ -636,6 +646,7 @@ Labyrinth Runner                               Konami 2         /roms/arcade/TRI
 Lady Bug                                       Galagino         /roms/arcade/LADYBUG
 Lady Master of Kung Fu                         Kaneko           /roms/arcade/LADYMSTR
 Land Sea Air Squad                             Taito 2          /roms/arcade/LSASQUAD
+Laser Ghost                                    System 18        /roms/arcade/LGHOST
 The Last Blade / Bakumatsu Roman - Gekka no Kenshi Neo Geo          /roms/neogeo/lastblad
 The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi Neo Geo          /roms/neogeo/lastbld2
 Last Duel                                      Capcom 2         /roms/arcade/LASTDUEL
@@ -696,6 +707,7 @@ Metal Slug 4                                   Neo Geo          /roms/neogeo/msl
 Metal Slug X - Super Vehicle-001               Neo Geo          /roms/neogeo/mslugx
 Metal Soldier Isaac II                         Taito 2          /roms/arcade/MSISAAC
 Metro-Cross                                    Namco 2          /roms/arcade/METROCRS
+Michael Jackson's Moonwalker                   System 18        /roms/arcade/MWALK
 Midnight Resistance                            Data East 2      /roms/arcade/MIDRES
 Mighty Guy                                     Nichibutsu       /roms/arcade/MIGHTGUY
 Mikie                                          Galagino         /roms/arcade/MIKIE
@@ -889,6 +901,7 @@ Sengoku 2 / Sengoku Denshou 2                  Neo Geo          /roms/neogeo/sen
 Sengoku 3 / Sengoku Densho 2001 (set 1)        Neo Geo          /roms/neogeo/sengoku3
 Senjyo                                         Tecmo            /roms/arcade/SENJYO
 Shackled                                       Data East 1      /roms/arcade/SHACKLED
+Shadow Dancer                                  System 18        /roms/arcade/SHDANCER
 Shadowland                                     Namco System 1   /roms/arcade/SHADOWLD
 Shanghai Kid                                   Clasicos         /roms/arcade/SHANGKID
 Shao-lin's Road                                Galagino         /roms/arcade/SHAOLINSROAD
@@ -1051,6 +1064,7 @@ Vulgus                                         Capcom 1         /roms/arcade/VUL
 Wacko                                          Midway           /roms/arcade/WACKO
 Waku Waku 7                                    Neo Geo          /roms/neogeo/wakuwak7
 Waku Waku Ultraman Racing                      Sega 2           /roms/arcade/ULTRACIN
+Wally wo Sagase!                               System 18        /roms/arcade/WWALLYJ
 Wardner                                        Toaplan          /roms/arcade/WARDNER
 Warlords                                       Atari 1          /roms/arcade/WARLORDS
 Warriors of Fate                               CPS1             /roms/arcade/WOF

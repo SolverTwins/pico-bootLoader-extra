@@ -6,7 +6,7 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd); p=$1; dir=$(realpath -m "${2:-.}")
 [ -n "$p" ] && [ -f "$here/$p.patch" ] || { sed -n 2,4p "$0"; cut -d' ' -f1 "$here/commits.txt"; exit 1; }
 P=$here/../patches
-case $p in Adafruit_ColecoJam|pico-c64|pico-bootLoader) P=$P/older;; esac # these still use the pico_shared of December
+case $p in Adafruit_ColecoJam|pico-c64) P=$P/older;; esac # these still use the pico_shared of December
 read -r _ url sha < <(grep "^$p " "$here/commits.txt")
 mkdir -p "$dir"; git clone -q "$url" "$dir/$p"; git -C "$dir/$p" checkout -q "$sha"
 [ ! -s "$here/$p.patch" ] || git -C "$dir/$p" apply --whitespace=nowarn "$here/$p.patch"

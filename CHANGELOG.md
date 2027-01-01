@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## v0.10 (1 January 2027), not tried on a real board
+
+- About, in the settings of every program: the machine with its games moving on the screen, and who made each part. Frank's programs show his own pictures; ours have new ones in his style.
+- A new ZX Spectrum, with Frank's menu, at 252 MHz. It replaces the one before.
+- The computer alone: ZX Spectrum, MSX and CPC start without a game, in their menu or in BASIC.
+- System 18, Frank's new emulator, and his boot loader v0.15, for this board. The boot loader looks at 100 programs of the card and not at 64.
+- Drift Out is quicker: a picture of the race took about 17 ms in the simulator and now takes about 14, of the 16.7 there are.
+- Debug mode: an arcade game of pico-arcade started with R leaves a report in `/DEBUG` on the card, with its speed in each second and the buttons pressed.
+- NES: Sunsoft's cartridges (mapper 69) with CHR-RAM start.
+- Wide box art is made smaller and not left out; the credits fit when they are many.
+- Leaving a game for the Arcade finder no longer shows coloured dots.
+- pico-salamander v1.0.1, with Frank's correction for TwinBee.
+
+## v0.10 (1 de enero de 2027), sin probar en una placa real
+
+- About, en los ajustes de todos los programas: la máquina, con sus juegos moviéndose en la pantalla, y quién ha hecho cada parte. Los programas de Frank enseñan sus dibujos; los nuestros llevan otros nuevos con su estilo.
+- Un ZX Spectrum nuevo, con el menú de Frank, a 252 MHz. Sustituye al de antes.
+- El ordenador solo: ZX Spectrum, MSX y CPC arrancan sin juego, en su menú o en BASIC.
+- System 18, el emulador nuevo de Frank, y su boot loader v0.15, para esta placa. El boot loader mira 100 programas de la tarjeta y no 64.
+- Drift Out va más rápido: una imagen de la carrera tardaba unos 17 ms en el simulador y ahora tarda unos 14, de los 16,7 que hay.
+- Modo debug: un juego de pico-arcade abierto con R deja un informe en `/DEBUG` de la tarjeta, con la velocidad de cada segundo y los botones pulsados.
+- NES: arrancan los cartuchos de Sunsoft (mapper 69) con CHR-RAM.
+- Las carátulas anchas se reducen y ya no se quedan sin salir; los créditos caben cuando son muchos.
+- Al salir de un juego al Arcade finder ya no se ven puntos de colores.
+- pico-salamander v1.0.1, con la corrección de Frank para TwinBee.
+
 ## v0.9.6 (31 December 2026), not tried on a real board
 
 - Each program has a repository of its own; this one is the front page, with the package for the card. The sources of v0.9.5 are in the branches `v0.9.5`.

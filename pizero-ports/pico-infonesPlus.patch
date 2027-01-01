@@ -1,0 +1,23 @@
+diff --git a/infones/mapper/InfoNES_Mapper_069.cpp b/infones/mapper/InfoNES_Mapper_069.cpp
+index 4a5ba5f..259e01d 100644
+--- a/infones/mapper/InfoNES_Mapper_069.cpp
++++ b/infones/mapper/InfoNES_Mapper_069.cpp
+@@ -117,8 +117,16 @@ void Map69_Write( WORD wAddr, BYTE byData )
+         case 0x05:
+         case 0x06:
+         case 0x07:
+-          byData %= ( NesHeader.byVRomSize << 3 );
+-          PPUBANK[ Map69_Regs[ 0 ] ] = VROMPAGE( byData );
++          /* A board without CHR ROM has 8KB of CHR RAM */
++          if ( NesHeader.byVRomSize > 0 )
++          {
++            byData %= ( NesHeader.byVRomSize << 3 );
++            PPUBANK[ Map69_Regs[ 0 ] ] = VROMPAGE( byData );
++          }
++          else
++          {
++            PPUBANK[ Map69_Regs[ 0 ] ] = CRAMPAGE( byData & 7 );
++          }
+           InfoNES_SetupChr();
+           break;
+ 
