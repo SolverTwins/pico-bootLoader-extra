@@ -16,10 +16,12 @@ Más juegos de recreativa, de laserdisc, consolas y ordenadores para el [pico-bo
 
 | Repositorio | Qué es | Reloj |
 |---|---|---|
-| [pico-arcade](https://github.com/SolverTwins/pico-arcade) | 36 programas con 500 juegos de recreativa por marcas, y el **Arcade finder**, una lista con todos los de la tarjeta | 504 MHz |
+| [pico-arcade](https://github.com/SolverTwins/pico-arcade) | 39 programas con 529 juegos de recreativa por marcas, y el **Arcade finder**, una lista con todos los de la tarjeta | 504 MHz |
 | [pico-gradius2](https://github.com/SolverTwins/pico-gradius2) | Gradius II, Vulcan Venture, Devil World y Gradius III | 504 MHz |
 | [pico-laserdisc](https://github.com/SolverTwins/pico-laserdisc) | Space Ace, Dragon's Lair y otros seis juegos de laserdisc, con el conversor para el PC | 252 MHz |
-| [pico-atari](https://github.com/SolverTwins/pico-atari) | Atari 2600, 5200 y 7800 | 504 MHz |
+| [pico-atari](https://github.com/SolverTwins/pico-atari) | Atari 2600, 5200 y 7800, y Atari 800XL y 130XE | 504 MHz |
+| [pico-lynx](https://github.com/SolverTwins/pico-lynx) | Atari Lynx, con Handy | 504 MHz |
+| [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan) | WonderSwan y WonderSwan Color | 504 MHz |
 | [pico-vectrex](https://github.com/SolverTwins/pico-vectrex) | Vectrex | 504 MHz |
 | [pico-intellivision](https://github.com/SolverTwins/pico-intellivision) | Intellivision, con Intellivoice y ECS | 504 MHz |
 | [pico-cpc](https://github.com/SolverTwins/pico-cpc) | Amstrad CPC 6128, con juegos o solo | 504 MHz |
@@ -42,16 +44,16 @@ Aquí:
 
 [GAMES.txt](GAMES.txt) tiene todos los juegos de recreativa, con su carpeta y sus sets de MAME.
 
-## Lo nuevo de la v0.10
+## Lo nuevo de la v0.11
 
 > **Esta versión todavía no se ha probado en una placa.** Los juegos se han comparado en el PC con la versión anterior, y algunos programas se han arrancado en un simulador de la placa. Si algo va mal, los fuentes de la v0.9.6 están en la rama `v0.9.6` de cada repositorio.
 
-- **About**, en los ajustes de todos los programas: la máquina, con sus juegos moviéndose en la pantalla, y quién ha hecho cada parte. Los programas de Frank enseñan sus dibujos; los nuestros llevan otros nuevos con su estilo.
-- **Un ZX Spectrum nuevo**, con el menú de Frank, a 252 MHz. Sustituye al de antes.
-- **El ordenador solo:** ZX Spectrum, MSX y CPC arrancan sin juego, en su menú o en BASIC.
-- **System 18**, el emulador nuevo de Frank, y su boot loader v0.15, para esta placa. El boot loader mira 100 programas de la tarjeta y no 64.
-- **Drift Out** va más rápido: una imagen de la carrera tardaba unos 17 ms en el simulador y ahora tarda unos 14, de los 16,7 que hay.
-- **Modo debug:** un juego de pico-arcade abierto con R deja un informe en `/DEBUG` de la tarjeta, con la velocidad de cada segundo y los botones pulsados.
+- **Gaelco**, **Video System** y **las de vectores de Atari**: 29 recreativas más, entre ellas World Rally, Aero Fighters, Star Wars, Tempest y Asteroids. 827 en el Arcade finder.
+- **WonderSwan y WonderSwan Color**, en [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan).
+- **Atari Lynx**, en [pico-lynx](https://github.com/SolverTwins/pico-lynx).
+- **Atari 800XL y 130XE**, en [pico-atari](https://github.com/SolverTwins/pico-atari).
+- **El Arcade finder** tiene About, los ajustes con su dibujo y *Surprise me*: un juego al azar.
+- El script que copia tus juegos conoce las listas de software de MAME del Atari 800, WonderSwan y Lynx, y le pone a cada archivo su título entero.
 
 ![El Arcade finder](docs/images/finder.png)
 
@@ -84,7 +86,7 @@ Más en [docs/SCREEN.es.md](docs/SCREEN.es.md). En [`cases`](cases) hay dos prot
 
 ## Qué está probado
 
-- **En la placa**, por Jose: con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision (31 de diciembre de 2026). Después, antes de la v0.10, fueron bien Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker y el ZX Spectrum nuevo; Drift Out seguía raro. Con la v0.10, nada todavía.
+- **En la placa**, por Jose: con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision (31 de diciembre de 2026). Después, antes de la v0.10, fueron bien Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker y el ZX Spectrum nuevo; Drift Out seguía raro. Con la v0.10, Drift Out va muy bien, y Mat Mania bien. Con la v0.11, nada todavía.
 - **En el PC:** los juegos de recreativa se compararon con MAME, imagen y sonido, cuando había ROM.
 - **En otras placas:** nada. El código conserva lo que necesitan las placas HSTX, pero no lo ha probado nadie.
 

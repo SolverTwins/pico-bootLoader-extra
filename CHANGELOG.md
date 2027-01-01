@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## v0.11 (2 January 2027), not tried on a real board
+
+- Gaelco, Video System and Atari's games of vectors: 29 more arcade games, World Rally, Aero Fighters, Star Wars, Tempest and Asteroids among them. 827 in the Arcade finder.
+- WonderSwan and WonderSwan Color, in [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan).
+- Atari Lynx, in [pico-lynx](https://github.com/SolverTwins/pico-lynx).
+- Atari 800XL and 130XE, in [pico-atari](https://github.com/SolverTwins/pico-atari).
+- The Arcade finder has About, its settings with their pictures, and Surprise me: a game at random.
+- The script that copies your games knows MAME's software lists of the Atari 800, WonderSwan and Lynx, and gives each file its whole title.
+
+## v0.11 (2 de enero de 2027), sin probar en una placa real
+
+- Gaelco, Video System y las de vectores de Atari: 29 recreativas más, entre ellas World Rally, Aero Fighters, Star Wars, Tempest y Asteroids. 827 en el Arcade finder.
+- WonderSwan y WonderSwan Color, en [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan).
+- Atari Lynx, en [pico-lynx](https://github.com/SolverTwins/pico-lynx).
+- Atari 800XL y 130XE, en [pico-atari](https://github.com/SolverTwins/pico-atari).
+- El Arcade finder tiene About, los ajustes con su dibujo y Surprise me: un juego al azar.
+- El script que copia tus juegos conoce las listas de software de MAME del Atari 800, WonderSwan y Lynx, y le pone a cada archivo su título entero.
+
 ## v0.10 (1 January 2027), not tried on a real board
 
 - About, in the settings of every program: the machine with its games moving on the screen, and who made each part. Frank's programs show his own pictures; ours have new ones in his style.

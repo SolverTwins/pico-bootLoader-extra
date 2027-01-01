@@ -1,4 +1,4 @@
-# Amstrad CPC, MSX, Atari 2600, 5200 y 7800, Vectrex, Intellivision y Neo Geo Pocket: copia tus juegos,
+﻿# Amstrad CPC, MSX, Atari 2600, 5200 y 7800, Vectrex, Intellivision, Neo Geo Pocket, Atari 800, WonderSwan y Lynx: copia tus juegos,
 # las ROM de las maquinas y las caratulas desde BOBwin (roms\amstradcpc, roms\msx2,
 # roms\vectrex..., bios) y MAME (cpc464.zip, fmpac.zip, vectrex.zip, intv.zip...).
 # No descarga nada y no toca tus carpetas. Lo llama extra.ps1.
@@ -148,6 +148,28 @@ function Copy-DeZip([string] $zip, [string] $dentro, [string] $destino) {
         }
     } finally { $z.Dispose() }
 }
+# Atari 800, WonderSwan y Lynx: las listas de software de MAME (a800\*.zip, wswan\*.zip, lynx\*.zip...) tienen
+# nombres cortos: se copian con el titulo entero (listas_mame.txt)
+function Copy-Listas([string] $b) {
+    $f = Join-Path $PSScriptRoot 'listas_mame.txt'
+    if (-not (Test-Path -LiteralPath $f)) { return }
+    $cuantos = @{}
+    foreach ($l in [System.IO.File]::ReadAllLines($f)) {
+        $q = $l -split '\|' ; if ($q.Count -ne 4) { continue }
+        $o = Join-Path (Join-Path $b $q[0]) ($q[2] + '.zip')
+        if (-not (Test-Path -LiteralPath $o)) { continue }
+        $d = Join-Path (Join-Path $raiz 'roms') ($q[1] -replace '/', [System.IO.Path]::DirectorySeparatorChar)
+        $n = Join-Path $d ($q[3] + '.zip')
+        if (-not (Test-Path -LiteralPath $n)) {
+            New-Item -ItemType Directory -Force -Path $d | Out-Null
+            # el mismo juego, de otra coleccion: "Titulo (USA, Europe).lnx"
+            if (@(Get-ChildItem -LiteralPath $d -File | Where-Object { $_.BaseName -eq $q[3] -or $_.Name.StartsWith($q[3] + ' (', [System.StringComparison]::OrdinalIgnoreCase) }).Count) { continue }
+            Copy-Item -LiteralPath $o -Destination $n
+            $cuantos[$q[1]] = 1 + $cuantos[$q[1]]
+        }
+    }
+    foreach ($k in $cuantos.Keys) { Write-Host ('  {0}: {1} juegos de las listas de MAME' -f $k, $cuantos[$k]) }
+}
 function Copy-Ordenadores([string] $carpeta) {
     $bios = Join-Path $raiz 'BIOS'
     foreach ($b in @($carpeta, (Join-Path $carpeta 'ROMS'), (Join-Path $carpeta 'roms'), (Join-Path $carpeta 'bios'))) {
@@ -179,11 +201,14 @@ function Copy-Ordenadores([string] $carpeta) {
         Copy-DeZip (Join-Path $b 'intv.zip') 'ro-3-9503-003.u21' (Join-Path $bios 'grom.bin')
         foreach ($z in 'intv_voice.zip', 'intv.zip') { Copy-DeZip (Join-Path $b $z) 'sp0256-012.bin' (Join-Path $bios 'sp0256-012.bin') }
         foreach ($n in 'ecs_rom.20', 'ecs_rom.70', 'ecs_rom.e0') { Copy-DeZip (Join-Path $b 'intv_ecs.zip') $n (Join-Path $bios $n) }
+        $o = Join-Path $b 'a800xl.zip' ; $d = Join-Path $bios 'a800xl.zip'
+        if ((Test-Path -LiteralPath $o) -and -not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force -Path $bios | Out-Null ; Copy-Item -LiteralPath $o -Destination $d ; Write-Host '  a800xl.zip' }
+        Copy-Listas $b
     }
     foreach ($s in @(@('CPC', 'amstradcpc', @('.dsk', '.sna')), @('MSX', 'msx2', @('.rom', '.mx1', '.mx2', '.dsk')),
                      @('A2600', 'atari2600', @('.a26', '.bin')), @('A5200', 'atari5200', @('.a52', '.bin', '.car')), @('A7800', 'atari7800', @('.a78')),
                      @('VECTREX', 'vectrex', @('.vec', '.bin', '.gam')), @('INTV', 'intellivision', @('.int', '.bin', '.rom', '.itv')),
-                     @('NGP', 'ngpc', @('.ngp', '.ngc')), @('NGP', 'ngp', @('.ngp', '.ngc')))) {
+                     @('NGP', 'ngpc', @('.ngp', '.ngc')), @('LYNX', 'lynx', @('.lnx', '.lyx')), @('WSWAN', 'wonderswan', @('.ws')), @('WSWAN', 'wonderswancolor', @('.wsc')), @('A800', 'atari800', @('.xex', '.atr', '.car')), @('NGP', 'ngp', @('.ngp', '.ngc')))) {
         foreach ($p in @((Join-Path (Join-Path $carpeta 'roms') $s[1]), (Join-Path $carpeta $s[1]))) {
             if (Test-Path -LiteralPath $p) { Copy-Sistema $s[0] $p $s[2] ; break }
         }

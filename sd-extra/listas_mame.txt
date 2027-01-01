@@ -1,0 +1,712 @@
+a800|A800|salt100|400 - 800 SALT Diagnostic Cartridge v1.00
+a800|A800|salt204|400 - 800 SALT Diagnostic Cartridge v2.04
+a800|A800|salt205|400 - 800 SALT Diagnostic Cartridge v2.05
+a800|A800|saltse02|600xl - 800xl SALT Diagnostic Cartridge vSE.02
+a800|A800|1400salt|1400 Super SALT Diagnostic Cartridge (rev.C01)
+a800|A800|3dtictac|3-D Tic-Tac-Toe
+a800|A800|abracada|Abracadabra
+a800|A800|ace80xl|ACE-80XL - Eighty Column Display for Atari Computers v1.1
+a800|A800|action36|Action! Programming Language v3.6
+a800|A800|advcrtor|Adventure Creator
+a800|A800|alienamb|Alien Ambush
+a800|A800|alngrden|Alien Garden
+a800|A800|alphashd|Alpha Shield
+a800|A800|alphazoo|Alphabet Zoo
+a800|A800|animpuzl|Animated Puzzle
+a800|A800|anteater|Ant Eater
+a800|A800|arex|Arex (pirate)
+a800|A800|asmedit|Assembler Editor Computing Language
+a800|A800|asteroid|Asteroids
+a800|A800|achase|Astro Chase
+a800|A800|astrgrvr|Astro Grover
+a800|A800|basicc|Atari BASIC Programming Language (rev. C)
+a800|A800|alogo|Atari LOGO Computing Language
+a800|A800|msbasic2|Microsoft BASIC II Programming Language
+a800|A800|aartist|AtariArtist
+a800|A800|atarinet|AtariNet v1.0
+a800|A800|awriterc|AtariWriter (rev. C)
+a800|A800|atlantis|Atlantis
+a800|A800|atrax01|Atrax #01 (Poland)
+a800|A800|atrax02|Atrax #02 (Poland)
+a800|A800|atrax03|Atrax #03 (Poland)
+a800|A800|atrax04|Atrax #04 (Poland)
+a800|A800|atrax05|Atrax #05 (Poland)
+a800|A800|atrax06|Atrax #06 (Poland)
+a800|A800|atrax08|Atrax #08 (Poland)
+a800|A800|atrax09|Atrax #09 (Poland)
+a800|A800|atrax10|Atrax #10 (Poland)
+a800|A800|atrax11|Atrax #11 (Poland)
+a800|A800|atrax12|Atrax #12 (Poland)
+a800|A800|atrax13|Atrax #13 (Poland)
+a800|A800|atrax15|Atrax #15 (Poland)
+a800|A800|epcyg4|Attack at EP-CYG-4
+a800|A800|mtntcmls|Attack of the Mutant Camels (US)
+a800|A800|baseball|Baseball
+a800|A800|basxe72|Basic XE Programming Language v7.2
+a800|A800|bxl103|Basic XL Programming Language v1.03
+a800|A800|bsktball|Basketball
+a800|A800|bcquest|BC's Quest for Tires
+a800|A800|beamridr|Beamrider
+a800|A800|berzerk|Berzerk
+a800|A800|bigbrdfh|Big Bird's Funhouse
+a800|A800|bigbrdsd|Big Bird's Special Delivery
+a800|A800|blaster|Blaster
+a800|A800|bdash|Boulder Dash
+a800|A800|bldrbmbs|Boulders and Bombs
+a800|A800|bbsb|Bounty Bob Strikes Back!
+a800|A800|bristles|Bristles
+a800|A800|buckrog|Buck Rogers - Planet of Zoom
+a800|A800|cptnbebl|Captain Beeble
+a800|A800|carnmass|Carnival Massacre
+a800|A800|castlhas|Castle Hassle
+a800|A800|cstlkeys|Castles and Keys
+a800|A800|cvrnmars|Caverns of Mars
+a800|A800|centiped|Centipede
+a800|A800|chess|Chess
+a800|A800|chicken|Chicken
+a800|A800|chiffres|Des Chiffres et des Lettres (France)
+a800|A800|choplift|Choplifter!
+a800|A800|clamjmpr|Claim Jumper
+a800|A800|cloudbst|Cloudburst
+a800|A800|coconots|CocoNotes
+a800|A800|compchss|Computer Chess
+a800|A800|cprompt|Compu=Prompt
+a800|A800|sprsalt|CPS Super SALT 400 - 800 - XL Diagnostic (rev. A)
+a800|A800|congo|Congo Bongo
+a800|A800|conquest|Conquest of the Crown
+a800|A800|cosmiclf|Cosmic Life
+a800|A800|cosmtnls|Cosmic Tunnels
+a800|A800|xfire|CrossFire
+a800|A800|ccastles|Crystal Castles
+a800|A800|crystalr|Crystal Raiders
+a800|A800|dafuzz|Da' Fuzz
+a800|A800|dngrrngr|Danger Ranger (pirate)
+a800|A800|dncfntsy|Dance Fantasy
+a800|A800|decathln|Decathlon
+a800|A800|defender|Defender
+a800|A800|dltadraw|Delta Drawing - Learning Program
+a800|A800|dxinvadr|Deluxe Invaders
+a800|A800|demonatk|Demon Attack
+a800|A800|destiny|Destiny - The Cruiser
+a800|A800|diamondm|Diamond Mine
+a800|A800|digdug|Dig Dug
+a800|A800|dkong|Donkey Kong
+a800|A800|dkongjr|Donkey Kong Jr
+a800|A800|droids|Droids
+a800|A800|dropzone|Dropzone
+a800|A800|duckahoy|Ducks Ahoy!
+a800|A800|edit6502|Edit 6502
+a800|A800|etphone|E.T. Phone Home!
+a800|A800|eastfrnt|Eastern Front - 1941
+a800|A800|mgcshaps|Ernie's Magic Shapes
+a800|A800|espial|Espial
+a800|A800|excelsor|Excelsor (pirate)
+a800|A800|facemakr|FaceMaker
+a800|A800|fvoyage|Fantastic Voyage
+a800|A800|flegacy|Final Legacy (text menu version)
+a800|A800|finalorb|Final Orbit
+a800|A800|firebird|Firebird
+a800|A800|flapper|Flapper
+a800|A800|flipflop|Flip and Flop
+a800|A800|fortapoc|Fort Apocalypse
+a800|A800|forthntr|Fortune Hunter
+a800|A800|fracfevr|Fraction Fever
+a800|A800|frogger|Frogger
+a800|A800|frogger2|Frogger II - Threedeep!
+a800|A800|funart|Fun with Art
+a800|A800|apshai|Gateway To Apshai
+a800|A800|goldmine|Gold Mine
+a800|A800|gorf|Gorf
+a800|A800|gridrunr|Gridrunner
+a800|A800|gyruss|Gyruss
+a800|A800|hero|H.E.R.O
+a800|A800|batlband|Halftime Battlin' Bands
+a800|A800|hardhatw|Hard Hat Willy
+a800|A800|hypnland|Hypnotic Land
+a800|A800|instados|InstaDOS (pirate)
+a800|A800|is7000|INFO - soft 7000 Graphic Generator v7.1
+a800|A800|stordemo|In-Store Demonstration
+a800|A800|jbond|James Bond 007
+a800|A800|jawbrek2|Jawbreaker II
+a800|A800|jinks|Jinks
+a800|A800|jrnyplnt|Journey to the Planets
+a800|A800|joust|Joust
+a800|A800|jrpacman|Jr. Pac-Man
+a800|A800|jumbojet|Jumbo Jet Pilot
+a800|A800|jmpmanjr|Jumpman Junior
+a800|A800|jungleh|Jungle Hunt
+a800|A800|kantiks|K-Razy Antiks
+a800|A800|kritterc|K-Razy Kritters (re-badged)
+a800|A800|kshootc|K-Razy Shout Out (re-badged)
+a800|A800|kpatrol|K-Star Patrol
+a800|A800|kaboom|Kaboom!
+a800|A800|kangaroo|Kangaroo
+a800|A800|keykaper|Keystone Kapers
+a800|A800|kickback|Kickback
+a800|A800|kidskeys|Kids on Keys
+a800|A800|kindcomp|KinderComp
+a800|A800|leeper|Learning with Leeper
+a800|A800|lprfct40|Letter Perfect (40 column version)
+a800|A800|lifespan|Lifespan
+a800|A800|linklogc|Linking Logic
+a800|A800|logiclvl|Logic Levels
+a800|A800|mac65102|MAC-65 Macro Assembler v1.02
+a800|A800|maxdemo|Maxflash Cartridge Studio - Demonstration Workbook
+a800|A800|mega1|Mega Cartridge 01 (Chile, pirate)
+a800|A800|mega2|Mega Cartridge 02 (Chile, pirate)
+a800|A800|mega3|Mega Cartridge 03 (Chile, pirate)
+a800|A800|mega4|Mega Cartridge 04 (Chile, pirate)
+a800|A800|mega5|Mega Cartridge 05 (Chile, pirate)
+a800|A800|mega6|Mega Cartridge 06 (Chile, pirate)
+a800|A800|mega7|Mega Cartridge 07 (Chile, pirate)
+a800|A800|mega8|Mega Cartridge 08 (Chile, pirate)
+a800|A800|mega9|Mega Cartridge 09 (Chile, pirate)
+a800|A800|mega10|Mega Cartridge 10 (Chile, pirate)
+a800|A800|mega11|Mega Cartridge 11 (Chile, pirate)
+a800|A800|mega12|Mega Cartridge 12 (Chile, pirate)
+a800|A800|mega13|Mega Cartridge 13 (Chile, pirate)
+a800|A800|mega14|Mega Cartridge 14 (Chile, pirate)
+a800|A800|mega15|Mega Cartridge 15 (Chile, pirate)
+a800|A800|meteor|Meteor (pirate)
+a800|A800|mstrtype|Master Type
+a800|A800|mathenct|Math Encounter
+a800|A800|mileage|Math Mileage
+a800|A800|mworkadd|Math Works - Addition
+a800|A800|mworksub|Math Works - Subtraction
+a800|A800|matrhorn|Matterhorn
+a800|A800|pacmacb2|McDonald's Pac-Mac (beta 2)
+a800|A800|megmania|MegaMania
+a800|A800|memmanor|Memory Manor
+a800|A800|micfiler|Microfiler
+a800|A800|microcal|Microcalc XE v2.2 (Mexico)
+a800|A800|micprnt8|Microprinter System 800
+a800|A800|milliped|Millipede
+a800|A800|mine2049|Miner 2049er
+a800|A800|missile|Missile Command
+a800|A800|mogul|Mogul Maniac
+a800|A800|monstrmz|Monster Maze
+a800|A800|montezum|Montezuma's Revenge
+a800|A800|moogles|Moogles (pirate)
+a800|A800|mpatrol|Moon Patrol
+a800|A800|mking|Mountain King
+a800|A800|madness|Movie Musical Madness
+a800|A800|docastle|Mr. Do!'s Castle
+a800|A800|mrcool|Mr. Cool
+a800|A800|mrtnt|Mr. TNT
+a800|A800|mspacman|Ms. Pac-Man
+a800|A800|composer|Music Composer
+a800|A800|mydos316|MyDOS v3.116 (pirate)
+a800|A800|nitestrk|Night Strike!
+a800|A800|oilswell|Oil's Well
+a800|A800|orcattk|Orc Attack
+a800|A800|orchard|Ozzy's Orchard
+a800|A800|pacman|Pac-Man
+a800|A800|paddlec|Paddle Jitter Test (rev. C)
+a800|A800|pastfind|Pastfinder
+a800|A800|pnutpanc|Peanut Butter Panic
+a800|A800|pengo|Pengo
+a800|A800|picnic|Picnic Paranoia
+a800|A800|pilot|Pilot Computing Language
+a800|A800|pitfall|Pitfall!
+a800|A800|pitfall2|Pitfall II - Lost Caverns
+a800|A800|pitstop|Pitstop
+a800|A800|platter|PlatterMania
+a800|A800|polepos|Pole Position
+a800|A800|pool400|Pool 400
+a800|A800|popeye|Popeye
+a800|A800|popmax|Prince of Persia (AtariMAX i - f)
+a800|A800|porkys|Porky's
+a800|A800|powrstar|Powerstar
+a800|A800|preppie|Preppie
+a800|A800|prisma1|Prisma 1 (Chile, pirate)
+a800|A800|prisma2|Prisma 2 (Chile, pirate)
+a800|A800|prisma3|Prisma 3 (Chile, pirate)
+a800|A800|prisma4|Prisma 4 (Chile, pirate)
+a800|A800|prisma5|Prisma 5 (Chile, pirate)
+a800|A800|prisma6|Prisma 6 (Chile, pirate)
+a800|A800|prismas|Prisma Super 15-2 (Chile, pirate)
+a800|A800|protctr2|Protector II
+a800|A800|qbert|Q-bert
+a800|A800|qix|Qix
+a800|A800|speedway|Rally Speedway
+a800|A800|rsfootb|RealSports Football
+a800|A800|tennis|Tennis
+a800|A800|risk|Risk
+a800|A800|riveraid|River Raid
+a800|A800|rivrresc|River Rescue
+a800|A800|robotron|Robotron 2084
+a800|A800|satan|Satan's Hollow (unreleased)
+a800|A800|seachase|Sea Chase
+a800|A800|seahorse|Sea Horse Hide 'n Seek
+a800|A800|serptine|Serpentine
+a800|A800|letter|Sesame Street Letter-Go-Round
+a800|A800|shamus|Shamus
+a800|A800|sic31in1|SIC! 31-in-1 Demonstration
+a800|A800|siliconw|Silicon Warrior
+a800|A800|skywritr|Sky Writer
+a800|A800|slime|Slime
+a800|A800|smartdos|SmartDOS v6.1D (pirate)
+a800|A800|journey|Space Journey
+a800|A800|shuttle|Space Shuttle - A Journey Into Space
+a800|A800|sprkbugs|Spark Bugs
+a800|A800|spedwayb|Speedway Blast
+a800|A800|springer|Springer
+a800|A800|spyhunt|Spy Hunter
+a800|A800|squishem|Squish 'Em!
+a800|A800|starmaze|Star Maze
+a800|A800|starraid|Star Raiders
+a800|A800|startrek|Star Trek - Strategic Operations Simulator
+a800|A800|startrux|Star Trux
+a800|A800|jedidsb|Star Wars - Return of the Jedi - Death Star Battle
+a800|A800|starwars|Star Wars - The Arcade Game
+a800|A800|stargate|Stargate
+a800|A800|starion|Starion
+a800|A800|subcomm|Submarine Commander
+a800|A800|sbrkout|Super Breakout
+a800|A800|scobra|Super Cobra
+a800|A800|spacman|Super Pac-Man
+a800|A800|synassxl|Synassembler XL v4.0
+a800|A800|szaxxon|Super Zaxxon
+a800|A800|supermn3|Superman III
+a800|A800|survival|Survival of the Fittest
+a800|A800|tamlilan|Tamlilan (Hebrew Text Editor)
+a800|A800|designer|The Designer's Pencil
+a800|A800|dfactor|The Dreadnaught Factor
+a800|A800|theramed|Das Thera-Med Zahnschutz-Spiel
+a800|A800|laststar|The Last Starfighter
+a800|A800|mwrnchxl|The Monkey Wrench II XL
+a800|A800|writerd|The Writer's Tool
+a800|A800|timbound|Timebound
+a800|A800|topper|Topper
+a800|A800|trackfld|Track & Field
+a800|A800|turboc1|Turbo Cartridge C1 (Chile, pirate)
+a800|A800|turboc2|Turbo Cartridge C2 (Chile, pirate)
+a800|A800|turboc3|Turbo Cartridge C3 (Chile, pirate)
+a800|A800|turboc4|Turbo Cartridge C4 (Chile, pirate)
+a800|A800|turbox1|Turbo Cartridge X1 (Chile, pirate)
+a800|A800|turbox2|Turbo Cartridge X2 (Chile, pirate)
+a800|A800|turmoil|Turmoil
+a800|A800|trion|Trion
+a800|A800|twinpack|Twin Pack
+a800|A800|typoattk|Typo Attack
+a800|A800|upgrabs|Up for Grabs
+a800|A800|upupaway|Up Up and Away
+a800|A800|videasel|Video Easel
+a800|A800|vpoker|Video Poker Card Game
+a800|A800|webster|Webster - The Word Game
+a800|A800|wmd|Wilcox Message Display
+a800|A800|wow|Wizard of Wor
+a800|A800|zaxxon|Zaxxon
+a800|A800|zenji|Zenji
+a800|A800|zonerngr|Zone Ranger
+a800|A800|zybex|Zybex
+xegs|A800|aceoface|Ace of Aces
+xegs|A800|airball|Airball
+xegs|A800|archon|Archon - The Light and the Dark
+xegs|A800|ballblaz|Ballblazer
+xegs|A800|beefdrop|Beef Drop
+xegs|A800|brucelee|Bruce Lee
+xegs|A800|bzone|BattleZone
+xegs|A800|bluemax|Blue Max
+xegs|A800|choplift|Choplifter!
+xegs|A800|commando|Commando
+xegs|A800|ccastles|Crystal Castles
+xegs|A800|darkcham|Dark Chambers
+xegs|A800|midmagic|David's Midnight Magic
+xegs|A800|deflektr|Deflektor
+xegs|A800|fightn|Fight Night
+xegs|A800|foodf|Food Fight
+xegs|A800|gato|GATO Submarine Simulation
+xegs|A800|hardball|Hardball!
+xegs|A800|eaglnest|Into the Eagle's Nest
+xegs|A800|ldrun|Lode Runner
+xegs|A800|mario|Mario Bros
+xegs|A800|mean18|Mean 18
+xegs|A800|midimaze|MIDI Maze (v1.00, reproduction)
+xegs|A800|necroman|Necromancer
+xegs|A800|1on1|One-on-One
+xegs|A800|fractal|Rescue on Fractalus!
+xegs|A800|sinistar|Sinistar
+xegs|A800|starrai2|Star Raiders II
+xegs|A800|sumgames|Summer Games
+xegs|A800|tapper|Tapper
+xegs|A800|thundfox|Thunderfox
+xegs|A800|towertop|Tower Toppler
+xegs|A800|vanguard|Vanguard (5200 conversion)
+xegs|A800|xenophob|Xenophobe
+a800_flop|A800/Discos|strraid2|Star Raiders II [Aric Wilmunder]
+a800_flop|A800/Discos|sam|S.A.M
+a800_flop|A800/Discos|ulysses|Ulysses and the Golden Fleece
+a800_flop|A800/Discos|tagalon|Tagalon
+a800_flop|A800/Discos|ninja|Ninja
+a800_flop|A800/Discos|countdwn|Countdown
+a800_flop|A800/Discos|silents|Silent Service
+a800_flop|A800/Discos|templtri|Temple Of Apshai Trilogy
+a800_flop|A800/Discos|necroman|Necromancer
+a800_flop|A800/Discos|shamus2|Shamus - Case II
+a800_flop|A800/Discos|wkarate|World Karate Championship (cracked)
+a800_flop|A800/Discos|loderunr|Lode Runner
+a800_flop|A800/Discos|cloderun|Championship Lode Runner
+a800_flop|A800/Discos|marsmis2|Mars Mission II
+a800_flop|A800/Discos|ckhafka|Caverns of Khafka
+a800_flop|A800/Discos|brucelee|Bruce Lee (cracked)
+a800_flop|A800/Discos|bdash2|Boulder Dash II
+a800_flop|A800/Discos|bmax2001|Blue Max 2001
+a800_flop|A800/Discos|azteccha|Aztec Challenge
+a800_flop|A800/Discos|spyvspy|Spy Vs Spy
+a800_flop|A800/Discos|spyvspya|Spy Vs Spy - Arctic Antics
+a800_flop|A800/Discos|spyvspyi|Spy Vs Spy - The Island Caper (cracked)
+a800_flop|A800/Discos|montzuma|Montezuma's Revenge
+a800_flop|A800/Discos|mrrobot|Mr. Robot and his Robot Factory
+a800_flop|A800/Discos|castwolf|Castle Wolfenstein
+a800_flop|A800/Discos|bcastwlf|Beyond Castle Wolfenstein
+a800_flop|A800/Discos|quasmodo|Quasimodo
+a800_flop|A800/Discos|zorro|Zorro
+a800_flop|A800/Discos|alleycat|Alley Cat
+a800_flop|A800/Discos|jumpman|Jumpman
+a800_flop|A800/Discos|elktrgld|Elektra Glide
+a800_flop|A800/Discos|koalapnt|KoalaPainter (light pen)
+a800_flop|A800/Discos|b1bomber|B1-Nuclear Bomber
+a800_flop|A800/Discos|ballyhoo|Ballyhoo
+a800_flop|A800/Discos|croschck|Crosscheck
+a800_flop|A800/Discos|ccchomp|Crush, Crumble and Chomp!
+a800_flop|A800/Discos|cutthroa|Cutthroats
+a800_flop|A800/Discos|cvrnmars|Caverns of Mars
+a800_flop|A800/Discos|dandydgn|Dandy Dungeon
+a800_flop|A800/Discos|enchantr|Enchanter
+a800_flop|A800/Discos|essex|Essex
+a800_flop|A800/Discos|fforest|Forbidden Forest
+a800_flop|A800/Discos|galahad|Galahad and the Holy Grail
+a800_flop|A800/Discos|kangaroo|Kangaroo
+a800_flop|A800/Discos|swatpant|L.A. SWAT + Panther
+a800_flop|A800/Discos|moonmist|Moonmist
+a800_flop|A800/Discos|phantas|Phantasie
+a800_flop|A800/Discos|phobos|Phobos (v1.1)
+a800_flop|A800/Discos|planetfa|Planetfall
+a800_flop|A800/Discos|pogoman|Pogoman
+a800_flop|A800/Discos|ponderin|Pondering About Max's
+a800_flop|A800/Discos|saracen|Saracen
+a800_flop|A800/Discos|shatalli|Chronicles of Osgorth - The Shattered Alliance
+a800_flop|A800/Discos|softprna|Softporn Adventure
+a800_flop|A800/Discos|spellbrk|Spellbreaker
+a800_flop|A800/Discos|spitfr40|Spitfire 40
+a800_flop|A800/Discos|t34|T-34 - The Battle
+a800_flop|A800/Discos|transltr|Atari Translator
+a800_flop|A800/Discos|turbican|Turbican
+a800_flop|A800/Discos|yoomp|Yoomp! (v.1.1)
+a800_flop|A800/Discos|zybex|Zybex (Netherlands)
+a800_flop|A800/Discos|mbasic2x|Microsoft BASIC II Programming Language (extensions)
+a800_flop|A800/Discos|basxe41x|Basic XE Programming Language v4.1 (extensions)
+a800_flop|A800/Discos|litedosse|Atari LiteDOS-SE
+a800_flop|A800/Discos|kmkjzutl|KMK - JZ IDE Utilities
+a800_flop|A800/Discos|specdemo|Spectraview II Demo Disk
+wswan|WSWAN|anchorz|Anchorz Field
+wswan|WSWAN|armrunit|Armored Unit
+wswan|WSWAN|bakusodd|Bakusou Dekotora Densetsu for WonderSwan
+wswan|WSWAN|bemaniws|Beatmania for WonderSwan
+wswan|WSWAN|buffers|Buffers Evolution
+wswan|WSWAN|cclimber|Crazy Climber
+wswan|WSWAN|ccsakura|Cardcaptor Sakura - Sakura to Fushigi na Clow Card
+wswan|WSWAN|chaosgea|Chaos Gear - Michibikareshi Mono
+wswan|WSWAN|chocodng|Chocobo no Fushigi na Dungeon for WonderSwan (Rev 3)
+wswan|WSWAN|choaniki|Chou Aniki - Otoko no Tamafuda
+wswan|WSWAN|youfumak|Chou Denki Card Game - Youfu Makai - Kikuchi Shuukou
+wswan|WSWAN|clocktow|Clock Tower for WonderSwan
+wswan|WSWAN|dendego2|Densha de Go! 2
+wswan|WSWAN|dendego|Densha de Go!
+wswan|WSWAN|digi2tag|Digimon Adventure 02 - Tag Tamers (Rev 1)
+wswan|WSWAN|digianod|Digimon Adventure - Anode Tamer (Rev 1)
+wswan|WSWAN|digicatd|Digimon Adventure - Cathode Tamer
+wswan|WSWAN|digimon|Digital Monster - Ver. WonderSwan
+wswan|WSWAN|digipart|Digital Partner
+wswan|WSWAN|dokodemo|Dokodemo Hamster
+wswan|WSWAN|tmtori|Tane o Maku Tori
+wswan|WSWAN|engacho|Engacho! for WonderSwan
+wswan|WSWAN|evangeln|Neon Genesis Evangelion - Shito Ikusei
+wswan|WSWAN|feversan|Fever - Sankyo Koushiki Pachinko Simulation for WonderSwan
+wswan|WSWAN|fishingf|Fishing Freaks - Bass Rise for WonderSwan
+wswan|WSWAN|flap2000|Final Lap 2000
+wswan|WSWAN|fireprow|Fire Pro Wrestling for WonderSwan
+wswan|WSWAN|gjajamar|Ganso Jajamaru-kun
+wswan|WSWAN|glochex|Glocal Hexcite
+wswan|WSWAN|gomokunr|Gomoku Narabe & Reversi - Touryuumon
+wswan|WSWAN|gorakuta|Goraku Ou Tango!
+wswan|WSWAN|gundmsvs|Kidou Senshi Gundam MSVS
+wswan|WSWAN|gunpey|GunPey
+wswan|WSWAN|hanafuda|Hanafuda Shiyouyo
+wswan|WSWAN|handsonr|Keitai Gyogun Tanchiki - WonderSwan Handy Sonar (Rev 2)
+wswan|WSWAN|harobots|Harobots (Rev 1)
+wswan|WSWAN|hxhishi|Hunter X Hunter - Ishi o Tsugu Mono (Rev 2)
+wswan|WSWAN|itoujunj|Itou Junji Uzumaki - Noroi Simulation
+wswan|WSWAN|bistrowb|Kakutou Ryouri Densetsu Bistro Recipe - Wonder Battle Hen
+wswan|WSWAN|keibayos|Keiba Yosou Shien Soft - Yosou Shinkaron
+wswan|WSWAN|kissyori|Kiss Yori... - Seaside Serenade
+wswan|WSWAN|klonoa|Kaze no Klonoa - Moonlight Museum
+wswan|WSWAN|kosodate|Kosodate Quiz Dokodemo - My Angel
+wswan|WSWAN|kyousoub|Kyousouba Ikusei Simulation - Keiba
+wswan|WSWAN|langriss|Langrisser Millennium WS - The Last Century
+wswan|WSWAN|laststnd|Last Stand
+wswan|WSWAN|ldrun|Lode Runner for WonderSwan
+wswan|WSWAN|macross|Macross - True Love Song
+wswan|WSWAN|magdrop|Magical Drop for WonderSwan
+wswan|WSWAN|mahjongt|Mahjong Touryuumon (Rev 3)
+wswan|WSWAN|makaimur|Makaimura for WonderSwan
+wswan|WSWAN|mconanmc|Detective Conan - Majutsushi no Chousenjou!
+wswan|WSWAN|mconannm|Detective Conan - Nishi no Meitantei Saidai no Kiki!
+wswan|WSWAN|medpkabu|Medarot Perfect Edition - Kabuto Version
+wswan|WSWAN|medpkuwa|Medarot Perfect Edition - Kuwagata Version
+wswan|WSWAN|mingmagn|Mingle Magnet
+wswan|WSWAN|mjkiwame|Pro Mahjong Kiwame for WonderSwan
+wswan|WSWAN|mjtetsu|Nihon Pro Mahjong Renmei Kounin Tetsuman
+wswan|WSWAN|mobilewg|MobileWonderGate (Rev 1)
+wswan|WSWAN|moeproyr|Moero!! Pro Yakyuu Rookies
+wswan|WSWAN|moritash|Morita Shougi for WonderSwan
+wswan|WSWAN|mtherapy|Metakomi Theraphy - Nee Kiite!
+wswan|WSWAN|nazoou|Nazo Ou Pocket
+wswan|WSWAN|niceon|Nice On
+wswan|WSWAN|nobunaga|Nobunaga no Yabou for WonderSwan
+wswan|WSWAN|ooekakil|O-chan no Oekaki Logic
+wswan|WSWAN|onepmeza|From TV Animation One Piece - Mezase Kaizoku Ou!
+wswan|WSWAN|pbobble|Puzzle Bobble
+wswan|WSWAN|pocketfi|Pocket Fighter
+wswan|WSWAN|puyopuy2|Puyo Puyo Tsuu
+wswan|WSWAN|rbisland|Rainbow Islands - Putty's Party
+wswan|WSWAN|ring|Ring Infinity
+wswan|WSWAN|srobot2a|Super Robot Taisen Compact 2 - Dai-1-bu - Chijou Gekidou Hen
+wswan|WSWAN|srobot2b|Super Robot Taisen Compact 2 - Dai-2-bu - Uchuu Gekishin Hen (Rev 4)
+wswan|WSWAN|srobot2c|Super Robot Taisen Compact 2 - Dai-3-bu - Ginga Kessen Hen (Rev 2)
+wswan|WSWAN|srobotc|Super Robot Taisen Compact (Rev 2)
+wswan|WSWAN|robworks|Wonder Borg Robot Works
+wswan|WSWAN|rockmanf|Rockman & Forte - Mirai kara no Chousensha
+wswan|WSWAN|sangoku|Sangokushi for WonderSwan
+wswan|WSWAN|sangoku2|Sangokushi II for WonderSwan
+wswan|WSWAN|sdgundem|SD Gundam - Emotional Jam (Rev 3)
+wswan|WSWAN|sdgundga|SD Gundam Gashapon Senki - Episode 1
+wswan|WSWAN|sdgundgg|SD Gundam G-Generation - Gather Beat
+wswan|WSWAN|senkai|Senkaiden - TV Animation Senkaiden Houshin Engi Yori
+wswan|WSWAN|sennoumi|Sennou Millennium
+wswan|WSWAN|shanghai|Shanghai Pocket
+wswan|WSWAN|sprowres|Shin Nihon Pro Wrestling Toukon Retsuden
+wswan|WSWAN|shogitor|Shougi Touryuumon
+wswan|WSWAN|sidepock|Side Pocket for WonderSwan
+wswan|WSWAN|slither|Slither Link
+wswan|WSWAN|soccerya|Soccer Yarou! - Challenge the World
+wswan|WSWAN|sotsugyo|Sotsugyou for WonderSwan
+wswan|WSWAN|spaceinv|Space Invaders
+wswan|WSWAN|streetdn|Wasabi Produce - Street Dancer
+wswan|WSWAN|taikyigo|Taikyoku Igo - Heisei Kiin
+wswan|WSWAN|tanjodeb|Tanjou Debut for WonderSwan
+wswan|WSWAN|tekkncrd|Tekken Card Challenge
+wswan|WSWAN|terrors|Terrors
+wswan|WSWAN|tetsu28g|Tetsujin 28 Gou
+wswan|WSWAN|timeboka|Time Bokan Series - Bokan Densetsu - Butamo Odaterya Doronbou
+wswan|WSWAN|tokyomg|Tokyo Majin Gakuen - Fuju Houroku
+wswan|WSWAN|tpgunpey|Tare Panda no GunPey
+wswan|WSWAN|trumpcl2|Trump Collection 2 - Bottom-Up Teki Sekaiisshuu no Tabi
+wswan|WSWAN|trumpcol|Trump Collection - Bottom-Up Teki Trump Seikatsu
+wswan|WSWAN|turntabl|Turntablist - DJ Battle
+wswan|WSWAN|umizuri|Umizuri ni Ikou!
+wswan|WSWAN|uzumaki|Uzumaki - Denshi Kaiki Hen
+wswan|WSWAN|vaitzbla|Vaitz Blade
+wswan|WSWAN|wstad99|Wonder Stadium '99
+wswan|WSWAN|wstadium|Wonder Stadium
+wscolor|WSWAN|anotherh|Another Heaven - Memory of those Days
+wscolor|WSWAN|arclad|Arc the Lad - Kishin Fukkatsu
+wscolor|WSWAN|alchemst|Alchemist Marie & Elie - Futari no Atelier
+wscolor|WSWAN|battlesp|Battle Spirit - Digimon Frontier (Rev 1)
+wscolor|WSWAN|bluewing|Blue Wing Blitz
+wscolor|WSWAN|crshgear|Gekitou! Crash Gear Turbo - Gear Champion League
+wscolor|WSWAN|darkeyes|Dark Eyes - Battle Gate
+wscolor|WSWAN|dicing|Dicing Knight
+wscolor|WSWAN|digi2d1|Digimon Adventure 02 - D1 Tamers (Rev 1)
+wscolor|WSWAN|digianca|Digimon - Anode Tamer & Cathode Tamer (Asia - )
+wscolor|WSWAN|digicard|Digital Monster Card Game - Ver. WonderSwan Color (Rev 2)
+wscolor|WSWAN|digimdp|Digital Monster - D-Project (Rev 1)
+wscolor|WSWAN|digitbs|Digimon Tamers - Battle Spirit Ver. 1.5
+wscolor|WSWAN|digitbs1|Digimon Tamers - Battle Spirit
+wscolor|WSWAN|digitbt|Digimon Tamers - Brave Tamer
+wscolor|WSWAN|digitmed|Digimon Tamers - Digimon Medley
+wscolor|WSWAN|dokodem3|Dokodemo Hamster 3 - Odekake Saffron
+wscolor|WSWAN|doraemon|Pocket no Naka no Doraemon
+wscolor|WSWAN|dball|Dragon Ball
+wscolor|WSWAN|ffant|Final Fantasy
+wscolor|WSWAN|ffant2|Final Fantasy II
+wscolor|WSWAN|ffant4|Final Fantasy IV
+wscolor|WSWAN|flapspec|Final Lap Special - GT & Formula Machine
+wscolor|WSWAN|flashkk|Flash Koibito-kun
+wscolor|WSWAN|frontmis|Front Mission
+wscolor|WSWAN|goldnaxe|Golden Axe
+wscolor|WSWAN|gmsayuki|Gensou Maden Saiyuuki Retribution - Hi no Ataru Basho de
+wscolor|WSWAN|ggpetit|Guilty Gear Petit
+wscolor|WSWAN|ggpetit2|Guilty Gear Petit 2
+wscolor|WSWAN|gransta|Gransta Chronicle
+wscolor|WSWAN|gundseed|Kidou Senshi Gundam Seed
+wscolor|WSWAN|gundtoku|Kidou Senshi Gundam - Giren no Yabou - Tokubetsu Hen - Aoki Hoshi no Hasha
+wscolor|WSWAN|gundvol1|Kidou Senshi Gundam Vol. 1 - Side 7
+wscolor|WSWAN|gundvol2|Kidou Senshi Gundam Vol. 2 - Jaburo
+wscolor|WSWAN|gundvol3|Kidou Senshi Gundam Vol. 3 - A Baoa Qu
+wscolor|WSWAN|gunpeyex|GunPey EX
+wscolor|WSWAN|hanjuher|Hanjuku Hero - Ah, Sekai yo Hanjuku Nare...!!
+wscolor|WSWAN|hatachoc|Hataraku Chocobo
+wscolor|WSWAN|hxhgrisl|Hunter X Hunter - Greed Island (Rev 1)
+wscolor|WSWAN|hxhmichi|Hunter X Hunter - Michibikareshi Mono
+wscolor|WSWAN|hxhsorez|Hunter X Hunter - Sorezore no Ketsui
+wscolor|WSWAN|inuyfema|Inuyasha - Fuuun Emaki
+wscolor|WSWAN|inuyksen|Inuyasha - Kagome no Sengoku Nikki
+wscolor|WSWAN|inuykyum|Inuyasha - Kagome no Yume Nikki
+wscolor|WSWAN|jsilver|Judgement Silversword - Rebirth Edition (Rev. 4321)
+wscolor|WSWAN|kikuchou|Kinnikuman IIsei - Choujin Seisenshi
+wscolor|WSWAN|kikudrmt|Kinnikuman IIsei - Dream Tag Match
+wscolor|WSWAN|kurupara|Kurupara!
+wscolor|WSWAN|lastaliv|Last Alive
+wscolor|WSWAN|mamamit|mama Mitte'
+wscolor|WSWAN|saga|Makai Toushi Sa-Ga
+wscolor|WSWAN|mconanyk|Detective Conan - Yuugure no Koujo
+wscolor|WSWAN|memories|Memories Off - Festa
+wscolor|WSWAN|mikeneko|Mikeneko Holmes - Ghost Panic
+wscolor|WSWAN|mrdrillr|Mr. Driller
+wscolor|WSWAN|naruto|Naruto - Konoha Ninpouchou
+wscolor|WSWAN|onepbatl|From TV Animation One Piece - Grand Battle Swan Colosseum
+wscolor|WSWAN|onepchop|From TV Animation One Piece - Chopper no Daibouken
+wscolor|WSWAN|onepniji|From TV Animation One Piece - Niji no Shima Densetsu
+wscolor|WSWAN|oneptwar|From TV Animation One Piece - Treasure Wars (Rev 1)
+wscolor|WSWAN|oneptwr2|From TV Animation One Piece - Treasure Wars 2 - Buggy Land e Youkoso
+wscolor|WSWAN|rakujong|Raku Jongg
+wscolor|WSWAN|rhymridr|Rhyme Rider Kerorican
+wscolor|WSWAN|riviera|Riviera - Yakusoku no Chi Riviera
+wscolor|WSWAN|srobotc3|Super Robot Taisen Compact 3 (Rev 6)
+wscolor|WSWAN|srobotwc|Super Robot Taisen Compact for WonderSwan Color
+wscolor|WSWAN|rockmnex|Rockman EXE WS
+wscolor|WSWAN|rockmnxn|Rockman EXE - N1 Battle
+wscolor|WSWAN|romsaga|Romancing Sa-Ga
+wscolor|WSWAN|rundim|RUN=DIM - Return to Earth
+wscolor|WSWAN|sdgunde1|SD Gundam Eiyuu Den - Kishi Densetsu
+wscolor|WSWAN|sdgunde2|SD Gundam Eiyuu Den - Musha Densetsu
+wscolor|WSWAN|sdgundg1|SD Gundam G-Generation - Gather Beat 2
+wscolor|WSWAN|sdgundg2|SD Gundam G-Generation - Mono-Eye Gundams (Rev 0)
+wscolor|WSWAN|sdgunduc|SD Gundam - Operation U.C
+wscolor|WSWAN|senkaini|Senkaiden Ni - TV Animation Senkaiden Houshin Engi Yori
+wscolor|WSWAN|shamking|Shaman King - Asu e no Ishi (Rev 1)
+wscolor|WSWAN|sorobang|Sorobang
+wscolor|WSWAN|sseiya|Saint Seiya - Ougon Densetsu Hen - Perfect Edition
+wscolor|WSWAN|starhear|Star Hearts - Hoshi to Daichi no Shisha
+wscolor|WSWAN|suprwars|Namco Super Wars
+wscolor|WSWAN|terrors2|Terrors 2
+wscolor|WSWAN|tetris|Tetris
+wscolor|WSWAN|tonpuuso|Tonpuusou
+wscolor|WSWAN|yamato|Uchuu Senkan Yamato
+wscolor|WSWAN|ultraman|Ultraman - Hikari no Kuni no Shisha
+wscolor|WSWAN|wclassic|Wonder Classic
+wscolor|WSWAN|wildcard|Wild Card
+wscolor|WSWAN|withyou|With You - Mitsumete Itai
+wscolor|WSWAN|wizardry|Wizardry Scenario 1 - Proving Grounds of the Mad Overlord
+wscolor|WSWAN|wwitch|WonderWitch (w - FreyaOS 1.2.0)
+wscolor|WSWAN|xcard|X - Card of Fate
+wscolor|WSWAN|xilittle|XI[sai] Little
+lynx|LYNX|apb|A.P.B
+lynx|LYNX|avsp|Alien vs Predator (USA, prototype)
+lynx|LYNX|awesomeg|Awesome Golf
+lynx|LYNX|bbheroes|Baseball Heroes
+lynx|LYNX|bsktbrwl|Basketbrawl
+lynx|LYNX|batmanrn|Batman Returns
+lynx|LYNX|bwheels|Battle Wheels
+lynx|LYNX|bzone2k|Battlezone 2000
+lynx|LYNX|billted|Bill & Ted's Excellent Adventure
+lynx|LYNX|blockout|Block Out
+lynx|LYNX|bluelght|Blue Lightning
+lynx|LYNX|bubtroub|Bubble Trouble
+lynx|LYNX|cabal|Cabal
+lynx|LYNX|calgames|California Games
+lynx|LYNX|centiped|Centipede (USA, prototype)
+lynx|LYNX|chekflag|Checkered Flag
+lynx|LYNX|chipchal|Chip's Challenge
+lynx|LYNX|cmines2|Crystal Mines II
+lynx|LYNX|daemongt|Daemonsgate (USA, prototype)
+lynx|LYNX|dstrike|Desert Strike - Return to the Gulf
+lynx|LYNX|dinolymp|Dinolympics
+lynx|LYNX|dirtylar|Dirty Larry - Renegade Cop
+lynx|LYNX|ddragon|Double Dragon
+lynx|LYNX|dracula|Dracula the Undead
+lynx|LYNX|electroc|Electrocop
+lynx|LYNX|eurosocc|European Soccer Challenge
+lynx|LYNX|eyebehol|Advanced Dungeons & Dragons - Eye of the Beholder (USA, prototype)
+lynx|LYNX|fatbobby|Fat Bobby
+lynx|LYNX|fidelity|The Fidelity Ultimate Chess Challenge
+lynx|LYNX|friendly|Friendly
+lynx|LYNX|fullcp|Full Court Press
+lynx|LYNX|gatezend|Gates of Zendocon
+lynx|LYNX|gauntlet|Gauntlet - The Third Encounter
+lynx|LYNX|geoduel|Geoduel
+lynx|LYNX|gordo106|Gordo 106 - The Mutated Lab Monkey
+lynx|LYNX|gsod|Guardians Storm Over Doria
+lynx|LYNX|harddriv|Hard Drivin'
+lynx|LYNX|hockey|Hockey
+lynx|LYNX|hydra|Hydra
+lynx|LYNX|ishido|Ishido - The Way of Stones
+lynx|LYNX|connors|Jimmy Connors' Tennis
+lynx|LYNX|joust|Joust
+lynx|LYNX|klax|Klax
+lynx|LYNX|krazyace|Krazy Ace - Miniature Golf
+lynx|LYNX|kungfood|Kung Food
+lynx|LYNX|lemmings|Lemmings
+lynx|LYNX|lexis|Lexis
+lynx|LYNX|loopz|Loopz (USA, prototype, 19921105)
+lynx|LYNX|lcasino|Lynx Casino
+lynx|LYNX|malibu|Malibu Bikini Volleyball
+lynx|LYNX|marlboro|Marlboro Go!
+lynx|LYNX|megapak|MegaPak 1
+lynx|LYNX|mspacman|Ms. Pac-Man
+lynx|LYNX|nflfoot|NFL Football
+lynx|LYNX|ngaiden|Ninja Gaiden
+lynx|LYNX|ngaiden3|Ninja Gaiden III - The Ancient Ship of Doom
+lynx|LYNX|ninjanerd|Ninja Nerd
+lynx|LYNX|pacland|Pac-Land
+lynx|LYNX|paperboy|Paperboy
+lynx|LYNX|pinballj|Pinball Jam
+lynx|LYNX|pitfight|Pit-Fighter - The Ultimate Competition
+lynx|LYNX|poker|Poker (France, prototype)
+lynx|LYNX|ponx|Ponx
+lynx|LYNX|pounce|Pounce!
+lynx|LYNX|powfactr|Power Factor
+lynx|LYNX|qix|Qix
+lynx|LYNX|raiden|Raiden (USA, CES Version, v3.0, bootleg - )
+lynx|LYNX|ramcart|Ram Cart
+lynx|LYNX|rampage|Rampage
+lynx|LYNX|rampart|Rampart
+lynx|LYNX|roadriot|Road Riot 4WD (USA, prototype)
+lynx|LYNX|roadblst|RoadBlasters
+lynx|LYNX|robosqua|Robo-Squash
+lynx|LYNX|robotron|Robotron - 2084
+lynx|LYNX|rthunder|Rolling Thunder
+lynx|LYNX|rygar|Rygar - Legendary Warrior
+lynx|LYNX|stunrun|S.T.U.N. Runner
+lynx|LYNX|scrapdog|Scrapyard Dog
+lynx|LYNX|beast|Shadow of the Beast
+lynx|LYNX|shanghai|Shanghai
+lynx|LYNX|spacewar|Spacewar
+lynx|LYNX|steeltal|Steel Talons
+lynx|LYNX|supaster|Super Asteroids - Missile Command
+lynx|LYNX|superoff|Super Off-Road
+lynx|LYNX|supskwek|Super Skweek
+lynx|LYNX|switchb2|Switchblade II
+lynx|LYNX|slimew|Todd's Adventures in Slime World
+lynx|LYNX|toki|Toki
+lynx|LYNX|tcyberbl|Tournament Cyberball 2072
+lynx|LYNX|turbosub|Turbo Sub
+lynx|LYNX|viking|Viking Child
+lynx|LYNX|vindictr|Vindicators
+lynx|LYNX|warbirds|Warbirds
+lynx|LYNX|wolfman|Wolfman Slideshow (prototype, 19920319)
+lynx|LYNX|wcsoccer|World Class Soccer
+lynx|LYNX|xenophob|Xenophobe
+lynx|LYNX|xybots|Xybots
+lynx|LYNX|yastuna1|Yastuna Vol.1 - The Alchemy of Cubes
+lynx|LYNX|yastuna2|Yastuna Vol.2 - The Space Incident
+lynx|LYNX|zarlor|Zarlor Mercenary
+lynx|LYNX|alpineg|Alpine Games
+lynx|LYNX|conquest|Conquest of Zow
+lynx|LYNX|dragnet|Dragnet Sound Demo
+lynx|LYNX|lynx2tst|Lynx II Production Test Program V0.02
+lynx|LYNX|othello|Lynx Othello
+lynx|LYNX|weltensc|Weltenschlachter
+lynx|LYNX|zaku|Zaku

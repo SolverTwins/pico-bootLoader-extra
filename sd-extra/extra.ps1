@@ -1,4 +1,4 @@
-# Emuladores extra de la PiZero: apunta sus lineas en los menus de pico-bootLoader
+﻿# Emuladores extra de la PiZero: apunta sus lineas en los menus de pico-bootLoader
 # y descarga los sets que falten. No toca los programas ni el updateAll de Frank.
 param([switch] $SoloMenu, [string] $Mame, [switch] $Discos, [string] $Idioma = 'es')
 $ErrorActionPreference = 'Stop'
@@ -11,11 +11,13 @@ if (-not (Test-Path -LiteralPath (Join-Path $emu 'arcade.txt'))) {
 $buscador = 'picoBuscador;buscador;Arcade finder (798 games)'
 $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoAtari16;atari16;Atari 2 (11) - Gauntlet, Paperboy, ...',
+          'picoAtariVector;atarivec;Atari 3 (13) - Star Wars, Asteroids, Battlezone, ...',
           'picoCapcom;capcom8;Capcom 1 (13) - Ghosts''n Goblins, Commando, ...',
           'picoCapcom68;capcom68;Capcom 2 (9) - Street Fighter, Pang, ...',
           'picoClasicos;clasicos;Clasicos (25) - Q*bert, Mr. Do''s Castle, ...',
           'picoDataEast84;dataeas2;Data East 1 (20) - Karnov, Cobra-Command, ...',
           'picoDataEast88;dataeast;Data East 2 (13) - Bad Dudes, Caveman Ninja, ...',
+          'picoGaelco;gaelco;Gaelco (8) - World Rally, Big Karnak, ...',
           'picoIrem82;iremm62;Irem 1 (14) - Kung-Fu Master, Moon Patrol, ...',
           'picoIremM72;m72;Irem 2 (13) - R-Type, Ninja Spirit, ...',
           'picoJaleco;jaleco;Jaleco 1 (10) - City Connection, Momoko, ...',
@@ -47,14 +49,18 @@ $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoTechnos;technos;Technos (12) - Renegade, Double Dragon 3, ...',
           'picoTecmo;tecmo;Tecmo (14) - Ninja Gaiden, Rygar, ...',
           'picoToaplan1;toaplan1;Toaplan (12) - Snow Bros., Twin Cobra, ...',
-          'picoUPL;upl;UPL (10) - Ninja-Kid II, Atomic Robo-Kid, ...'
+          'picoUPL;upl;UPL (10) - Ninja-Kid II, Atomic Robo-Kid, ...',
+          'picoVideoSystem;vsystem;Video System (8) - Aero Fighters, Power Spikes, ...'
 $consola = 'picoAtari2600;atari2600;Atari 2600',
            'picoAtari5200;atari5200;Atari 5200',
            'picoAtari7800;atari7800;Atari 7800',
            'picoVectrex;vectrex;Vectrex',
            'picoIntellivision;intv;Intellivision'
-$portatil = @('picoNGPPlus;ngp;Neo Geo Pocket/Color')
-$ordenador = 'picoSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
+$portatil = @('picoNGPPlus;ngp;Neo Geo Pocket/Color',
+              'picoWonderSwan;wswan;WonderSwan y Color',
+              'picoLynx;lynx;Atari Lynx')
+$ordenador = 'picoAtari800;atari800;Atari 800XL y 130XE',
+             'picoSpectrum;zxspectrum;ZX Spectrum (60 Hz)',
              'picoSpectrum50;zxspectrum50;ZX Spectrum (50 Hz)',
              'picoCPC;cpc;Amstrad CPC 6128',
              'picoMSX;msx;MSX y MSX2'

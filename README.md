@@ -16,10 +16,12 @@ More arcade games, laserdisc games, consoles and home computers for Frank Hoedem
 
 | Repository | What it is | Clock |
 |---|---|---|
-| [pico-arcade](https://github.com/SolverTwins/pico-arcade) | 36 programs with 500 arcade games by maker, and the **Arcade finder**, one list of all the games on the card | 504 MHz |
+| [pico-arcade](https://github.com/SolverTwins/pico-arcade) | 39 programs with 529 arcade games by maker, and the **Arcade finder**, one list of all the games on the card | 504 MHz |
 | [pico-gradius2](https://github.com/SolverTwins/pico-gradius2) | Gradius II, Vulcan Venture, Devil World and Gradius III | 504 MHz |
 | [pico-laserdisc](https://github.com/SolverTwins/pico-laserdisc) | Space Ace, Dragon's Lair and six more laserdisc games, with the converter for the PC | 252 MHz |
-| [pico-atari](https://github.com/SolverTwins/pico-atari) | Atari 2600, 5200 and 7800 | 504 MHz |
+| [pico-atari](https://github.com/SolverTwins/pico-atari) | Atari 2600, 5200 and 7800, and Atari 800XL and 130XE | 504 MHz |
+| [pico-lynx](https://github.com/SolverTwins/pico-lynx) | Atari Lynx, with Handy | 504 MHz |
+| [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan) | WonderSwan and WonderSwan Color | 504 MHz |
 | [pico-vectrex](https://github.com/SolverTwins/pico-vectrex) | Vectrex | 504 MHz |
 | [pico-intellivision](https://github.com/SolverTwins/pico-intellivision) | Intellivision, with Intellivoice and ECS | 504 MHz |
 | [pico-cpc](https://github.com/SolverTwins/pico-cpc) | Amstrad CPC 6128, with games or alone | 504 MHz |
@@ -42,16 +44,16 @@ Here:
 
 [GAMES.txt](GAMES.txt) lists every arcade game with its folder and its MAME sets.
 
-## New in v0.10
+## New in v0.11
 
 > **This version has not been tried on a board yet.** The games were compared on a PC with the version before, and some programs were started in a simulator of the board. If something goes wrong, the sources of v0.9.6 are in the branch `v0.9.6` of each repository.
 
-- **About**, in the settings of every program: the machine with its games moving on the screen, and who made each part. Frank's programs show his own pictures; ours have new ones in his style.
-- **A new ZX Spectrum**, with Frank's menu, at 252 MHz. It replaces the one before.
-- **The computer alone:** ZX Spectrum, MSX and CPC start without a game, in their menu or in BASIC.
-- **System 18**, Frank's new emulator, and his boot loader v0.15, for this board. The boot loader looks at 100 programs of the card and not at 64.
-- **Drift Out** is quicker: a picture of the race took about 17 ms in the simulator and now takes about 14, of the 16.7 there are.
-- **Debug mode:** an arcade game of pico-arcade started with R leaves a report in `/DEBUG` on the card, with its speed in each second and the buttons pressed.
+- **Gaelco**, **Video System** and **Atari's games of vectors**: 29 more arcade games, World Rally, Aero Fighters, Star Wars, Tempest and Asteroids among them. 827 in the Arcade finder.
+- **WonderSwan and WonderSwan Color**, in [pico-wonderswan](https://github.com/SolverTwins/pico-wonderswan).
+- **Atari Lynx**, in [pico-lynx](https://github.com/SolverTwins/pico-lynx).
+- **Atari 800XL and 130XE**, in [pico-atari](https://github.com/SolverTwins/pico-atari).
+- **The Arcade finder** has About, its settings with their pictures, and *Surprise me*: a game at random.
+- The script that copies your games knows MAME's software lists of the Atari 800, WonderSwan and Lynx, and gives each file its whole title.
 
 ![The Arcade finder](docs/images/finder.png)
 
@@ -84,7 +86,7 @@ More in [docs/SCREEN.md](docs/SCREEN.md). [`cases`](cases) has two prototypes to
 
 ## What was tried
 
-- **On the board**, by Jose: with v0.9.5, some of the arcade programs, Vectrex and Intellivision (31 December 2026). After that, before v0.10, Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker and the new ZX Spectrum went well; Drift Out still ran oddly. With v0.10, nothing yet.
+- **On the board**, by Jose: with v0.9.5, some of the arcade programs, Vectrex and Intellivision (31 December 2026). After that, before v0.10, Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker and the new ZX Spectrum went well; Drift Out still ran oddly. With v0.10, Drift Out runs very well, and Mat Mania well. With v0.11, nothing yet.
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
 - **On other boards:** nothing. The code still has what the HSTX boards need, but nobody has tried it.
 
