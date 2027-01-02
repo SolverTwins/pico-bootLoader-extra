@@ -51,7 +51,7 @@ function Get-Llano([string] $t) { # la letra del menu solo tiene ASCII
 function Save-Ficha([string] $tipo, [byte[]] $datos, $juego, [string] $carpeta) {
     if (-not $juego) { return $false }
     $crc = [HcCrc]::Of($datos)
-    $corto = @{ A2600 = 'A26' ; A5200 = 'A52' ; A7800 = 'A78'; VECTREX = 'VEC' } # como las llama su programa
+    $corto = @{ A2600 = 'A26' ; A5200 = 'A52' ; A7800 = 'A78'; VECTREX = 'VEC' ; A800 = 'A80' ; WSWAN = 'WSW' } # como las llama su programa
     $meta = Join-Path (Join-Path $raiz 'Metadata') $(if ($corto.ContainsKey($tipo)) { $corto[$tipo] } else { $tipo })
     $d = Join-Path (Join-Path $meta 'descr') $crc.Substring(0, 1)
     $f = Join-Path $d ($crc + '.txt')
