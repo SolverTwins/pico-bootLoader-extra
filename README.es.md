@@ -86,7 +86,7 @@ Más en [docs/SCREEN.es.md](docs/SCREEN.es.md). En [`cases`](cases) hay dos prot
 
 ## Qué está probado
 
-- **En la placa**, por Jose: con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision (31 de diciembre de 2026). Después, antes de la v0.10, fueron bien Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker y el ZX Spectrum nuevo; Drift Out seguía raro. Con la v0.10, Drift Out va muy bien, y Mat Mania bien. Con la v0.11, Star Wars, Big Karnak, Aero Fighters y Power Spikes van bien; a World Rally le faltaban líneas de los sprites y en Tempest no se podía empezar: los dos están corregidos después, sin probar aún en la placa.
+- **En la placa**, por Jose: con la v0.9.5, algunos de los programas de recreativa, Vectrex e Intellivision (31 de diciembre de 2026). Después, antes de la v0.10, fueron bien Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker y el ZX Spectrum nuevo; Drift Out seguía raro. Con la v0.10, Drift Out va muy bien, y Mat Mania bien. Con la v0.11, Star Wars, Big Karnak, Aero Fighters, Power Spikes y World Rally van bien, este con el sonido algo raro. Después, World Rally tarda la mitad en cada imagen y Tempest ya deja empezar: sin probar aún en la placa.
 - **En el PC:** los juegos de recreativa se compararon con MAME, imagen y sonido, cuando había ROM.
 - **En otras placas:** nada. El código conserva lo que necesitan las placas HSTX, pero no lo ha probado nadie.
 
