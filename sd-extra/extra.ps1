@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $emu 'arcade.txt'))) {
     Write-Host 'No encuentro /emu/arcade.txt. Ejecuta esto desde la carpeta extra de la microSD.' ; exit 1
 }
 # El Buscador va el primero del menu Arcade; los demas, por marcas, con los juegos que trae cada uno
-$buscador = 'picoBuscador;buscador;Arcade finder (798 games)'
+$buscador = 'picoBuscador;buscador;Arcade finder (827 games)'
 $arcade = 'picoAtari8;atari8;Atari 1 (6) - Centipede, Missile Command, ...',
           'picoAtari16;atari16;Atari 2 (11) - Gauntlet, Paperboy, ...',
           'picoAtariVector;atarivec;Atari 3 (13) - Star Wars, Asteroids, Battlezone, ...',
