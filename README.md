@@ -86,7 +86,7 @@ More in [docs/SCREEN.md](docs/SCREEN.md). [`cases`](cases) has two prototypes to
 
 ## What was tried
 
-- **On the board**, by Jose: with v0.9.5, some of the arcade programs, Vectrex and Intellivision (31 December 2026). After that, before v0.10, Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker and the new ZX Spectrum went well; Drift Out still ran oddly. With v0.10, Drift Out runs very well, and Mat Mania well. With v0.11, nothing yet.
+- **On the board**, by Jose: with v0.9.5, some of the arcade programs, Vectrex and Intellivision (31 December 2026). After that, before v0.10, Final Blow, The New Zealand Story, The Punisher, R-Type, Side Arms, Moonwalker and the new ZX Spectrum went well; Drift Out still ran oddly. With v0.10, Drift Out runs very well, and Mat Mania well. With v0.11, Star Wars, Big Karnak, Aero Fighters and Power Spikes run well; World Rally missed some lines of its sprites and Tempest could not be started: both are corrected since, and not tried on the board yet.
 - **On a PC:** the arcade games were compared with MAME, picture and sound, where the set was at hand.
 - **On other boards:** nothing. The code still has what the HSTX boards need, but nobody has tried it.
 
